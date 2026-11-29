@@ -2,27 +2,30 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CupdatePagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_public_and_app_pages_render_successfully(): void
     {
         $routes = [
             '/',
             '/how-it-works',
-            '/about',
+            '/about-us',
             '/contact',
             '/login',
-            '/join',
-            '/privacy',
-            '/terms',
+            '/register',
+            '/privacy-policy',
+            '/terms-and-conditions',
             '/safety',
-            '/app/discover',
-            '/app/radar',
-            '/app/messages',
-            '/app/dates',
-            '/app/profile',
+            '/discover',
+            '/live-video',
+            '/moments',
+            '/cafes',
+            '/astrology',
         ];
 
         foreach ($routes as $uri) {
@@ -35,29 +38,33 @@ class CupdatePagesTest extends TestCase
     {
         $this->get('/')
             ->assertStatus(200)
-            ->assertSee('Coffee first, chemistry next')
-            ->assertSee('Less swiping. More meeting.')
-            ->assertSee('Love stories, updated');
+            ->assertSee('Free Forever Access')
+            ->assertSee('Start CupTV Live Video')
+            ->assertSee('Meet Someone.');
     }
 
     public function test_contact_form_submits_with_confirmation(): void
     {
         $this->post('/contact', [
             'name' => 'Sofia',
-            'email' => 'sofia@cupdate.app',
-            'topic' => 'General question',
+            'email' => 'sofia@example.com',
+            'subject' => 'General question',
+            'category' => 'General Support',
             'message' => 'Loving the coffee-first approach to dating!',
-        ])->assertRedirect()->assertSessionHas('contact_success');
+        ])->assertRedirect()->assertSessionHas('success');
     }
 
     public function test_join_form_authenticates_into_discover(): void
     {
-        $this->post('/auth', [
-            'mode' => 'join',
-            'name' => 'Sofia',
-            'city' => 'Portland, OR',
-            'email' => 'sofia@cupdate.app',
-            'password' => 'secret123',
-        ])->assertRedirect('/app/discover');
+        $this->post('/register', [
+            'full_name' => 'Sofia Sharma',
+            'city' => 'Shimla',
+            'email' => 'sofia.register@example.com',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'dob' => '1999-04-12',
+            'gender' => 'female',
+            'preference' => 'everyone',
+        ])->assertRedirect('/app/profile');
     }
 }

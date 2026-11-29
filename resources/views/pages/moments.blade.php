@@ -3,10 +3,33 @@
 @section('title', 'Coffee Moments | Share Stories & Photos on Social Media | CupDate')
 @section('description', 'Share verified coffee dates, mountain cafe stories, and moments on CupDate and across WhatsApp, Instagram, X, and Facebook with zero nudity or spam.')
 
+@push('head')
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
+    "@@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@@type": "ListItem", "position": 1, "name": "Home", "item": "{{ url('/') }}"},
+        {"@@type": "ListItem", "position": 2, "name": "Discover", "item": "{{ route('public.discover') }}"},
+        {"@@type": "ListItem", "position": 3, "name": "Cafes", "item": "{{ route('cafes.index') }}"},
+        {"@@type": "ListItem", "position": 4, "name": "Travel Groups", "item": "{{ route('travel.groups') }}"},
+        {"@@type": "ListItem", "position": 5, "name": "Coffee Moments", "item": "{{ route('moments.index') }}"}
+    ]
+}
+</script>
+@endpush
+
 @section('content')
-<section class="page-hero section-cream">
+<section class="page-hero">
     <div class="container">
-        <span class="eyebrow-pill"><x-icon name="heart" class="cup-icon-xs" /> SAFE &amp; VERIFIED MOMENTS</span>
+        <nav class="cup-breadcrumbs" aria-label="Breadcrumb navigation">
+            <a href="{{ route('home') }}">Home</a><span>/</span>
+            <a href="{{ route('public.discover') }}">Discover</a><span>/</span>
+            <a href="{{ route('cafes.index') }}">Cafés</a><span>/</span>
+            <a href="{{ route('live-video.index') }}">CupTV Video</a><span>/</span>
+            <span>Coffee Moments</span>
+        </nav>
+        <span class="eyebrow-pill mt-12"><x-icon name="heart" class="cup-icon-xs" /> SAFE &amp; VERIFIED MOMENTS</span>
         <h1 class="page-title left mt-12">Share Coffee Moments With the World</h1>
         <p class="page-subtitle left">Post your café stories, mountain views, and safe meetup moments - and share them directly to WhatsApp, Instagram, X, or Facebook. Every post is screened against nudity and spam.</p>
     </div>

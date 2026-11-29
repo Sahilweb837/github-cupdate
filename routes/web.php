@@ -26,7 +26,7 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/contact', 'contact')->name('contact');
     Route::post('/contact', 'submitContact')->middleware('throttle:10,1')->name('contact.submit');
     Route::get('/blog', 'blog')->name('blog');
-    Route::get('/blog/{slug}', 'blogShow')->name('blog.show');
+    Route::get('/blog/{slug}', 'blogShow')->where('slug', '[A-Za-z0-9\-]+')->name('blog.show');
 
     Route::get('/truth-and-dare', 'truthDare')->name('games.truth-dare');
     Route::get('/travel-groups', 'travelGroups')->name('travel.groups');
@@ -56,8 +56,20 @@ Route::controller(PublicController::class)->group(function () {
     // Legacy Search Console / PHP URL consolidation (301 to single canonical URL — eliminates duplicate canonicals)
     Route::get('/city.php', 'legacyCityQuery');
     Route::get('/city/{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug($slug) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
+    Route::get('/dating/city.php', 'legacyCityQuery');
+    Route::permanentRedirect('/dating/sitemap.xml', '/sitemap.xml');
+    Route::permanentRedirect('/dating/sitemap.php', '/sitemap.xml');
+    Route::get('/dating/{slug}.php', 'resolveBareLegacy')->where('slug', '[A-Za-z0-9\-_]+');
     Route::get('/dating/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
-    Route::get('/dating/{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
+    Route::get('/dating/{slug}', 'resolveBareLegacy')->where('slug', '[A-Za-z0-9\-_]+');
+    Route::any('/index.php/{any?}', function (\Illuminate\Http\Request $request, string $any = '') {
+        $target = '/' . ltrim($any, '/');
+        if ($target === '/auth/google') {
+            return redirect()->route('login', [], 301);
+        }
+        $qs = $request->getQueryString();
+        return redirect()->to($target . ($qs ? '?' . $qs : ''), 301);
+    })->where('any', '.*');
     Route::get('/dating-in-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
     Route::get('/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
     Route::permanentRedirect('/sitemap.php', '/sitemap.xml');

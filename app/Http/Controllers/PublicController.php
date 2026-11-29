@@ -606,11 +606,15 @@ class PublicController extends Controller
         return redirect()->to($target, 301);
     }
 
-    public function resolveBareLegacy(string $slug): RedirectResponse
+    public function resolveBareLegacy(string $slug): RedirectResponse|\Illuminate\Http\Response
     {
         $clean = strtolower(preg_replace('/\.php$/i', '', trim($slug, '/ ')));
         if ($clean === '') {
             abort(404);
+        }
+
+        if (in_array($clean, ['profile', 'messages', 'user', 'users', 'matches', 'feed', 'reels', 'stories'], true)) {
+            return response()->view('errors.410', [], 410);
         }
 
         if (str_starts_with($clean, 'dating-')) {
@@ -625,14 +629,27 @@ class PublicController extends Controller
         }
 
         $target = match ($clean) {
-            'scam-awareness', 'safety-meetup', 'safety-reporting', 'safety-online' => route('safety'),
+            'index', 'home' => route('home'),
+            'scam-awareness', 'safety-meetup', 'safety-reporting', 'safety-online', 'safety' => route('safety'),
             'tips-profile', 'tips', 'ai-bio-generator', 'relationship-advice' => url('/dating-etiquette-india'),
-            'freevideocall', 'video-chat', 'love-video-chat-india-free', 'free-video-chat-girls-india' => route('live-video.index'),
+            'freevideocall', 'video-chat', 'video', 'love-video-chat-india-free', 'free-video-chat-girls-india' => route('live-video.index'),
             'online-dating-punjab-girls', 'meet-girls-chandigarh', 'girl-meet' => route('seo.city', ['slug' => 'chandigarh']),
             'india-rishta', 'marriage' => url('/rishta'),
             'couples', 'love' => url('/couple-activities'),
-            'cookie-policy' => route('privacy'),
-            'guest-chat', 'match', 'meet', 'swipes', 'search', 'search_term_string', 'chat', 'social' => route('public.discover'),
+            'cookie-policy', 'privacy' => route('privacy'),
+            'terms' => route('terms'),
+            'community-guidelines' => route('guidelines'),
+            'about' => route('about'),
+            'contact' => route('contact'),
+            'blog' => route('blog'),
+            'faq' => route('blog.show', ['slug' => 'faq']),
+            'disclaimer' => route('blog.show', ['slug' => 'disclaimer']),
+            'how-it-works' => route('how-it-works'),
+            'coffee-date-ideas' => route('seo.coffee-ideas'),
+            'login' => route('login'),
+            'register', 'signup', 'join' => route('register'),
+            'sitemap' => route('sitemap'),
+            'guest-chat', 'match', 'meet', 'swipes', 'search', 'search_term_string', 'chat', 'social', 'nearby', 'discover' => route('public.discover'),
             'city' => route('cities'),
             default => null,
         };

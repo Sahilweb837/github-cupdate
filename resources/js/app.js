@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         syncChem();
     }
 
-    // Interactive Truth or Dare Card Game with Reveal
+    // Interactive 4-Player Truth or Dare Wheel, Custom Prompt & Card Game
     const tdApp = document.querySelector('[data-truth-dare-app]');
     if (tdApp) {
         const tdDeck = [
@@ -285,9 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
             { type: 'TRUTH', cat: 'friends', text: 'If your group had 48 hours and a full fuel tank this weekend, where would you drive?' },
             { type: 'TRUTH', cat: 'video', text: 'What song or playlist always improves your mood during a busy week?' },
             { type: 'TRUTH', cat: 'video', text: 'What hobby are you genuinely curious to learn this year?' },
-            { type: 'DARE', cat: 'coffee', text: 'Order or recommend the next drink/pastry for the other person based only on their personality.' },
+            { type: 'DARE', cat: 'coffee', text: 'Order or recommend the next drink or pastry for someone in the group based on their style.' },
             { type: 'DARE', cat: 'coffee', text: 'Share the most candid photo from your last coffee walk or mountain viewpoint.' },
-            { type: 'DARE', cat: 'couple', text: 'Give two sincere, specific compliments about how they handle conversations.' },
+            { type: 'DARE', cat: 'couple', text: 'Give two sincere, specific compliments about how the chosen person handles conversations.' },
             { type: 'DARE', cat: 'couple', text: 'Plan an imaginary Sunday morning itinerary in under 30 seconds.' },
             { type: 'DARE', cat: 'friends', text: 'Describe your dream weekend travel route using only three city names and one food dish.' },
             { type: 'DARE', cat: 'friends', text: 'Share the funniest minor travel detour that turned into a great memory.' },
@@ -296,11 +296,162 @@ document.addEventListener('DOMContentLoaded', () => {
         ];
 
         let activeCat = 'all';
+        let selectedPlayer = '';
+        let wheelDeg = 0;
+        let isSpinning = false;
+
         const cardEl = document.getElementById('tdPromptCard');
         const modeEl = document.getElementById('tdModeLabel');
+        const chosenEl = document.getElementById('tdChosenPlayer');
         const textEl = document.getElementById('tdPromptText');
         const hintEl = document.getElementById('tdCategoryHint');
         const copyBtn = document.getElementById('tdCopyBtn');
+
+        const wheelSvg = document.getElementById('tdWheelSvg');
+        const wheelRotator = document.getElementById('tdWheelRotator');
+        const playersWrap = document.getElementById('tdPlayersInputs');
+        const turnIndicator = document.getElementById('tdTurnIndicator');
+        const spinBtn = document.getElementById('tdSpinWheelBtn');
+        const addPlayerBtn = document.getElementById('tdAddPlayerBtn');
+        const resetPlayersBtn = document.getElementById('tdResetPlayersBtn');
+        const customForm = document.getElementById('tdCustomForm');
+        const customType = document.getElementById('tdCustomType');
+        const customInput = document.getElementById('tdCustomInput');
+
+        const sliceColors = ['#6B162E', '#242327', '#8C2542', '#49474E', '#4A0D1E', '#3A383E', '#781D3A', '#625F66'];
+
+        const getPlayers = () => {
+            if (!playersWrap) return ['Aarav', 'Meera', 'Kabir', 'Diya'];
+            const vals = Array.from(playersWrap.querySelectorAll('.td-player-input'))
+                .map((inp, idx) => inp.value.trim() || `Friend ${idx + 1}`)
+                .filter(Boolean);
+            return vals.length >= 2 ? vals : ['Player 1', 'Player 2'];
+        };
+
+        const renderWheel = () => {
+            if (!wheelSvg) return;
+            const players = getPlayers();
+            const count = players.length;
+            const cx = 160;
+            const cy = 160;
+            const r = 148;
+            const step = (Math.PI * 2) / count;
+            wheelSvg.innerHTML = '';
+
+            players.forEach((name, idx) => {
+                const startAngle = -Math.PI / 2 - step / 2 + idx * step;
+                const endAngle = startAngle + step;
+                const x1 = cx + r * Math.cos(startAngle);
+                const y1 = cy + r * Math.sin(startAngle);
+                const x2 = cx + r * Math.cos(endAngle);
+                const y2 = cy + r * Math.sin(endAngle);
+                const largeArc = step > Math.PI ? 1 : 0;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+                path.setAttribute('fill', sliceColors[idx % sliceColors.length]);
+                path.setAttribute('stroke', '#FFFFFF');
+                path.setAttribute('stroke-width', '2.5');
+                wheelSvg.appendChild(path);
+
+                const midDeg = idx * (360 / count);
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', String(cx));
+                text.setAttribute('y', String(cy - r * 0.62));
+                text.setAttribute('fill', '#FFFFFF');
+                text.setAttribute('font-size', count > 5 ? '11' : '13');
+                text.setAttribute('font-weight', '700');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('dominant-baseline', 'middle');
+                text.setAttribute('transform', `rotate(${midDeg.toFixed(1)} ${cx} ${cy})`);
+                text.textContent = name.slice(0, 12);
+                wheelSvg.appendChild(text);
+            });
+
+            const hub = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            hub.setAttribute('cx', String(cx));
+            hub.setAttribute('cy', String(cy));
+            hub.setAttribute('r', '22');
+            hub.setAttribute('fill', '#F4F3F1');
+            hub.setAttribute('stroke', '#242327');
+            hub.setAttribute('stroke-width', '3');
+            wheelSvg.appendChild(hub);
+        };
+
+        playersWrap?.addEventListener('input', renderWheel);
+        renderWheel();
+
+        addPlayerBtn?.addEventListener('click', () => {
+            if (!playersWrap) return;
+            const current = playersWrap.querySelectorAll('.td-player-input').length;
+            if (current >= 8) return;
+            const row = document.createElement('div');
+            row.className = 'td-player-row';
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.className = 'td-player-input';
+            inp.maxLength = 20;
+            inp.placeholder = `Friend ${current + 1}`;
+            inp.value = `Friend ${current + 1}`;
+            inp.setAttribute('aria-label', `Player ${current + 1} name`);
+            row.appendChild(inp);
+            playersWrap.appendChild(row);
+            renderWheel();
+        });
+
+        resetPlayersBtn?.addEventListener('click', () => {
+            if (!playersWrap) return;
+            playersWrap.innerHTML = '';
+            ['Aarav', 'Meera', 'Kabir', 'Diya'].forEach((def, idx) => {
+                const row = document.createElement('div');
+                row.className = 'td-player-row';
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'td-player-input';
+                inp.maxLength = 20;
+                inp.value = def;
+                inp.setAttribute('aria-label', `Player ${idx + 1} name`);
+                row.appendChild(inp);
+                playersWrap.appendChild(row);
+            });
+            selectedPlayer = '';
+            if (chosenEl) chosenEl.textContent = 'Spin the wheel to pick a player, or draw anytime';
+            if (turnIndicator) turnIndicator.textContent = 'Ready to spin';
+            renderWheel();
+        });
+
+        spinBtn?.addEventListener('click', () => {
+            if (isSpinning || !wheelRotator) return;
+            const players = getPlayers();
+            const count = players.length;
+            const pickedIdx = Math.floor(Math.random() * count);
+            const sliceAngle = 360 / count;
+            const neededRemainder = (360 - ((pickedIdx * sliceAngle) % 360)) % 360;
+            const currentRem = ((wheelDeg % 360) + 360) % 360;
+            const delta = (neededRemainder - currentRem + 360) % 360;
+            wheelDeg += 1440 + delta;
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            if (turnIndicator) turnIndicator.textContent = 'Spinning wheel...';
+
+            if (prefersReducedMotion) {
+                wheelRotator.style.transition = 'none';
+            } else {
+                wheelRotator.style.transition = 'transform 3.2s cubic-bezier(0.18, 0.88, 0.22, 1)';
+            }
+            wheelRotator.style.transform = `rotate(${wheelDeg}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                spinBtn.disabled = false;
+                selectedPlayer = players[pickedIdx];
+                if (turnIndicator) turnIndicator.textContent = `Turn: ${selectedPlayer}`;
+                if (chosenEl) chosenEl.textContent = `Chosen Friend: ${selectedPlayer}`;
+                if (textEl) textEl.textContent = `${selectedPlayer} is up! Tap Draw Truth, Draw Dare, or type a custom prompt below.`;
+                if (hintEl) hintEl.textContent = `Active group: ${players.join(', ')}`;
+            }, prefersReducedMotion ? 50 : 3250);
+        });
 
         tdApp.querySelectorAll('[data-td-category]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -310,6 +461,22 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        const revealCard = (typeLabel, promptBody, hintText) => {
+            if (modeEl) modeEl.textContent = typeLabel;
+            if (chosenEl && selectedPlayer) chosenEl.textContent = `Turn: ${selectedPlayer}`;
+            if (textEl) textEl.textContent = promptBody;
+            if (hintEl) hintEl.textContent = hintText;
+            if (!prefersReducedMotion && cardEl?.animate) {
+                cardEl.animate(
+                    [
+                        { transform: 'scale(0.96) translateY(8px)', opacity: 0.65 },
+                        { transform: 'scale(1) translateY(0)', opacity: 1 },
+                    ],
+                    { duration: 280, easing: 'ease-out' }
+                );
+            }
+        };
+
         const drawCard = (wantedType = null) => {
             const pool = tdDeck.filter((item) => {
                 const catOk = activeCat === 'all' || item.cat === activeCat;
@@ -317,17 +484,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 return catOk && typeOk;
             });
             const pick = pool[Math.floor(Math.random() * pool.length)] || tdDeck[0];
-            if (modeEl) modeEl.textContent = pick.type;
-            if (textEl) textEl.textContent = pick.text;
-            if (hintEl) hintEl.textContent = `Category: ${pick.cat.toUpperCase()} - Respectful CupDate Deck`;
-            if (!prefersReducedMotion && cardEl) {
-                gsap.fromTo(cardEl, { scale: 0.96, y: 8, opacity: 0.65 }, { scale: 1, y: 0, opacity: 1, duration: 0.32, ease: 'power2.out' });
-            }
+            const prefix = selectedPlayer ? `${selectedPlayer}: ` : '';
+            revealCard(pick.type, `${prefix}${pick.text}`, `Category: ${pick.cat.toUpperCase()} · Respectful CupDate Deck`);
         };
 
         document.getElementById('tdTruthBtn')?.addEventListener('click', () => drawCard('TRUTH'));
         document.getElementById('tdDareBtn')?.addEventListener('click', () => drawCard('DARE'));
         document.getElementById('tdRandomBtn')?.addEventListener('click', () => drawCard(null));
+
+        customForm?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const qText = (customInput?.value || '').trim();
+            if (!qText) return;
+            const kind = customType?.value || 'TRUTH';
+            const prefix = selectedPlayer ? `${selectedPlayer}: ` : '';
+            revealCard(`CUSTOM ${kind}`, `${prefix}${qText}`, 'Asked directly by your group');
+            if (customInput) customInput.value = '';
+        });
+
         copyBtn?.addEventListener('click', async () => {
             const content = `${modeEl?.textContent}: ${textEl?.textContent}`;
             try {

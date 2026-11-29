@@ -1,9 +1,22 @@
 @extends('layouts.app')
 
-@section('title', 'Truth or Dare Online Game & Coffee Date Icebreakers | CupDate')
-@section('description', 'Play free Truth or Dare online with coffee date questions, clean couple challenges, and fun CupTV live video icebreakers on CupDate.')
+@section('title', 'Truth or Dare Online Game, 4-Player Random Wheel & Icebreakers | CupDate')
+@section('description', 'Play free Truth or Dare online with friends or your coffee date. Add 4 players to the random spinner wheel, type custom messages, or draw curated prompts on CupDate.')
 
 @push('head')
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
+    "@@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@@type": "ListItem", "position": 1, "name": "Home", "item": "{{ url('/') }}"},
+        {"@@type": "ListItem", "position": 2, "name": "Discover", "item": "{{ route('public.discover') }}"},
+        {"@@type": "ListItem", "position": 3, "name": "CupTV Live Video", "item": "{{ route('live-video.index') }}"},
+        {"@@type": "ListItem", "position": 4, "name": "Love & Astrology", "item": "{{ route('astrology.index') }}"},
+        {"@@type": "ListItem", "position": 5, "name": "Truth or Dare Wheel", "item": "{{ route('games.truth-dare') }}"}
+    ]
+}
+</script>
 <script type="application/ld+json">
 {
     "@@context": "https://schema.org",
@@ -11,18 +24,18 @@
     "mainEntity": [
         {
             "@@type": "Question",
-            "name": "Can we play Truth or Dare online during a coffee date or CupTV call?",
+            "name": "How does the 4-player Truth or Dare spinner wheel work?",
             "acceptedAnswer": {
                 "@@type": "Answer",
-                "text": "Yes. Choose Truth, Dare, or Random Card across Coffee Date, Couples, Friends, or CupTV Video modes to break the ice naturally."
+                "text": "Enter up to 4 or more player names, tap Spin Wheel to pick a random person, then draw a Truth, Dare, or type your own custom question to ask them."
             }
         },
         {
             "@@type": "Question",
-            "name": "Are CupDate Truth or Dare questions clean and respectful?",
+            "name": "Can we play Truth or Dare online during a coffee date or CupTV call?",
             "acceptedAnswer": {
                 "@@type": "Answer",
-                "text": "Every card is curated for genuine conversation, humor, and comfortable daytime dating without explicit content."
+                "text": "Yes. Choose Truth, Dare, or Random Card across Coffee Date, Couples, Friends, or CupTV Video modes or type custom prompts."
             }
         }
     ]
@@ -31,30 +44,67 @@
 @endpush
 
 @section('content')
-<section class="page-hero section-cream">
+<section class="page-hero">
     <div class="container">
-        <span class="eyebrow-pill"><x-icon name="sparkles" class="cup-icon-xs" /> FREE ICEBREAKER GAME</span>
-        <h1 class="page-title left mt-12">Truth or Dare for Coffee Dates &amp; Live Video</h1>
-        <p class="page-subtitle left">Pick a category below and tap Truth, Dare, or Spin Random to spark fun, honest conversations on a café meetup, travel trip, or CupTV live video call.</p>
+        <nav class="cup-breadcrumbs" aria-label="Breadcrumb navigation">
+            <a href="{{ route('home') }}">Home</a><span>/</span>
+            <a href="{{ route('public.discover') }}">Discover</a><span>/</span>
+            <a href="{{ route('live-video.index') }}">CupTV Video</a><span>/</span>
+            <a href="{{ route('astrology.index') }}">Astrology</a><span>/</span>
+            <a href="{{ route('travel.groups') }}">Travel Groups</a><span>/</span>
+            <span>Truth or Dare Wheel</span>
+        </nav>
+
+        <span class="eyebrow-pill mt-12"><x-icon name="sparkles" class="cup-icon-xs" /> FREE 4-PLAYER WHEEL &amp; ICEBREAKERS</span>
+        <h1 class="page-title left mt-12">Truth or Dare Random Wheel &amp; Custom Prompt Game</h1>
+        <p class="page-subtitle left">Add your 4 friends' or couple names onto the wheel, spin to choose whose turn it is, then draw a curated Truth or Dare card or write your own custom message.</p>
     </div>
 </section>
 
 <section class="section-white">
-    <div class="container">
-        <div class="td-shell" data-truth-dare-app>
-            <div class="filter-bar mb-20" role="group" aria-label="Select Truth or Dare Category">
-                <button type="button" class="filter-chip is-active" data-td-category="all">All Categories</button>
-                <button type="button" class="filter-chip" data-td-category="coffee">Coffee Date</button>
-                <button type="button" class="filter-chip" data-td-category="couple">Couples</button>
-                <button type="button" class="filter-chip" data-td-category="friends">Friends &amp; Travel</button>
-                <button type="button" class="filter-chip" data-td-category="video">CupTV Video</button>
+    <div class="container" data-truth-dare-app>
+        <div class="td-wheel-layout">
+            <div class="td-wheel-panel">
+                <div class="panel-head-row">
+                    <h2 class="card-title">1. Friend Group Wheel</h2>
+                    <span class="muted-small" id="tdTurnIndicator">Ready to spin</span>
+                </div>
+
+                <div class="td-wheel-stage mt-12">
+                    <div class="td-wheel-pointer" aria-hidden="true"></div>
+                    <div class="td-wheel-rotator" id="tdWheelRotator">
+                        <svg id="tdWheelSvg" viewBox="0 0 320 320" class="td-wheel-svg" role="img" aria-label="Interactive player random wheel"></svg>
+                    </div>
+                </div>
+
+                <div class="td-players-inputs mt-16" id="tdPlayersInputs">
+                    <div class="td-player-row"><input type="text" class="td-player-input" value="Aarav" placeholder="Friend 1" maxlength="20" aria-label="Player 1 name"></div>
+                    <div class="td-player-row"><input type="text" class="td-player-input" value="Meera" placeholder="Friend 2" maxlength="20" aria-label="Player 2 name"></div>
+                    <div class="td-player-row"><input type="text" class="td-player-input" value="Kabir" placeholder="Friend 3" maxlength="20" aria-label="Player 3 name"></div>
+                    <div class="td-player-row"><input type="text" class="td-player-input" value="Diya" placeholder="Friend 4" maxlength="20" aria-label="Player 4 name"></div>
+                </div>
+
+                <div class="td-action-row mt-12">
+                    <button type="button" class="btn btn-pink" id="tdSpinWheelBtn">Spin Wheel</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="tdAddPlayerBtn">+ Add Name</button>
+                    <button type="button" class="btn btn-blush btn-sm" id="tdResetPlayersBtn">Reset 4 Names</button>
+                </div>
             </div>
 
-            <div class="td-card-stage">
+            <div class="td-prompt-panel">
+                <div class="filter-bar mb-16" role="group" aria-label="Select Truth or Dare Category">
+                    <button type="button" class="filter-chip is-active" data-td-category="all">All Topics</button>
+                    <button type="button" class="filter-chip" data-td-category="coffee">Coffee Date</button>
+                    <button type="button" class="filter-chip" data-td-category="couple">Couples</button>
+                    <button type="button" class="filter-chip" data-td-category="friends">Friends &amp; Travel</button>
+                    <button type="button" class="filter-chip" data-td-category="video">CupTV Video</button>
+                </div>
+
                 <article class="td-prompt-card" id="tdPromptCard" aria-live="polite">
                     <span class="td-mode-badge" id="tdModeLabel">TRUTH OR DARE</span>
-                    <h2 class="td-prompt-text" id="tdPromptText">Tap Truth or Dare below to draw your first icebreaker card.</h2>
-                    <p class="muted-small" id="tdCategoryHint">Safe, thoughtful prompts built for real conversations.</p>
+                    <div class="td-chosen-player" id="tdChosenPlayer">Spin the wheel to pick a player, or draw anytime</div>
+                    <h2 class="td-prompt-text" id="tdPromptText">Tap Draw Truth, Draw Dare, or write a custom prompt below.</h2>
+                    <p class="muted-small" id="tdCategoryHint">Respectful group &amp; coffee-date deck.</p>
                 </article>
 
                 <div class="td-action-row">
@@ -63,24 +113,37 @@
                     <button type="button" class="btn btn-outline" id="tdRandomBtn">Random Card</button>
                     <button type="button" class="btn btn-blush" id="tdCopyBtn">Copy Prompt</button>
                 </div>
+
+                <form id="tdCustomForm" class="td-custom-box mt-20">
+                    <label for="tdCustomInput" class="card-title" style="font-size:1rem;">Write Your Own Custom Truth or Dare Message</label>
+                    <p class="muted-small mt-8">Ask the chosen friend directly during your coffee meetup, road trip, or CupTV video call.</p>
+                    <div class="td-custom-controls mt-12">
+                        <select id="tdCustomType" aria-label="Custom prompt type">
+                            <option value="TRUTH">Custom Truth</option>
+                            <option value="DARE">Custom Dare</option>
+                        </select>
+                        <input type="text" id="tdCustomInput" placeholder="Type your custom question or challenge..." maxlength="220" required>
+                        <button type="submit" class="btn btn-pink btn-sm">Ask Now</button>
+                    </div>
+                </form>
             </div>
         </div>
 
         <div class="seo-columns-grid mt-24">
             <article class="minimal-card">
-                <h3 class="card-title">Play While Chatting or on CupTV</h3>
-                <p class="card-desc">Copy any card prompt straight into 1-to-1 chat or read it aloud during a 5-minute CupTV live video introduction.</p>
-                <a href="{{ route('live-video.index') }}" class="text-link mt-8">Try on CupTV Live Video</a>
+                <h3 class="card-title">Play on CupTV Live Video</h3>
+                <p class="card-desc">Copy your spun prompt straight into CupTV Live Video or 1-to-1 chat to keep conversations lively.</p>
+                <a href="{{ route('live-video.index') }}" class="text-link mt-8">Try CupTV Random Video</a>
             </article>
             <article class="minimal-card">
-                <h3 class="card-title">Bring It to Your Travel Group</h3>
-                <p class="card-desc">Great for evening café tables in Shimla, Kasol, Manali, or Goa when getting to know fellow travelers.</p>
+                <h3 class="card-title">Road-Trip &amp; Travel Groups</h3>
+                <p class="card-desc">Spin all 4 travel buddies on one wheel during mountain road trips to Manali, Spiti, Rishikesh, or Goa.</p>
                 <a href="{{ route('travel.groups') }}" class="text-link mt-8">Explore Travel Groups</a>
             </article>
             <article class="minimal-card">
-                <h3 class="card-title">Respectful &amp; Safe Boundaries</h3>
-                <p class="card-desc">Either person can always skip a card or switch modes. CupDate never displays intrusive ads or explicit dares.</p>
-                <a href="{{ route('seo.icebreakers') }}" class="text-link mt-8">Read Icebreaker Guide</a>
+                <h3 class="card-title">Love &amp; Zodiac Prompts</h3>
+                <p class="card-desc">Pair your group game with CupDate's 156+ Zodiac &amp; Love compatibility guides.</p>
+                <a href="{{ route('astrology.index') }}" class="text-link mt-8">Love &amp; Astrology Hub</a>
             </article>
         </div>
     </div>

@@ -325,6 +325,8 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->get('/truth-and-dare')
             ->assertStatus(200)
             ->assertSee('data-truth-dare-app', false)
+            ->assertSee('id="tdWheelSvg"', false)
+            ->assertSee('id="tdCustomInput"', false)
             ->assertSee('Truth or Dare');
 
         $this->assertDatabaseMissing('visitor_logs', ['ip_address' => '198.51.100.77']);
@@ -386,6 +388,13 @@ class LiveAndSeoFeaturesTest extends TestCase
             '/online-dating-punjab-girls.php' => '/dating-in/chandigarh',
             '/india-rishta.php' => '/rishta',
             '/search_term_string' => '/discover',
+            '/dating/dharamshala.php' => '/dating-in/dharamshala',
+            '/dating/city.php?city=amritsar' => '/dating-in/amritsar',
+            '/dating/sitemap.xml' => '/sitemap.xml',
+            '/dating/how-it-works.php' => '/how-it-works',
+            '/index.php/how-it-works' => '/how-it-works',
+            '/index.php/city/jalandhar' => '/city/jalandhar',
+            '/index.php/auth/google?popup=1' => '/login',
         ];
 
         foreach ($redirectExpectations as $legacy => $target) {
@@ -397,8 +406,14 @@ class LiveAndSeoFeaturesTest extends TestCase
             $this->get($cityPath)->assertStatus(200);
         }
 
+        $this->get('/truth-and-dare')
+            ->assertStatus(200)
+            ->assertSee('4-Player Random Wheel')
+            ->assertSee('tdCustomForm', false);
+
         // Retired profile & message URLs return 410 Gone
         $this->get('/user/rahul.kumar')->assertStatus(410);
         $this->get('/messages.php?receiver_id=60')->assertStatus(410);
+        $this->get('/dating/profile.php?upgrade=1')->assertStatus(410);
     }
 }

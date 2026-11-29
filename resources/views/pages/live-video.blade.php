@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'CupTV | World’s Best Free Live Video Chat & Coffee Dating | CupDate')
-@section('description', 'Join CupTV on CupDate - the world’s best 100% free, safe, moderated 1-to-1 live video chat across 100+ Indian cities & worldwide with zero paid paywalls.')
+@section('title', 'CupTV | Free Live Random Video Chat & Coffee Dating | CupDate')
+@section('description', 'Join CupTV on CupDate for 100% free, safe, moderated 1-to-1 live random video chat across 1,000+ Indian cities & worldwide with zero paywalls.')
 
 @push('head')
 <script type="application/ld+json">
 {
     "@@context": "https://schema.org",
     "@@type": "WebApplication",
-    "name": "CupTV Free Live Video Chat",
+    "name": "CupTV Free Live Random Video Chat",
     "url": "{{ route('live-video.index') }}",
     "applicationCategory": "SocialNetworkingApplication",
     "operatingSystem": "Web, Android, iOS",
@@ -17,19 +17,26 @@
         "price": "0",
         "priceCurrency": "INR"
     },
-    "description": "World’s best 100% free live video chat and coffee dating cam across 100+ Indian cities and worldwide with anti-nudity and anti-spam safety."
+    "description": "Free 100% moderated live random video chat and coffee dating cam across 1,000+ Indian cities and worldwide with anti-nudity and anti-spam safety."
 }
 </script>
 @endpush
 
 @section('content')
-<section class="page-hero section-cream">
+<section class="page-hero">
     <div class="container">
-        <div class="live-hero-head">
+        <nav class="cup-breadcrumbs" aria-label="Breadcrumb navigation">
+            <a href="{{ route('home') }}">Home</a><span>/</span>
+            <a href="{{ route('public.discover') }}">Discover</a><span>/</span>
+            <a href="{{ route('games.truth-dare') }}">Truth &amp; Dare</a><span>/</span>
+            <a href="{{ route('astrology.index') }}">Astrology</a><span>/</span>
+            <span>CupTV Random Video</span>
+        </nav>
+        <div class="live-hero-head mt-12">
             <div>
-                <span class="eyebrow-pill"><span class="online-dot"></span> CUPTV LIVE VIDEO · 100% FREE WORLDWIDE</span>
-                <h1 class="page-title left mt-12">CupTV: World’s Best Free Live Video Chat</h1>
-                <p class="page-subtitle left">Instant 1-to-1 live video matching with verified members &amp; safe guests across 100+ Indian cities and worldwide. Zero paid paywalls, strict zero-nudity &amp; anti-spam rules.</p>
+                <span class="eyebrow-pill"><span class="online-dot"></span> CUPTV RANDOM VIDEO · 100% FREE WORLDWIDE</span>
+                <h1 class="page-title left mt-12">CupTV: Free Random Live Video &amp; Coffee Chat</h1>
+                <p class="page-subtitle left">Instant 1-to-1 encrypted WebRTC random video matching across {{ '1,000+' }} Indian cities &amp; global hubs. Zero subscriptions, one-tap Next, and strict zero-nudity safety.</p>
             </div>
             <div class="live-stats-card">
                 <div class="live-stat-row">
@@ -92,8 +99,14 @@
                         <option value="all">Region: All World</option>
                         <option value="India">India</option>
                         <option value="Himachal Pradesh">Himachal Pradesh</option>
+                        <option value="Delhi NCR">Delhi NCR</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Bengaluru">Bengaluru</option>
+                        <option value="Chandigarh">Chandigarh</option>
                         <option value="United States">United States</option>
                         <option value="United Kingdom">United Kingdom</option>
+                        <option value="Canada">Canada</option>
+                        <option value="Dubai & UAE">Dubai &amp; UAE</option>
                     </select>
                     <button type="button" id="omeStartBtn" class="btn btn-pink btn-sm">Start Live Match</button>
                     <button type="button" id="omeNextBtn" class="btn btn-coffee btn-sm" disabled>Next Match →</button>
@@ -121,6 +134,11 @@
                     <input type="text" id="omeChatInput" placeholder="Say hello respectfully..." maxlength="300" disabled>
                     <button type="submit" id="omeChatSend" class="btn btn-pink btn-sm" disabled>Send</button>
                 </form>
+                <div class="ometv-join-box mt-12">
+                    <strong>Icebreaker Idea on Call?</strong>
+                    <p class="muted-small">Open our 4-Player Wheel or draw a clean Truth or Dare question anytime.</p>
+                    <a href="{{ route('games.truth-dare') }}" class="btn btn-outline btn-xs btn-full mt-8">Open Truth or Dare Wheel</a>
+                </div>
                 @guest
                     <div class="ometv-join-box mt-12">
                         <strong>Want to save matches &amp; schedule coffee dates?</strong>
