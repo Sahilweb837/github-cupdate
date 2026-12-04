@@ -500,5 +500,32 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->assertTrue(Schema::hasTable('user_presence'));
         $this->assertTrue(Schema::hasTable('city_member_stats'));
         $this->artisan('cupdate:sync-scale-stats')->assertExitCode(0);
+
+        // Live admin analytics endpoint returns daily_series, top_locations & recent_visitors
+        $adminUser = User::create([
+            'full_name' => 'Live Admin',
+            'email' => 'liveadmin@cupdate.in',
+            'password_hash' => Hash::make('password123'),
+            'dob' => '1992-01-01',
+            'gender' => 'male',
+            'preference' => 'everyone',
+            'city' => 'Shimla',
+            'state' => 'Himachal Pradesh',
+            'role' => 'super_admin',
+            'is_admin' => true,
+            'status' => 'active',
+            'profile_visible' => false,
+        ]);
+
+        $this->actingAs($adminUser)
+            ->getJson('/admin/analytics/live')
+            ->assertStatus(200)
+            ->assertJsonStructure([
+                'active_visitors',
+                'today_visits',
+                'daily_series',
+                'top_locations',
+                'recent_visitors',
+            ]);
     }
 }

@@ -1489,4 +1489,104 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         });
     });
+
+    // Admin Dashboard Real-Time Analytics & Visitor Logs Poller (every 5 seconds)
+    const adminLiveHost = document.querySelector('[data-admin-live-url]');
+    if (adminLiveHost) {
+        const liveUrl = adminLiveHost.dataset.adminLiveUrl;
+        const dailyBarsEl = document.querySelector('[data-admin-daily-bars]');
+        const locationsBodyEl = document.querySelector('[data-admin-locations-body]');
+        const recentBodyEl = document.querySelector('[data-admin-recent-body]');
+
+        const escHtml = (val) =>
+            String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+        const refreshAdminLive = async () => {
+            if (!liveUrl || document.hidden) return;
+            try {
+                const res = await fetch(liveUrl, { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                document.querySelectorAll('[data-admin-stat]').forEach((el) => {
+                    const key = el.dataset.adminStat;
+                    if (key && data[key] !== undefined) {
+                        el.textContent = String(data[key]);
+                    }
+                });
+
+                if (dailyBarsEl && Array.isArray(data.daily_series) && data.daily_series.length) {
+                    const maxDay = Math.max(1, ...data.daily_series.map((d) => Number(d.visits || 0)));
+                    dailyBarsEl.innerHTML = data.daily_series
+                        .map((day) => {
+                            const visits = Number(day.visits || 0);
+                            const uniq = Number(day.unique || 0);
+                            const pct = visits > 0 ? Math.max(8, Math.round((visits / maxDay) * 100)) : 4;
+                            return `<div class="admin-bar-col" title="${escHtml(day.label)}: ${visits} visits (${uniq} unique)">
+                                <span class="admin-bar-count">${visits}</span>
+                                <div class="admin-bar-track"><div class="admin-bar-fill" style="height:${pct}%"></div></div>
+                                <span class="admin-bar-label">${escHtml(day.label)}</span>
+                                <span class="muted-small">${uniq} uniq</span>
+                            </div>`;
+                        })
+                        .join('');
+                }
+
+                if (locationsBodyEl && Array.isArray(data.top_locations)) {
+                    if (data.top_locations.length === 0) {
+                        locationsBodyEl.innerHTML =
+                            '<tr><td colspan="4" class="muted-small">Visitor locations will populate automatically as traffic arrives.</td></tr>';
+                    } else {
+                        const maxLoc = Math.max(1, ...data.top_locations.map((l) => Number(l.visits || 0)));
+                        locationsBodyEl.innerHTML = data.top_locations
+                            .map((loc) => {
+                                const w = Math.min(100, Math.round((Number(loc.visits || 0) / maxLoc) * 100));
+                                return `<tr>
+                                    <td>
+                                        <strong>${escHtml(loc.city || 'Unknown')}</strong>
+                                        <div class="muted-small">${escHtml(loc.region || '-')}</div>
+                                        <div class="admin-progress-track"><div class="admin-progress-bar" style="width:${w}%"></div></div>
+                                    </td>
+                                    <td>${escHtml(loc.country || 'Unknown')}</td>
+                                    <td><strong>${Number(loc.visits || 0)}</strong></td>
+                                    <td>${Number(loc.unique_visitors || 0)}</td>
+                                </tr>`;
+                            })
+                            .join('');
+                    }
+                }
+
+                if (recentBodyEl && Array.isArray(data.recent_visitors)) {
+                    if (data.recent_visitors.length === 0) {
+                        recentBodyEl.innerHTML = '<tr><td colspan="6" class="muted-small">No visits logged yet.</td></tr>';
+                    } else {
+                        recentBodyEl.innerHTML = data.recent_visitors
+                            .map((v) => {
+                                const locSub = `${v.region ? escHtml(v.region) + ', ' : ''}${escHtml(v.country || 'Unknown')}`;
+                                const userCell = v.user_name
+                                    ? `<strong>${escHtml(v.user_name)}</strong><div class="muted-small">${escHtml(v.ip_address || '')}</div>`
+                                    : `<span class="muted-small">Guest (${escHtml(v.ip_address || '-')})</span>`;
+                                return `<tr>
+                                    <td><strong>${escHtml(v.city || 'Unknown')}</strong><div class="muted-small">${locSub}</div></td>
+                                    <td><code>${escHtml(v.path)}</code></td>
+                                    <td><span class="admin-badge-soft">${escHtml(v.device_type)}</span></td>
+                                    <td>${escHtml(v.referrer || 'Direct')}</td>
+                                    <td>${userCell}</td>
+                                    <td class="muted-small">${escHtml(v.time_ago || 'Just now')}</td>
+                                </tr>`;
+                            })
+                            .join('');
+                    }
+                }
+            } catch {
+                // Keep admin dashboard resilient if network blips
+            }
+        };
+
+        setInterval(refreshAdminLive, 5000);
+    }
 });
