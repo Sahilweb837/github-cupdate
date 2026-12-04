@@ -25,6 +25,18 @@
     </span>
 </div>
 
+<div class="admin-panel-card mt-16" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+    <div>
+        <strong>Connected Analytics &amp; Monetization</strong>
+        <div class="muted-small">Live DB visitor logs + Google telemetry active across all pages</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span class="admin-badge-soft">GA4: G-L6T9PP7DW0</span>
+        <span class="admin-badge-soft">GTM: GTM-KBH9GHLZ</span>
+        <span class="admin-badge-soft">AdSense: ca-pub-8277380491109901</span>
+    </div>
+</div>
+
 <div class="admin-stats-grid">
     <div class="admin-stat-card"><span>Live Visitors (5m)</span><strong data-admin-stat="active_visitors">{{ $stats['active_visitors'] }}</strong></div>
     <div class="admin-stat-card"><span>Today Page Visits</span><strong data-admin-stat="today_visits">{{ $stats['today_visits'] }}</strong><small class="muted-small">Yesterday: {{ $stats['yesterday_visits'] }}</small></div>

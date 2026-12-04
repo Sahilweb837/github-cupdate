@@ -44,10 +44,12 @@
     }
     </script>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KBH9GHLZ"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-L6T9PP7DW0"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      gtag('config', 'G-L6T9PP7DW0');
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
          crossorigin="anonymous"></script>

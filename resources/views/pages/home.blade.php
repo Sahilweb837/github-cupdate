@@ -449,6 +449,30 @@
     </div>
 </section>
 
+<section class="section-cream">
+    <div class="container">
+        <div class="section-heading centered">
+            <span class="eyebrow-text">EDITORIAL COFFEE DATING GUIDE</span>
+            <h2 class="section-title">How to Plan a Safe, Memorable First Coffee Date</h2>
+            <p class="section-lead">Thoughtful, unhurried daytime meetups lead to better conversations and genuine chemistry than late-night small talk.</p>
+        </div>
+        <div class="cards-grid-3 mt-24">
+            <article class="minimal-card">
+                <h3 class="card-title">1. Pick a Bright Daytime Café</h3>
+                <p class="muted-small mt-8">Choose a well-lit public coffeehouse with comfortable seating and easy transit. Every CupDate city guide includes curated local cafés with embedded Google Maps so you can preview the neighborhood beforehand.</p>
+            </article>
+            <article class="minimal-card">
+                <h3 class="card-title">2. Start with a 5-Minute Video Hello</h3>
+                <p class="muted-small mt-8">Before sharing personal phone numbers, use CupDate's encrypted 1-to-1 chat or browser CupTV video call to confirm comfort, humor, and shared expectations.</p>
+            </article>
+            <article class="minimal-card">
+                <h3 class="card-title">3. Bring Real Conversation Starters</h3>
+                <p class="muted-small mt-8">Skip generic interview questions. Ask about favorite weekend travel routes, go-to coffee orders, or play two quick cards from our <a href="{{ route('games.truth-dare') }}" class="text-link">Truth or Dare</a> &amp; <a href="{{ route('seo.icebreakers') }}" class="text-link">Icebreaker</a> guides.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
 <section class="section-white">
     <div class="container narrow">
         <div class="section-heading centered">
