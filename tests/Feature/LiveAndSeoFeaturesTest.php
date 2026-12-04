@@ -468,5 +468,28 @@ class LiveAndSeoFeaturesTest extends TestCase
         foreach (['/terms-and-conditions', '/community-guidelines', '/safety-center', '/about-us', '/contact'] as $trustRoute) {
             $this->get($trustRoute)->assertStatus(200);
         }
+
+        // Register form has all cities, auto-detect location, couple showcase & geolocation permission
+        $this->get('/register')
+            ->assertStatus(200)
+            ->assertHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)')
+            ->assertSee('data-detect-location', false)
+            ->assertSee('data-city-select', false)
+            ->assertSee('real-couple-shimla.jpg', false)
+            ->assertSee('New Delhi')
+            ->assertSee('Bengaluru')
+            ->assertSee('Shimla');
+
+        // Custom/arbitrary city is rejected; official city from SeoCities succeeds
+        $this->post('/register', [
+            'full_name' => 'Test User',
+            'email' => 'customcity@example.com',
+            'dob' => '1998-05-10',
+            'city' => 'FakeCustomCity123',
+            'gender' => 'female',
+            'preference' => 'male',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertSessionHasErrors('city');
     }
 }

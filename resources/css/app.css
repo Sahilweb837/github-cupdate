@@ -2232,3 +2232,105 @@ html, body { -webkit-tap-highlight-color: transparent; }
         height: 320px;
     }
 }
+
+/* Auth Couple Showcase & Auto-Detect City Selector */
+.auth-couple-showcase {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 14px;
+    align-items: end;
+}
+.auth-couple-main {
+    margin: 0;
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid #EADED4;
+    box-shadow: 0 18px 40px rgba(74, 42, 34, 0.12);
+    background: #FFF9F5;
+}
+.auth-couple-main img {
+    width: 100%;
+    height: 290px;
+    object-fit: cover;
+    display: block;
+}
+.auth-couple-main figcaption {
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: #FFFFFF;
+}
+.auth-couple-main figcaption strong {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.25rem;
+    color: var(--coffee-dark);
+}
+.auth-couple-main figcaption span {
+    font-size: 0.82rem;
+    color: #7D5E55;
+}
+.auth-couple-mini {
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #EADED4;
+    box-shadow: 0 12px 26px rgba(74, 42, 34, 0.1);
+}
+.auth-couple-mini img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+.city-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.city-label-row label {
+    margin-bottom: 0;
+}
+.detect-location-btn {
+    appearance: none;
+    border: 1px solid #E5B9C6;
+    background: #FFF3F6;
+    color: #A83858;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+.detect-location-btn:hover:not(:disabled) {
+    background: #FFE4EC;
+    border-color: #D96B89;
+}
+.detect-location-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+.location-status-text {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.78rem;
+    color: #2E6B47;
+    font-weight: 500;
+    min-height: 1em;
+}
+.location-status-text.is-error {
+    color: #B4384E;
+}
+@media (max-width: 640px) {
+    .auth-couple-showcase {
+        grid-template-columns: 1fr;
+    }
+    .auth-couple-mini {
+        display: none;
+    }
+}

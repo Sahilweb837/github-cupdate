@@ -31,12 +31,22 @@
                     <input id="full_name" name="full_name" type="text" value="{{ old('full_name', $me->full_name) }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="city">City</label>
-                    <select id="city" name="city" required>
-                        @foreach ($cities as $city)
-                            <option value="{{ $city->name }}" @selected($me->city === $city->name)>{{ $city->name }}</option>
+                    <div class="city-label-row">
+                        <label for="city">City</label>
+                        <button type="button" class="detect-location-btn" data-detect-location>
+                            Auto-Detect Location
+                        </button>
+                    </div>
+                    <select id="city" name="city" required data-city-select>
+                        @foreach ($cityGroups as $groupName => $citiesInGroup)
+                            <optgroup label="{{ $groupName }}">
+                                @foreach ($citiesInGroup as $c)
+                                    <option value="{{ $c['name'] }}" data-state="{{ $c['state'] }}" @selected($me->city === $c['name'])>{{ $c['name'] }}</option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
+                    <small class="location-status-text" data-location-status aria-live="polite"></small>
                 </div>
             </div>
 

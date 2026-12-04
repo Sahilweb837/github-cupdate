@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\SeoCities;
 use App\Models\City;
 use App\Models\InterestCategory;
 use App\Models\User;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -65,13 +67,18 @@ class AuthController extends Controller
     public function showRegister(): View
     {
         return view('auth.register', [
-            'cities' => City::where('is_active', true)->orderBy('sort_order')->get(),
+            'cityGroups' => SeoCities::selectableGrouped(),
             'interests' => InterestCategory::where('is_active', true)->orderBy('name')->get(),
         ]);
     }
 
     public function register(Request $request): RedirectResponse
     {
+        $validCities = array_values(array_unique(array_merge(
+            SeoCities::validCityNames(),
+            City::where('is_active', true)->pluck('name')->all()
+        )));
+
         $data = $request->validate([
             'full_name' => ['required', 'string', 'min:2', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -79,15 +86,17 @@ class AuthController extends Controller
             'dob' => ['required', 'date', 'before:-18 years'],
             'gender' => ['required', 'in:male,female,nonbinary,other'],
             'preference' => ['required', 'in:male,female,everyone'],
-            'city' => ['required', 'string', 'max:100'],
+            'city' => ['required', 'string', 'max:100', Rule::in($validCities)],
             'coffee_preference' => ['nullable', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:500'],
             'interests' => ['nullable', 'array'],
         ], [
             'dob.before' => 'You must be at least 18 years old to join CupDate.',
+            'city.in' => 'Please select a valid city from the list or use Auto-Detect Location.',
         ]);
 
-        $cityState = City::where('name', $data['city'])->value('state') ?: 'India';
+        $cityState = City::where('name', $data['city'])->value('state')
+            ?: SeoCities::resolveStateByCityName($data['city']);
 
         $user = User::create([
             'full_name' => $data['full_name'],
@@ -128,6 +137,7 @@ class AuthController extends Controller
     public function continueAsGuest(Request $request): RedirectResponse
     {
         $request->session()->put('guest_mode', true);
+
         return redirect()->route('public.discover')->with('info', 'Exploring CupDate in Guest Mode. Create a free account anytime to message or video call.');
     }
 

@@ -462,4 +462,58 @@ class SeoCities
 
         return $groups;
     }
+
+    /**
+     * Selectable cities grouped by state/region (excludes country-only 'india' hub).
+     *
+     * @return array<string, array<int, array{slug: string, name: string, state: string, country: string, spot: string, vibe: string}>>
+     */
+    public static function selectableGrouped(): array
+    {
+        $groups = [];
+        foreach (self::all() as $city) {
+            if ($city['slug'] === 'india') {
+                continue;
+            }
+            $group = $city['country'] === 'India'
+                ? $city['state']
+                : 'Global Cities';
+            $groups[$group][] = $city;
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Return all valid selectable city names.
+     *
+     * @return list<string>
+     */
+    public static function validCityNames(): array
+    {
+        $names = [];
+        foreach (self::all() as $city) {
+            if ($city['slug'] === 'india') {
+                continue;
+            }
+            $names[] = $city['name'];
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * Resolve state/country label for a given city name.
+     */
+    public static function resolveStateByCityName(string $cityName): string
+    {
+        $needle = strtolower(trim($cityName));
+        foreach (self::all() as $city) {
+            if (strtolower($city['name']) === $needle) {
+                return $city['country'] === 'India' ? $city['state'] : $city['country'];
+            }
+        }
+
+        return 'India';
+    }
 }

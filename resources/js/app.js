@@ -1367,4 +1367,126 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
+    // Automatic Geolocation -> Official City List Matcher (no custom free-text cities)
+    document.querySelectorAll('[data-detect-location]').forEach((btn) => {
+        const group = btn.closest('.form-group');
+        const select = group?.querySelector('[data-city-select]');
+        const statusEl = group?.querySelector('[data-location-status]');
+        if (!select) return;
+
+        const cityAliases = {
+            delhi: 'New Delhi',
+            'new delhi': 'New Delhi',
+            bangalore: 'Bengaluru',
+            bombay: 'Mumbai',
+            calcutta: 'Kolkata',
+            madras: 'Chennai',
+            gurgaon: 'Gurugram',
+            trivandrum: 'Thiruvananthapuram',
+            cochin: 'Kochi',
+            pondicherry: 'Puducherry',
+            aurangabad: 'Chhatrapati Sambhajinagar',
+            allahabad: 'Prayagraj',
+            baroda: 'Vadodara',
+            banaras: 'Varanasi',
+            panjim: 'Panaji (Goa)',
+            goa: 'Panaji (Goa)',
+        };
+
+        const setStatus = (msg, isError = false) => {
+            if (!statusEl) return;
+            statusEl.textContent = msg;
+            statusEl.classList.toggle('is-error', isError);
+        };
+
+        btn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                setStatus('Geolocation is not supported by your browser. Please pick your city.', true);
+                return;
+            }
+
+            btn.disabled = true;
+            const prevLabel = btn.textContent;
+            btn.textContent = 'Detecting...';
+            setStatus('Requesting location permission...');
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    try {
+                        const { latitude, longitude } = pos.coords;
+                        const res = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+                            { headers: { Accept: 'application/json' } }
+                        );
+                        if (!res.ok) throw new Error('Reverse lookup failed');
+                        const data = await res.json();
+                        const addr = data.address || {};
+
+                        const candidates = [
+                            addr.city,
+                            addr.town,
+                            addr.municipality,
+                            addr.city_district,
+                            addr.state_district,
+                            addr.county,
+                            addr.village,
+                        ]
+                            .filter(Boolean)
+                            .map((v) => String(v).trim());
+
+                        const options = Array.from(select.options).filter((o) => o.value);
+                        let matched = null;
+
+                        for (const raw of candidates) {
+                            const lower = raw.toLowerCase();
+                            const aliased = cityAliases[lower];
+                            if (aliased) {
+                                matched = options.find((o) => o.value.toLowerCase() === aliased.toLowerCase());
+                                if (matched) break;
+                            }
+                            matched = options.find((o) => o.value.toLowerCase() === lower);
+                            if (matched) break;
+                            matched = options.find(
+                                (o) => lower.includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(lower)
+                            );
+                            if (matched) break;
+                        }
+
+                        if (!matched && addr.state) {
+                            const stateLower = String(addr.state).toLowerCase();
+                            matched = options.find((o) => (o.dataset.state || '').toLowerCase() === stateLower);
+                        }
+
+                        if (matched) {
+                            select.value = matched.value;
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                            const stateLabel = matched.dataset.state || addr.state || '';
+                            setStatus(`Detected: ${matched.value}${stateLabel ? ', ' + stateLabel : ''}`);
+                        } else {
+                            setStatus(
+                                `Detected ${candidates[0] || addr.state || 'location'} — please select the nearest city from the list.`,
+                                false
+                            );
+                        }
+                    } catch {
+                        setStatus('Could not look up your city automatically. Please select from the list.', true);
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = prevLabel;
+                    }
+                },
+                (err) => {
+                    btn.disabled = false;
+                    btn.textContent = prevLabel;
+                    if (err.code === 1) {
+                        setStatus('Location permission denied. Please choose your city from the list.', true);
+                    } else {
+                        setStatus('Unable to detect location right now. Please select your city.', true);
+                    }
+                },
+                { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+            );
+        });
+    });
 });
