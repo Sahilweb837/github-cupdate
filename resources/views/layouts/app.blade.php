@@ -43,6 +43,12 @@
         "slogan": "Meet Someone. Share a Coffee. Create a Connection."
     }
     </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KBH9GHLZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
          crossorigin="anonymous"></script>
     @stack('head')

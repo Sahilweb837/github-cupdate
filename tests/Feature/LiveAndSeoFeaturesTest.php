@@ -426,6 +426,7 @@ class LiveAndSeoFeaturesTest extends TestCase
 
         $this->get('/')
             ->assertStatus(200)
+            ->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-KBH9GHLZ', false)
             ->assertSee('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901', false)
             ->assertSee('<link rel="canonical" href="https://cupdate.in">', false);
 
