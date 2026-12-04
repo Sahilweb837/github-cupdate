@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\VideoQueue;
 use App\Models\VisitorLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -15,6 +16,7 @@ use Throwable;
 class LiveStatsService
 {
     private const CACHE_KEY = 'cupdate:live_visitors';
+
     private const WINDOW_SECONDS = 300; // 5-minute active window
 
     /**
@@ -37,6 +39,10 @@ class LiveStatsService
             $cutoff = $now - self::WINDOW_SECONDS;
             $visitors = array_filter($visitors, static fn ($ts) => is_int($ts) && $ts >= $cutoff);
             $visitors[$hashedKey] = $now;
+            if (count($visitors) > 10000) {
+                arsort($visitors);
+                $visitors = array_slice($visitors, 0, 10000, true);
+            }
 
             Cache::put(self::CACHE_KEY, $visitors, self::WINDOW_SECONDS);
         } catch (Throwable) {
@@ -54,14 +60,14 @@ class LiveStatsService
                 return;
             }
 
-            $path = '/' . ltrim($request->path(), '/');
+            $path = '/'.ltrim($request->path(), '/');
             if ($path !== '/') {
                 $path = rtrim($path, '/');
             }
             $path = mb_substr($path, 0, 255);
 
             // Throttle duplicate DB writes for the same visitor & page within 60 seconds
-            $throttleKey = 'cupdate:vhit:' . sha1($visitorId . '|' . $path);
+            $throttleKey = 'cupdate:vhit:'.sha1($visitorId.'|'.$path);
             if (Cache::has($throttleKey)) {
                 return;
             }
@@ -90,7 +96,7 @@ class LiveStatsService
 
             $hashedSession = hash_hmac('sha256', $visitorId, (string) config('app.key'));
             $hashedIp = $ip !== ''
-                ? 'h_' . substr(hash_hmac('sha256', $ip, (string) config('app.key')), 0, 16)
+                ? 'h_'.substr(hash_hmac('sha256', $ip, (string) config('app.key')), 0, 16)
                 : null;
 
             VisitorLog::create([
@@ -117,6 +123,22 @@ class LiveStatsService
      * @return array{active_visitors: int, online_members: int, live_video_active: int, total_members: int}
      */
     public function snapshot(): array
+    {
+        if (! app()->runningUnitTests()) {
+            try {
+                return Cache::remember('cupdate:snapshot:v1', 15, fn (): array => $this->computeSnapshot());
+            } catch (Throwable) {
+                // Fall back to direct computation if cache fails
+            }
+        }
+
+        return $this->computeSnapshot();
+    }
+
+    /**
+     * @return array{active_visitors: int, online_members: int, live_video_active: int, total_members: int}
+     */
+    private function computeSnapshot(): array
     {
         $activeVisitors = 0;
         try {
@@ -311,7 +333,7 @@ class LiveStatsService
     /**
      * Real-time online and recently active non-admin members grouped by city.
      */
-    public function onlineUsersByCity(int $limit = 12): \Illuminate\Support\Collection
+    public function onlineUsersByCity(int $limit = 12): Collection
     {
         try {
             return User::where('status', 'active')
@@ -369,7 +391,7 @@ class LiveStatsService
             ];
         }
 
-        $cacheKey = 'cupdate:geo:' . md5($ip);
+        $cacheKey = 'cupdate:geo:'.md5($ip);
         $cached = Cache::get($cacheKey);
         if (is_array($cached)) {
             return $cached;

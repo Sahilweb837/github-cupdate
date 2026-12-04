@@ -8,6 +8,7 @@ use App\Services\SafetyModerationService;
 use App\Support\SqlSafe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class LiveAndSeoFeaturesTest extends TestCase
@@ -491,5 +492,10 @@ class LiveAndSeoFeaturesTest extends TestCase
             'password' => 'secret123',
             'password_confirmation' => 'secret123',
         ])->assertSessionHasErrors('city');
+
+        // High-scale tables & sync command work cleanly
+        $this->assertTrue(Schema::hasTable('user_presence'));
+        $this->assertTrue(Schema::hasTable('city_member_stats'));
+        $this->artisan('cupdate:sync-scale-stats')->assertExitCode(0);
     }
 }

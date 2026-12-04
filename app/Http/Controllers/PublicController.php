@@ -194,14 +194,16 @@ class PublicController extends Controller
                     ->where('email', 'not like', '%@cupdate.in');
 
                 if ($countryName === 'India' && $canonicalSlug !== 'india') {
-                    $safeCity = SqlSafe::escapeLike((string) $cityName);
-                    $safeState = SqlSafe::escapeLike((string) $stateName);
-                    $membersQuery->where(function ($q) use ($safeCity, $safeState) {
-                        $q->where('city', 'like', "%{$safeCity}%")
-                            ->orWhere('state', 'like', "%{$safeState}%");
+                    $membersQuery->where(function ($q) use ($cityName, $stateName) {
+                        $q->where('city', $cityName)
+                            ->orWhere('state', $stateName);
                     });
                 }
-                $localMembers = $membersQuery->take(4)->get();
+                $localMembers = $membersQuery
+                    ->orderByDesc('is_online')
+                    ->latest('last_active')
+                    ->take(4)
+                    ->get();
             }
             if (Schema::hasTable('date_places')) {
                 $datePlaces = DatePlace::orderByDesc('rating')->take(4)->get();
