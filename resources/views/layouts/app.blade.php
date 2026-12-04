@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
         $canonicalUrl = trim($__env->yieldContent('canonical')) ?: \App\Services\SeoService::canonicalForRequest(request());
-        $robotsContent = trim($__env->yieldContent('robots')) ?: (request()->hasAny(['filter', 'sort', 'q', 'city', 'interest']) ? 'noindex, follow' : 'index, follow, max-image-preview:large');
+        $robotsContent = trim($__env->yieldContent('robots')) ?: (request()->hasAny(['filter', 'sort', 'q', 'city', 'interest', 'tag', 'utm_source', 'utm_medium', 'utm_campaign', 'fbclid', 'gclid', 'ref']) ? 'noindex, follow' : 'index, follow, max-image-preview:large');
         $liveSnapshot = app(\App\Services\LiveStatsService::class)->snapshot();
     @endphp
     <title>@yield('title', \App\Models\SiteSetting::getValue('seo_default_title', 'CupDate | Free Coffee Dating and CupTV Live Video'))</title>
@@ -43,6 +43,8 @@
         "slogan": "Meet Someone. Share a Coffee. Create a Connection."
     }
     </script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
+         crossorigin="anonymous"></script>
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

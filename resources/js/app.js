@@ -1327,4 +1327,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // City & Cafe Explorer: interactive Google Maps switcher
+    document.querySelectorAll('[data-city-cafe-explorer]').forEach((explorer) => {
+        const frame = document.getElementById('cityCafeMapFrame');
+        const activeName = document.getElementById('cityMapActiveName');
+        const activeArea = document.getElementById('cityMapActiveArea');
+        const externalLink = document.getElementById('cityMapExternalLink');
+        const cards = Array.from(explorer.querySelectorAll('[data-cafe-card]'));
+
+        if (!frame || !cards.length) return;
+
+        const focusCard = (card) => {
+            const embedUrl = card.dataset.embedUrl;
+            const name = card.dataset.cafeName;
+            const area = card.dataset.cafeArea;
+            const mapsUrl = card.dataset.mapsUrl;
+
+            cards.forEach((c) => c.classList.remove('is-selected'));
+            card.classList.add('is-selected');
+
+            if (embedUrl && frame.getAttribute('src') !== embedUrl) {
+                frame.setAttribute('src', embedUrl);
+            }
+            if (activeName && name) activeName.textContent = name;
+            if (activeArea && area) activeArea.textContent = area;
+            if (externalLink && mapsUrl) externalLink.setAttribute('href', mapsUrl);
+        };
+
+        cards.forEach((card) => {
+            const btn = card.querySelector('.js-focus-cafe-map');
+            btn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                focusCard(card);
+            });
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a, button')) return;
+                focusCard(card);
+            });
+        });
+    });
 });

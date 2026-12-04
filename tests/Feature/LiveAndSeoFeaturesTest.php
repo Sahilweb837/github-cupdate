@@ -92,14 +92,14 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertSee('Edit Your CupDate Profile');
 
         $this->actingAs($sender)
-            ->get('/app/messages?with=' . $partner->id)
+            ->get('/app/messages?with='.$partner->id)
             ->assertStatus(200)
             ->assertSee('Meera')
             ->assertSee('data-skeleton-loader', false)
             ->assertSee('enterkeyhint="send"', false);
 
         $sendRes = $this->actingAs($sender)
-            ->postJson('/app/messages/' . $partner->id, [
+            ->postJson('/app/messages/'.$partner->id, [
                 'message' => 'Hi Meera, want to grab coffee in Dharamshala?',
             ])
             ->assertStatus(200)
@@ -109,7 +109,7 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->assertSame('Hi Meera, want to grab coffee in Dharamshala?', $sendRes['message']['body']);
 
         $pollRes = $this->actingAs($partner)
-            ->getJson('/app/messages/' . $sender->id . '/poll?after=0')
+            ->getJson('/app/messages/'.$sender->id.'/poll?after=0')
             ->assertStatus(200)
             ->json();
 
@@ -415,5 +415,58 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->get('/user/rahul.kumar')->assertStatus(410);
         $this->get('/messages.php?receiver_id=60')->assertStatus(410);
         $this->get('/dating/profile.php?upgrade=1')->assertStatus(410);
+    }
+
+    public function test_adsense_canonical_city_cafes_google_maps_and_sitemap(): void
+    {
+        // Google AdSense script & ads.txt
+        $this->assertFileExists(public_path('ads.txt'));
+        $this->assertStringContainsString('pub-8277380491109901', (string) file_get_contents(public_path('ads.txt')));
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901', false)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in">', false);
+
+        // Filtered / UTM URLs carry noindex + clean canonical without query params
+        $this->get('/discover?city=Shimla&utm_source=google')
+            ->assertStatus(200)
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in/discover">', false);
+
+        // Curated city cafes + Google Maps embed + CafeOrCoffeeShop schema
+        $this->get('/dating-in/shimla')
+            ->assertStatus(200)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in/dating-in/shimla">', false)
+            ->assertSee('The Wake & Bake Café')
+            ->assertSee('https://maps.google.com/maps?q=', false)
+            ->assertSee('id="cityCafeMapFrame"', false)
+            ->assertSee('CafeOrCoffeeShop', false);
+
+        // Generated city cafes + Google Maps embed for any other city
+        $this->get('/dating-in/patiala')
+            ->assertStatus(200)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in/dating-in/patiala">', false)
+            ->assertSee('Best Coffee Date Cafés in Patiala')
+            ->assertSee('https://maps.google.com/maps?q=', false);
+
+        // Sitemap XML has valid entries and no duplicate <loc>
+        $sitemap = $this->get('/sitemap.xml');
+        $sitemap->assertStatus(200);
+        $xml = (string) $sitemap->getContent();
+        $this->assertStringContainsString('<urlset', $xml);
+        $this->assertStringContainsString('https://cupdate.in/dating-in/shimla', $xml);
+        preg_match_all('/<loc>(.*?)<\/loc>/', $xml, $matches);
+        $this->assertSame(count($matches[1]), count(array_unique($matches[1])));
+
+        // AdSense-compliant Privacy Policy, Terms, Guidelines, Safety Center & About Us
+        $this->get('/privacy-policy')
+            ->assertStatus(200)
+            ->assertSee('Google AdSense')
+            ->assertSee('google.com/settings/ads');
+
+        foreach (['/terms-and-conditions', '/community-guidelines', '/safety-center', '/about-us', '/contact'] as $trustRoute) {
+            $this->get($trustRoute)->assertStatus(200);
+        }
     }
 }

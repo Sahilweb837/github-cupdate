@@ -97,15 +97,55 @@
                 @endforeach
             </div>
 
-            <div class="cafe-places-stack mb-20">
-                @foreach ($datePlaces as $place)
-                    <div class="cafe-spot-card">
+            <div class="cafe-places-stack mb-20" data-city-cafe-explorer>
+                @if ($datePlaces->isNotEmpty())
+                    @php
+                        $firstPlace = $datePlaces->first();
+                        $firstPlaceQuery = urlencode($firstPlace->name . ', ' . ($firstPlace->address ?? $firstPlace->city ?? 'India'));
+                    @endphp
+                    <div class="city-map-panel mb-16">
+                        <div class="city-map-bar">
+                            <div>
+                                <span class="city-map-kicker">CAFÉ LOCATION ON GOOGLE MAPS</span>
+                                <strong id="cityMapActiveName">{{ $firstPlace->name }}</strong>
+                                <span id="cityMapActiveArea" class="muted-small">{{ $firstPlace->address }}</span>
+                            </div>
+                            <a id="cityMapExternalLink" href="https://www.google.com/maps/search/?api=1&query={{ $firstPlaceQuery }}" target="_blank" rel="noopener noreferrer" class="text-link">Directions ↗</a>
+                        </div>
+                        <div class="city-map-frame-wrap city-map-frame-compact">
+                            <iframe
+                                id="cityCafeMapFrame"
+                                title="Google Map of featured coffee date cafes"
+                                src="https://maps.google.com/maps?q={{ $firstPlaceQuery }}&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+                @endif
+
+                @foreach ($datePlaces as $idx => $place)
+                    @php
+                        $placeQuery = urlencode($place->name . ', ' . ($place->address ?? $place->city ?? 'India'));
+                        $placeEmbedUrl = "https://maps.google.com/maps?q={$placeQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed";
+                        $placeMapsUrl = "https://www.google.com/maps/search/?api=1&query={$placeQuery}";
+                    @endphp
+                    <div class="cafe-spot-card {{ $idx === 0 ? 'is-selected' : '' }}"
+                         data-cafe-card
+                         data-embed-url="{{ $placeEmbedUrl }}"
+                         data-cafe-name="{{ $place->name }}"
+                         data-cafe-area="{{ $place->address }}"
+                         data-maps-url="{{ $placeMapsUrl }}">
                         <div class="cafe-spot-icon"><x-icon name="coffee" class="cup-icon-sm" /></div>
                         <div>
                             <div class="cafe-spot-name">{{ $place->name }}</div>
                             <div class="cafe-spot-address">{{ $place->address }}</div>
                         </div>
-                        <span class="cafe-rating">Rating {{ number_format((float) $place->rating, 1) }}</span>
+                        <div class="cafe-spot-right">
+                            <span class="cafe-rating">★ {{ number_format((float) $place->rating, 1) }}</span>
+                            <button type="button" class="share-pill js-focus-cafe-map">View Map</button>
+                        </div>
                     </div>
                 @endforeach
             </div>
