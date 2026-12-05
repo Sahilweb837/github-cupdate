@@ -527,5 +527,20 @@ class LiveAndSeoFeaturesTest extends TestCase
                 'top_locations',
                 'recent_visitors',
             ]);
+
+        // SEO Audit fixes: LocalBusiness/WebSite schema, hreflang, non-empty modal heading, CupTV FAQ & llms.txt
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('LocalBusiness', false)
+            ->assertSee('SearchAction', false)
+            ->assertSee('hreflang="en"', false)
+            ->assertDontSee('<h3 id="modalProfileName" class="mt-8"></h3>', false);
+
+        $this->get('/live-video')
+            ->assertStatus(200)
+            ->assertSee('CupTV: Free Online Talk &amp; Live Video Call', false)
+            ->assertSee('FAQPage', false);
+
+        $this->assertStringContainsString('CupTV Free Online Talk', (string) file_get_contents(public_path('llms.txt')));
     }
 }

@@ -177,6 +177,7 @@
                     <a id="cityMapExternalLink" href="{{ $firstCafe['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="text-link">Directions ↗</a>
                 </div>
                 <div class="city-map-frame-wrap">
+                    <div class="skeleton-box city-map-skeleton" data-map-skeleton aria-hidden="true"></div>
                     <iframe
                         id="cityCafeMapFrame"
                         title="Google Map of coffee date cafes in {{ $displayCity }}"

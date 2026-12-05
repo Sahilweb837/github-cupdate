@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', \App\Models\SiteSetting::getValue('seo_default_title', 'CupDate | Free Coffee Dating and CupTV Live Video'))
+@section('title', \App\Models\SiteSetting::getValue('seo_default_title', 'CupDate | Best Free Online Dating Website & Coffee Dates'))
+@section('description', \App\Models\SiteSetting::getValue('seo_default_description', 'CupDate is the best free online dating website for coffee dates, free online talk, CupTV live video calls, and verified café reviews across 200+ cities.'))
 
 @push('head')
 <script type="application/ld+json">
@@ -470,6 +471,11 @@
                 <p class="muted-small mt-8">Skip generic interview questions. Ask about favorite weekend travel routes, go-to coffee orders, or play two quick cards from our <a href="{{ route('games.truth-dare') }}" class="text-link">Truth or Dare</a> &amp; <a href="{{ route('seo.icebreakers') }}" class="text-link">Icebreaker</a> guides.</p>
             </article>
         </div>
+        <div class="honest-story-card mt-24">
+            <span class="eyebrow-text">WHY CUPDATE IS THE BEST FREE ONLINE DATING WEBSITE</span>
+            <h2 class="card-title mt-8">Beyond Swipe-Only Apps Like Tinder: Real Coffee Dates &amp; Free Online Talk</h2>
+            <p class="mt-8">Unlike paywalled swipe apps such as Tinder or Bumble that hide matches behind expensive subscriptions, <strong>CupDate (cupdate.in)</strong> is a 100% free online dating website built around real-world chemistry. Enjoy unlimited <strong>free online talk</strong>, instant <strong>CupTV online video calls</strong>, verified 18+ local profiles, and curated women-friendly café guides with embedded Google Maps across 200+ Indian and global cities.</p>
+        </div>
     </div>
 </section>
 
@@ -499,7 +505,7 @@
         <button type="button" class="cup-modal-close" id="closeProfileModal" aria-label="Close">×</button>
         <img id="modalProfileImg" src="" alt="" class="cup-modal-avatar">
         <span class="free-badge-pill mt-12" id="modalProfileBadge">Verified Member</span>
-        <h3 id="modalProfileName" class="mt-8"></h3>
+        <div id="modalProfileName" class="cup-modal-title mt-8" role="heading" aria-level="3"></div>
         <p class="muted-small" id="modalProfileCity"></p>
         <p id="modalProfileBio" class="mt-12"></p>
         <p class="muted-small mt-8">Favorite Coffee: <strong id="modalProfileCoffee"></strong></p>

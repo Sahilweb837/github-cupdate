@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'CupTV | Free Live Random Video Chat & Coffee Dating | CupDate')
-@section('description', 'Join CupTV on CupDate for 100% free, safe, moderated 1-to-1 live random video chat across 1,000+ Indian cities & worldwide with zero paywalls.')
+@section('title', 'CupTV | Free Online Talk & Live Video Call Dating | CupDate')
+@section('description', 'Use CupTV on CupDate for 100% free online talk and encrypted 1-to-1 online video calls with verified singles across 200+ cities - no paywalls.')
 
 @push('head')
 <script type="application/ld+json">
 {
     "@@context": "https://schema.org",
     "@@type": "WebApplication",
-    "name": "CupTV Free Live Random Video Chat",
-    "url": "{{ route('live-video.index') }}",
+    "name": "CupTV Free Online Talk & Live Video Call",
+    "url": "{{ \App\Services\SeoService::canonicalForPath('/live-video') }}",
     "applicationCategory": "SocialNetworkingApplication",
     "operatingSystem": "Web, Android, iOS",
     "offers": {
@@ -17,7 +17,39 @@
         "price": "0",
         "priceCurrency": "INR"
     },
-    "description": "Free 100% moderated live random video chat and coffee dating cam across 1,000+ Indian cities and worldwide with anti-nudity and anti-spam safety."
+    "description": "Free 100% moderated live random video call and free online talk platform across 200+ Indian cities and worldwide with anti-nudity and anti-spam safety."
+}
+</script>
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
+    "@@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@@type": "Question",
+            "name": "Is CupTV free online talk and video calling really 100% free?",
+            "acceptedAnswer": {
+                "@@type": "Answer",
+                "text": "Yes. CupTV on CupDate provides 100% free online talk, live random video matching, and 1-to-1 encrypted browser video calls with zero coins, tokens, or paid subscriptions."
+            }
+        },
+        {
+            "@@type": "Question",
+            "name": "How does CupTV online video call keep women and members safe?",
+            "acceptedAnswer": {
+                "@@type": "Answer",
+                "text": "CupTV enforces strict zero-nudity and anti-spam rules, peer-to-peer WebRTC encryption, one-tap Next Match skipping, and instant Safety Report moderation."
+            }
+        },
+        {
+            "@@type": "Question",
+            "name": "Can I choose a city or region for free online talk on CupTV?",
+            "acceptedAnswer": {
+                "@@type": "Answer",
+                "text": "Yes. You can filter CupTV live video calls by India, Himachal Pradesh, Delhi NCR, Mumbai, Bengaluru, Chandigarh, or global regions before starting your match."
+            }
+        }
+    ]
 }
 </script>
 @endpush
@@ -34,9 +66,9 @@
         </nav>
         <div class="live-hero-head mt-12">
             <div>
-                <span class="eyebrow-pill"><span class="online-dot"></span> CUPTV RANDOM VIDEO · 100% FREE WORLDWIDE</span>
-                <h1 class="page-title left mt-12">CupTV: Free Random Live Video &amp; Coffee Chat</h1>
-                <p class="page-subtitle left">Instant 1-to-1 encrypted WebRTC random video matching across {{ '1,000+' }} Indian cities &amp; global hubs. Zero subscriptions, one-tap Next, and strict zero-nudity safety.</p>
+                <span class="eyebrow-pill"><span class="online-dot"></span> CUPTV RANDOM VIDEO · 100% FREE ONLINE TALK</span>
+                <h1 class="page-title left mt-12">CupTV: Free Online Talk &amp; Live Video Call</h1>
+                <p class="page-subtitle left">Instant 1-to-1 encrypted WebRTC online video calls and free online talk across 200+ Indian cities &amp; global hubs. Zero subscriptions, one-tap Next, and strict zero-nudity safety.</p>
             </div>
             <div class="live-stats-card">
                 <div class="live-stat-row">
@@ -147,6 +179,62 @@
                     </div>
                 @endguest
             </aside>
+        </div>
+    </div>
+</section>
+
+<section class="section-cream">
+    <div class="container">
+        <div class="section-heading centered">
+            <span class="eyebrow-text">WHY CUPTV LIVE VIDEO</span>
+            <h2 class="section-title">Safe Free Online Talk &amp; Face-to-Face Chemistry Before Your Coffee Date</h2>
+            <p class="section-lead">Meet real people instantly through encrypted browser video calls without downloading an app or paying for video coins.</p>
+        </div>
+        <div class="cards-grid-3 mt-24">
+            <article class="minimal-card">
+                <h3 class="card-title">Instant 1-to-1 Online Video Call</h3>
+                <p class="muted-small mt-8">Start a live face-to-face conversation in one click using secure WebRTC directly in Chrome, Safari, or mobile browsers - zero app install required.</p>
+            </article>
+            <article class="minimal-card">
+                <h3 class="card-title">Free Online Talk &amp; Live Room Chat</h3>
+                <p class="muted-small mt-8">Prefer typing first or talking while on video? Every CupTV match includes real-time filtered text chat and Truth or Dare icebreakers.</p>
+            </article>
+            <article class="minimal-card">
+                <h3 class="card-title">Verified Safety &amp; Instant Skip</h3>
+                <p class="muted-small mt-8">Strict anti-nudity and anti-spam rules protect every session. Tap <strong>Next Match</strong> or <strong>Report / Safety</strong> anytime with zero friction.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section-white">
+    <div class="container narrow">
+        <div class="section-heading centered">
+            <span class="eyebrow-text">CUPTV VIDEO FAQ</span>
+            <h2 class="section-title">Frequently Asked Questions About CupTV Free Online Talk &amp; Video Calls</h2>
+        </div>
+        <div class="faq-list mt-16" data-faq-accordion>
+            <div class="faq-item is-open">
+                <button type="button" class="faq-question" aria-expanded="true">
+                    <span>Is CupTV free online talk and video calling really 100% free?</span>
+                    <span class="faq-chevron" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-answer"><p>Yes. CupTV on CupDate provides 100% free online talk, live random video matching, and 1-to-1 encrypted browser video calls with zero coins, tokens, or paid subscriptions.</p></div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false">
+                    <span>How does CupTV online video call keep women and members safe?</span>
+                    <span class="faq-chevron" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-answer"><p>CupTV enforces strict zero-nudity and anti-spam rules, peer-to-peer WebRTC encryption, one-tap Next Match skipping, and instant Safety Report moderation.</p></div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-question" aria-expanded="false">
+                    <span>Can I choose a city or region for free online talk on CupTV?</span>
+                    <span class="faq-chevron" aria-hidden="true">+</span>
+                </button>
+                <div class="faq-answer"><p>Yes. You can filter CupTV live video calls by India, Himachal Pradesh, Delhi NCR, Mumbai, Bengaluru, Chandigarh, or global regions before starting your match.</p></div>
+            </div>
         </div>
     </div>
 </section>

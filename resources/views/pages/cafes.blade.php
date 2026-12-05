@@ -113,6 +113,7 @@
                             <a id="cityMapExternalLink" href="https://www.google.com/maps/search/?api=1&query={{ $firstPlaceQuery }}" target="_blank" rel="noopener noreferrer" class="text-link">Directions ↗</a>
                         </div>
                         <div class="city-map-frame-wrap city-map-frame-compact">
+                            <div class="skeleton-box city-map-skeleton" data-map-skeleton aria-hidden="true"></div>
                             <iframe
                                 id="cityCafeMapFrame"
                                 title="Google Map of featured coffee date cafes"

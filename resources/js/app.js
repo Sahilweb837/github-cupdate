@@ -1331,12 +1331,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // City & Cafe Explorer: interactive Google Maps switcher
     document.querySelectorAll('[data-city-cafe-explorer]').forEach((explorer) => {
         const frame = document.getElementById('cityCafeMapFrame');
+        const mapSkeleton = document.querySelector('[data-map-skeleton]');
         const activeName = document.getElementById('cityMapActiveName');
         const activeArea = document.getElementById('cityMapActiveArea');
         const externalLink = document.getElementById('cityMapExternalLink');
         const cards = Array.from(explorer.querySelectorAll('[data-cafe-card]'));
 
         if (!frame || !cards.length) return;
+
+        frame.addEventListener('load', () => {
+            mapSkeleton?.classList.add('is-hidden');
+        });
+        setTimeout(() => mapSkeleton?.classList.add('is-hidden'), 1800);
 
         const focusCard = (card) => {
             const embedUrl = card.dataset.embedUrl;
@@ -1348,6 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.classList.add('is-selected');
 
             if (embedUrl && frame.getAttribute('src') !== embedUrl) {
+                mapSkeleton?.classList.remove('is-hidden');
                 frame.setAttribute('src', embedUrl);
             }
             if (activeName && name) activeName.textContent = name;
