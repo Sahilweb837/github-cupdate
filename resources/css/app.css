@@ -1,23 +1,23 @@
 :root {
-    --pink: #B86B81;
-    --pink-dark: #6B162E;
-    --maroon: #6B162E;
-    --maroon-dark: #4A0D1E;
-    --blush: #F6EAEF;
-    --coffee: #3E3C42;
-    --coffee-dark: #242327;
-    --cream: #F4F3F1;
+    --pink: #C47B90;
+    --pink-dark: #7A1C38;
+    --maroon: #7A1C38;
+    --maroon-dark: #581126;
+    --blush: #FAF0F3;
+    --coffee: #4B2E24;
+    --coffee-dark: #331F18;
+    --cream: #FCF8F5;
     --white: #FFFFFF;
-    --grey-light: #EFEFED;
-    --ink: #1D1C20;
-    --ink-muted: #58555C;
-    --border: #D5D2CD;
-    --radius-sm: 8px;
-    --radius-md: 14px;
-    --radius-lg: 20px;
-    --radius-pill: 8px;
-    --shadow-sm: 0 4px 0 rgba(36, 35, 39, 0.08);
-    --shadow-md: 0 8px 0 rgba(36, 35, 39, 0.14);
+    --grey-light: #F6F1EC;
+    --ink: #241916;
+    --ink-muted: #665550;
+    --border: #E8DCD4;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+    --shadow-sm: 0 4px 14px rgba(51, 31, 24, 0.06);
+    --shadow-md: 0 12px 30px rgba(51, 31, 24, 0.09);
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -150,8 +150,8 @@ button, input, select, textarea { font: inherit; }
 .btn-xs { padding: 6px 12px; font-size: 0.78rem; min-height: 32px; }
 .btn-full { width: 100%; }
 
-.btn-pink { background: var(--pink-dark); color: var(--white); box-shadow: 0 6px 18px rgba(217, 107, 137, 0.24); }
-.btn-pink:hover { background: #c55877; }
+.btn-pink { background: var(--maroon); color: var(--white); box-shadow: 0 8px 20px rgba(122, 28, 56, 0.22); }
+.btn-pink:hover { background: var(--maroon-dark); }
 .btn-blush { background: var(--blush); color: var(--coffee-dark); border-color: #f4d6de; }
 .btn-blush:hover { background: #ffe3e9; }
 .btn-coffee { background: var(--coffee); color: var(--white); }
@@ -1778,7 +1778,7 @@ button, input, select, textarea { font: inherit; }
 
 /* Brand Logo, Free Promo Strip, Live Visitors, OmeTV Live Video, Moments & 100+ Cities SEO */
 .brand-logo-img { width: 40px; height: 36px; object-fit: contain; display: block; flex-shrink: 0; }
-.top-promo-bar { position: sticky; top: 0; z-index: 60; background: var(--coffee-dark); color: var(--white); font-size: 0.78rem; padding: 7px 0; }
+.top-promo-bar { position: sticky; top: 0; z-index: 60; background: linear-gradient(90deg, #581126 0%, #7A1C38 100%); color: var(--white); font-size: 0.78rem; padding: 7px 0; }
 .site-header { top: 33px; }
 .top-promo-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .top-promo-left, .top-promo-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

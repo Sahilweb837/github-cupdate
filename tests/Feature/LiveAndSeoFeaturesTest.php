@@ -542,5 +542,16 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertSee('FAQPage', false);
 
         $this->assertStringContainsString('CupTV Free Online Talk', (string) file_get_contents(public_path('llms.txt')));
+
+        // New USA, Europe, China & Australia city pages + global SEO blog guides
+        foreach (['/dating-in/houston', '/dating-in/berlin', '/dating-in/shanghai', '/dating-in/beijing', '/dating-in/singapore', '/dating-in/gold-coast'] as $globalCity) {
+            $this->get($globalCity)
+                ->assertStatus(200)
+                ->assertSee('https://maps.google.com/maps?q=', false);
+        }
+
+        foreach (['/blog/best-coffee-dating-website-usa-europe-global', '/blog/coffee-dating-vs-swipe-apps-tinder-bumble', '/blog/cuptv-free-online-talk-and-video-call-guide', '/blog/best-coffee-date-cities-china-east-asia'] as $blogUrl) {
+            $this->get($blogUrl)->assertStatus(200);
+        }
     }
 }
