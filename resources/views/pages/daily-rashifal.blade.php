@@ -70,8 +70,8 @@
         <div class="honest-story-card mt-16" data-daily-rashi-notify>
             <div class="city-cafe-card-head">
                 <div>
-                    <strong>Daily Mobile Rashifal Alert</strong>
-                    <p class="muted-small mt-4">Pick your Rashi to get today’s love forecast directly in your mobile browser notifications.</p>
+                    <strong>{{ $ui['alert_title'] }}</strong>
+                    <p class="muted-small mt-4">{{ $ui['alert_sub'] }}</p>
                 </div>
             </div>
             <div class="hero-actions mt-12">
@@ -80,15 +80,15 @@
                         <option value="{{ $rItem['slug'] }}" data-forecast="{{ $rItem['name'] }} ({{ $rItem['rashi'] }}): {{ $rItem['love_forecast'] }} | {{ $activeLang['love_label'] }}: {{ $rItem['love_score'] }}%">{{ $rItem['name'] }} ({{ $rItem['rashi'] }})</option>
                     @endforeach
                 </select>
-                <button type="button" class="btn btn-pink btn-sm" data-notify-rashi-btn>Enable Daily Mobile Alert</button>
+                <button type="button" class="btn btn-pink btn-sm" data-notify-rashi-btn>{{ $ui['alert_btn'] }}</button>
             </div>
             <small class="location-status-text" data-notify-rashi-status aria-live="polite"></small>
         </div>
 
         <div class="hero-actions mt-20">
-            <a href="#rashi-compatibility" class="btn btn-pink">Check Love Compatibility</a>
-            <a href="{{ route('astrology.index') }}" class="btn btn-coffee">All 156+ Zodiac Guides</a>
-            <a href="{{ route('live-video.index') }}" class="btn btn-outline">Try CupTV Free Video</a>
+            <a href="#rashi-compatibility" class="btn btn-pink">{{ $ui['check_compat_btn'] }}</a>
+            <a href="{{ route('astrology.index') }}" class="btn btn-coffee">{{ $ui['all_guides_btn'] }}</a>
+            <a href="{{ route('live-video.index') }}" class="btn btn-outline">{{ $ui['cuptv_btn'] }}</a>
         </div>
     </div>
 </section>
@@ -130,13 +130,13 @@
                         <span class="tag-soft">{{ $activeLang['number_label'] }}: {{ $item['lucky_number'] }}</span>
                     </div>
 
-                    <p class="muted-small mt-8"><strong>Coffee Idea:</strong> {{ $item['coffee_tip'] }}</p>
+                    <p class="muted-small mt-8"><strong>{{ $ui['coffee_label'] }}:</strong> {{ $item['coffee_tip'] }}</p>
 
                     <div class="city-cafe-actions mt-12">
                         <a href="{{ route('astrology.show', $item['pair_slug']) }}" class="btn btn-coffee btn-sm">
                             {{ $activeLang['match_label'] }}: {{ $item['best_match_name'] }} →
                         </a>
-                        <a href="{{ route('astrology.show', $item['slug']) }}" class="btn btn-outline btn-sm">Full Profile</a>
+                        <a href="{{ route('astrology.show', $item['slug']) }}" class="btn btn-outline btn-sm">{{ $ui['profile_btn'] }}</a>
                     </div>
                 </article>
             @endforeach
@@ -149,8 +149,8 @@
     <div class="container narrow">
         <div class="minimal-card" data-rashi-calculator>
             <span class="eyebrow-text">INTERACTIVE LOVE CALCULATOR</span>
-            <h2 class="card-title mt-8">Check Your Zodiac &amp; Rashi Coffee Date Compatibility</h2>
-            <p class="muted-small mt-8">Select both signs to see your element harmony, love score, and jump directly to your detailed compatibility guide.</p>
+            <h2 class="card-title mt-8">{{ $ui['calc_title'] }}</h2>
+            <p class="muted-small mt-8">{{ $ui['calc_sub'] }}</p>
 
             <div class="form-row-2 mt-16">
                 <div class="form-group">
@@ -175,8 +175,8 @@
                 <strong id="calcResultTitle">Aries &amp; Libra - 92% Coffee Date Chemistry</strong>
                 <p id="calcResultDesc" class="mt-8">Fire enthusiasm fuels Air ideas, turning simple coffee chats into memorable plans.</p>
                 <div class="hero-actions mt-12">
-                    <a id="calcGuideLink" href="{{ route('astrology.show', 'aries-and-libra') }}" class="btn btn-pink btn-sm">Read Full Pair Guide →</a>
-                    <a href="{{ route('register') }}" class="btn btn-outline btn-sm">Meet Matches Free</a>
+                    <a id="calcGuideLink" href="{{ route('astrology.show', 'aries-and-libra') }}" class="btn btn-pink btn-sm">{{ $ui['calc_btn'] }}</a>
+                    <a href="{{ route('register') }}" class="btn btn-outline btn-sm">{{ $ui['meet_btn'] }}</a>
                 </div>
             </div>
         </div>

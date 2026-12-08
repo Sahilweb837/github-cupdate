@@ -162,13 +162,16 @@ class PublicController extends Controller
 
         $canonicalPath = $langCode === 'en' ? '/daily-rashifal' : "/daily-rashifal/{$langCode}";
 
+        $pack = SeoAstrology::localizedForecastPack($langCode);
+
         return view('pages.daily-rashifal', [
             'todayLabel' => now()->format('l, F j, Y'),
-            'rashifalList' => SeoAstrology::dailyRashifal(),
+            'rashifalList' => SeoAstrology::dailyRashifal(null, $langCode),
             'signs' => SeoAstrology::signs(),
             'rashiNames' => SeoAstrology::rashiNames(),
             'languages' => $languages,
             'activeLang' => $languages[$langCode],
+            'ui' => $pack['ui'],
             'canonicalUrl' => SeoService::canonicalForPath($canonicalPath),
         ]);
     }

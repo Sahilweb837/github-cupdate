@@ -571,6 +571,10 @@ class LiveAndSeoFeaturesTest extends TestCase
                 ->assertSee("https://cupdate.in/daily-rashifal/{$langCode}", false)
                 ->assertSee('data-daily-rashi-notify', false);
         }
+
+        $this->get('/daily-rashifal/hi')
+            ->assertStatus(200)
+            ->assertSee('दैनिक मोबाइल राशिफल अलर्ट');
         $this->get('/old-removed-page.html')->assertRedirect('/');
         $this->get('/unknown-legacy.php')->assertRedirect('/');
         $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');
