@@ -18,6 +18,7 @@
     <link rel="alternate" hreflang="en" href="{{ $canonicalUrl }}">
     <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ \App\Services\SeoService::canonicalForPath('/llms.txt') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/cupdate-logo.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/cupdate-logo.jpg') }}">
     <meta property="og:site_name" content="CupDate">
