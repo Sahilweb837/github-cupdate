@@ -1177,82 +1177,124 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        let joinSeq = 0;
+        let isJoining = false;
+
         const joinQueue = async () => {
+            if (isJoining) return;
+            isJoining = true;
+            const mySeq = ++joinSeq;
+
             clearInterval(pollTimer);
+            pollTimer = null;
             resetPeer();
+            queueId = null;
+
             partnerLabel.textContent = 'Finding an online match...';
             statusSub.textContent = 'Matching you with a safe, verified peer';
-            nextBtn.disabled = false;
+            nextBtn.disabled = true;
 
-            const res = await fetch(omeApp.dataset.joinUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                body: JSON.stringify({
-                    target_gender: document.getElementById('omeTargetGender')?.value || 'everyone',
-                    country: document.getElementById('omeCountry')?.value || 'all',
-                }),
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) return;
-            queueId = data.queue_id;
-            const qEl = document.getElementById('liveQueueCount');
-            if (qEl) qEl.textContent = String(data.waiting_count ?? 0);
+            try {
+                await ensureCamera();
 
-            if (data.match) {
-                await initPeer(data.match);
-            }
+                const res = await fetch(omeApp.dataset.joinUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({
+                        target_gender: document.getElementById('omeTargetGender')?.value || 'everyone',
+                        country: document.getElementById('omeCountry')?.value || 'all',
+                    }),
+                });
 
-            pollTimer = setInterval(async () => {
-                if (!queueId) return;
-                const pRes = await fetch(`${omeApp.dataset.pollUrl}?queue_id=${queueId}&after_signal=${lastSignal}&after_msg=${lastMsg}`);
-                if (!pRes.ok) return;
-                const pData = await pRes.json();
-                if (qEl && pData.waiting_count !== undefined) qEl.textContent = String(pData.waiting_count);
+                if (mySeq !== joinSeq) return;
 
-                if (pData.ended) {
-                    partnerLabel.textContent = 'Partner left. Finding next match...';
-                    joinQueue();
+                if (!res.ok) {
+                    partnerLabel.textContent = res.status === 429
+                        ? 'Too many skips — please wait a few seconds and tap Next Match.'
+                        : 'Could not join video queue. Please tap Next Match to retry.';
+                    nextBtn.disabled = false;
                     return;
                 }
-                if (pData.match && !roomId) {
-                    await initPeer(pData.match);
+
+                const data = await res.json();
+                if (!data.ok) {
+                    partnerLabel.textContent = 'Unable to join match queue. Please try again.';
+                    nextBtn.disabled = false;
+                    return;
                 }
-                for (const sig of pData.signals || []) {
-                    lastSignal = Math.max(lastSignal, Number(sig.id));
-                    const payload = JSON.parse(sig.payload);
-                    if (sig.type === 'offer' && omePc) {
-                        await omePc.setRemoteDescription(new RTCSessionDescription(payload));
-                        const answer = await omePc.createAnswer();
-                        await omePc.setLocalDescription(answer);
-                        await fetch(omeApp.dataset.signalUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-                            body: JSON.stringify({ queue_id: queueId, type: 'answer', payload: JSON.stringify(answer) }),
-                        });
-                    } else if (sig.type === 'answer' && omePc) {
-                        await omePc.setRemoteDescription(new RTCSessionDescription(payload));
-                    } else if (sig.type === 'ice' && omePc) {
-                        await omePc.addIceCandidate(new RTCIceCandidate(payload));
+
+                queueId = data.queue_id;
+                nextBtn.disabled = false;
+
+                const qEl = document.getElementById('liveQueueCount');
+                if (qEl) qEl.textContent = String(data.waiting_count ?? 0);
+
+                if (data.match) {
+                    await initPeer(data.match);
+                }
+
+                pollTimer = setInterval(async () => {
+                    if (!queueId || mySeq !== joinSeq) return;
+                    try {
+                        const pRes = await fetch(`${omeApp.dataset.pollUrl}?queue_id=${queueId}&after_signal=${lastSignal}&after_msg=${lastMsg}`);
+                        if (!pRes.ok || mySeq !== joinSeq) return;
+                        const pData = await pRes.json();
+                        if (mySeq !== joinSeq) return;
+
+                        if (qEl && pData.waiting_count !== undefined) qEl.textContent = String(pData.waiting_count);
+
+                        if (pData.ended) {
+                            partnerLabel.textContent = 'Partner left. Finding next match...';
+                            isJoining = false;
+                            joinQueue();
+                            return;
+                        }
+                        if (pData.match && !roomId) {
+                            await initPeer(pData.match);
+                        }
+                        for (const sig of pData.signals || []) {
+                            lastSignal = Math.max(lastSignal, Number(sig.id));
+                            const payload = JSON.parse(sig.payload);
+                            if (sig.type === 'offer' && omePc) {
+                                await omePc.setRemoteDescription(new RTCSessionDescription(payload));
+                                const answer = await omePc.createAnswer();
+                                await omePc.setLocalDescription(answer);
+                                await fetch(omeApp.dataset.signalUrl, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                                    body: JSON.stringify({ queue_id: queueId, type: 'answer', payload: JSON.stringify(answer) }),
+                                });
+                            } else if (sig.type === 'answer' && omePc) {
+                                await omePc.setRemoteDescription(new RTCSessionDescription(payload));
+                            } else if (sig.type === 'ice' && omePc) {
+                                await omePc.addIceCandidate(new RTCIceCandidate(payload));
+                            }
+                        }
+                        for (const msg of pData.messages || []) {
+                            lastMsg = Math.max(lastMsg, Number(msg.id));
+                            appendOmeMsg(msg.sender_name, msg.text, Number(msg.sender_queue_id) === Number(queueId));
+                        }
+                    } catch {
+                        // Keep poll loop resilient on transient network errors
                     }
-                }
-                for (const msg of pData.messages || []) {
-                    lastMsg = Math.max(lastMsg, Number(msg.id));
-                    appendOmeMsg(msg.sender_name, msg.text, Number(msg.sender_queue_id) === Number(queueId));
-                }
-            }, 1500);
+                }, 1500);
+            } catch {
+                partnerLabel.textContent = 'Camera & microphone permission required for Live Video.';
+                startBtn.disabled = false;
+                nextBtn.disabled = true;
+            } finally {
+                isJoining = false;
+            }
         };
 
         startBtn?.addEventListener('click', async () => {
-            try {
-                await ensureCamera();
-                startBtn.disabled = true;
-                await joinQueue();
-            } catch {
-                partnerLabel.textContent = 'Camera & microphone permission required for Live Video.';
-            }
+            startBtn.disabled = true;
+            await joinQueue();
         });
 
-        nextBtn?.addEventListener('click', () => joinQueue());
+        nextBtn?.addEventListener('click', () => {
+            joinQueue();
+        });
 
         stopBtn?.addEventListener('click', async () => {
             clearInterval(pollTimer);
@@ -1645,5 +1687,57 @@ document.addEventListener('DOMContentLoaded', () => {
         selA.addEventListener('change', syncCalc);
         selB.addEventListener('change', syncCalc);
         syncCalc();
+    });
+
+    // Daily Mobile Rashifal Browser Notification Opt-In
+    document.querySelectorAll('[data-daily-rashi-notify]').forEach((box) => {
+        const sel = box.querySelector('[data-notify-rashi-select]');
+        const btn = box.querySelector('[data-notify-rashi-btn]');
+        const statusEl = box.querySelector('[data-notify-rashi-status]');
+        if (!sel || !btn) return;
+
+        const savedSlug = localStorage.getItem('cupdate_rashi_slug');
+        if (savedSlug && Array.from(sel.options).some((o) => o.value === savedSlug)) {
+            sel.value = savedSlug;
+        }
+
+        const sendRashiNotification = () => {
+            const opt = sel.options[sel.selectedIndex];
+            if (!opt) return;
+            localStorage.setItem('cupdate_rashi_slug', opt.value);
+            localStorage.setItem('cupdate_rashi_last_notified', new Date().toISOString().slice(0, 10));
+            const body = opt.dataset.forecast || 'Your Daily Rashifal is ready on CupDate!';
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('CupDate Daily Rashifal', {
+                    body,
+                    icon: '/images/cupdate-logo.svg',
+                });
+                if (statusEl) statusEl.textContent = `Daily alert active for ${opt.textContent}. Sent today’s Rashifal!`;
+            } else if (statusEl) {
+                statusEl.textContent = `Saved ${opt.textContent} - open CupDate daily for your personalized forecast.`;
+            }
+        };
+
+        btn.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                sendRashiNotification();
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                sendRashiNotification();
+                return;
+            }
+            if (Notification.permission !== 'denied') {
+                const perm = await Notification.requestPermission();
+                if (perm === 'granted') {
+                    sendRashiNotification();
+                    return;
+                }
+            }
+            if (statusEl) {
+                statusEl.textContent = 'Browser notifications are blocked - saved your Rashi on this device.';
+            }
+        });
     });
 });

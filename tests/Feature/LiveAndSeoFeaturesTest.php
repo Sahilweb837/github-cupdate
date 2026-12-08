@@ -331,6 +331,7 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertSee('Truth or Dare');
 
         $this->assertDatabaseMissing('visitor_logs', ['ip_address' => '198.51.100.77']);
+        $this->assertDatabaseHas('visitor_logs', ['ip_address' => '198.51.100.xxx']);
 
         // New SEO ranking pages, user search, travel groups & skeleton loaders
         $seoRoutes = [
@@ -562,6 +563,14 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->get('/daily-horoscope')->assertRedirect('/daily-rashifal');
         $this->get('/rashifal')->assertRedirect('/daily-rashifal');
         $this->get('/astrology/daily')->assertRedirect('/daily-rashifal');
+        $this->get('/daily-rashifal/en')->assertRedirect('/daily-rashifal');
+
+        foreach (['hi', 'pa', 'mr', 'gu', 'ta', 'te', 'bn', 'kn', 'ml', 'es', 'fr'] as $langCode) {
+            $this->get("/daily-rashifal/{$langCode}")
+                ->assertStatus(200)
+                ->assertSee("https://cupdate.in/daily-rashifal/{$langCode}", false)
+                ->assertSee('data-daily-rashi-notify', false);
+        }
         $this->get('/old-removed-page.html')->assertRedirect('/');
         $this->get('/unknown-legacy.php')->assertRedirect('/');
         $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');

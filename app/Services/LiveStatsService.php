@@ -73,7 +73,7 @@ class LiveStatsService
             }
             Cache::put($throttleKey, 1, 60);
 
-            $ip = (string) ($request->ip() ?? '');
+            $ip = $this->resolveClientIp($request);
             $geo = $this->resolveLocation($request, $ip);
             $user = $request->user();
 
@@ -95,14 +95,12 @@ class LiveStatsService
             }
 
             $hashedSession = hash_hmac('sha256', $visitorId, (string) config('app.key'));
-            $hashedIp = $ip !== ''
-                ? 'h_'.substr(hash_hmac('sha256', $ip, (string) config('app.key')), 0, 16)
-                : null;
+            $maskedIp = $this->maskIpAddress($ip);
 
             VisitorLog::create([
                 'session_id' => $hashedSession,
                 'user_id' => $user?->id,
-                'ip_address' => $hashedIp,
+                'ip_address' => $maskedIp,
                 'country' => mb_substr($geo['country'] ?: 'Unknown', 0, 80),
                 'region' => mb_substr($geo['region'] ?: 'Unknown', 0, 100),
                 'city' => mb_substr($geo['city'] ?: 'Unknown', 0, 100),
@@ -409,6 +407,15 @@ class LiveStatsService
                     'region' => (string) ($resp->json('regionName') ?: ($region ?: 'Unknown')),
                     'country' => (string) ($resp->json('country') ?: ($country ?: 'Unknown')),
                 ];
+            } else {
+                $fallback = Http::timeout(1.5)->get("https://ipwho.is/{$ip}");
+                if ($fallback->ok() && $fallback->json('success') === true) {
+                    $resolved = [
+                        'city' => (string) ($fallback->json('city') ?: ($city ?: 'Unknown')),
+                        'region' => (string) ($fallback->json('region') ?: ($region ?: 'Unknown')),
+                        'country' => (string) ($fallback->json('country') ?: ($country ?: 'Unknown')),
+                    ];
+                }
             }
         } catch (Throwable) {
             // Non-blocking fallback
@@ -417,6 +424,56 @@ class LiveStatsService
         Cache::put($cacheKey, $resolved, 86400);
 
         return $resolved;
+    }
+
+    /**
+     * Resolve real client IP behind reverse proxies / CDNs (Cloudflare, Nginx, OpenResty).
+     */
+    private function resolveClientIp(Request $request): string
+    {
+        foreach (['CF-Connecting-IP', 'True-Client-IP', 'X-Real-IP'] as $header) {
+            $val = trim((string) $request->header($header, ''));
+            if ($val !== '' && filter_var($val, FILTER_VALIDATE_IP)) {
+                return $val;
+            }
+        }
+
+        $forwarded = (string) $request->header('X-Forwarded-For', '');
+        if ($forwarded !== '') {
+            foreach (explode(',', $forwarded) as $part) {
+                $candidate = trim($part);
+                if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    return $candidate;
+                }
+            }
+        }
+
+        return (string) ($request->ip() ?? '');
+    }
+
+    /**
+     * Anonymize IP address (Google Analytics / GDPR policy compliant) while preserving network prefix for Admin.
+     */
+    private function maskIpAddress(string $ip): ?string
+    {
+        if ($ip === '') {
+            return null;
+        }
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            $parts = explode('.', $ip);
+            $parts[3] = 'xxx';
+
+            return implode('.', $parts);
+        }
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            $parts = explode(':', $ip);
+
+            return implode(':', array_slice($parts, 0, 3)).'::xxx';
+        }
+
+        return null;
     }
 
     private function detectDevice(string $ua): string

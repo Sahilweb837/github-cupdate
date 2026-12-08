@@ -165,6 +165,22 @@ class SeoService
             }
         }
 
+        foreach (SeoAstrology::supportedLanguages() as $code => $langMeta) {
+            if ($code === 'en') {
+                continue;
+            }
+            $loc = self::canonicalForPath('/daily-rashifal/'.$code);
+            if (! isset($seenLocs[$loc])) {
+                $seenLocs[$loc] = true;
+                $entries[] = [
+                    'loc' => $loc,
+                    'lastmod' => $today,
+                    'changefreq' => 'daily',
+                    'priority' => '0.85',
+                ];
+            }
+        }
+
         foreach (SeoAstrology::all() as $astro) {
             $loc = self::canonicalForPath('/astrology/'.$astro['slug']);
             if (! isset($seenLocs[$loc])) {

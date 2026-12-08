@@ -151,13 +151,25 @@ class PublicController extends Controller
         ]);
     }
 
-    public function dailyRashifal(): View
+    public function dailyRashifal(?string $lang = null): View|RedirectResponse
     {
+        $languages = SeoAstrology::supportedLanguages();
+        $langCode = strtolower(trim((string) ($lang ?? 'en')));
+        if ($lang !== null && $langCode === 'en') {
+            return redirect()->route('daily-rashifal', [], 301);
+        }
+        abort_unless(isset($languages[$langCode]), 404);
+
+        $canonicalPath = $langCode === 'en' ? '/daily-rashifal' : "/daily-rashifal/{$langCode}";
+
         return view('pages.daily-rashifal', [
             'todayLabel' => now()->format('l, F j, Y'),
             'rashifalList' => SeoAstrology::dailyRashifal(),
             'signs' => SeoAstrology::signs(),
             'rashiNames' => SeoAstrology::rashiNames(),
+            'languages' => $languages,
+            'activeLang' => $languages[$langCode],
+            'canonicalUrl' => SeoService::canonicalForPath($canonicalPath),
         ]);
     }
 

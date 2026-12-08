@@ -1,10 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Daily Rashifal & Love Horoscope Today (' . $todayLabel . ') | CupDate')
-@section('description', 'Read today’s Daily Rashifal, Vedic Rashi love horoscope, lucky color, best zodiac coffee match, and interactive compatibility calculator free on CupDate.')
-@section('canonical', \App\Services\SeoService::canonicalForPath('/daily-rashifal'))
+@section('title', $activeLang['headline'] . ' (' . $todayLabel . ') | CupDate')
+@section('description', $activeLang['sub'])
+@section('canonical', $canonicalUrl)
 
 @push('head')
+@foreach ($languages as $code => $langMeta)
+    <link rel="alternate" hreflang="{{ $code }}" href="{{ \App\Services\SeoService::canonicalForPath($code === 'en' ? '/daily-rashifal' : '/daily-rashifal/' . $code) }}">
+@endforeach
+<link rel="alternate" hreflang="x-default" href="{{ \App\Services\SeoService::canonicalForPath('/daily-rashifal') }}">
 <script type="application/ld+json">
 {
     "@@context": "https://schema.org",
@@ -50,9 +54,37 @@
             <a href="{{ route('astrology.index') }}">Astrology</a><span>/</span>
             <span>Daily Rashifal</span>
         </nav>
-        <span class="eyebrow-pill mt-12">DAILY RASHIFAL &amp; LOVE HOROSCOPE · {{ strtoupper($todayLabel) }}</span>
-        <h1 class="page-title left mt-12">Today’s Daily Rashifal &amp; Love Compatibility</h1>
-        <p class="page-subtitle left">Updated daily for all 12 Vedic Rashis &amp; Zodiac signs. Check today’s love forecast, lucky color, best coffee-date match, and interactive compatibility score - 100% free.</p>
+        <span class="eyebrow-pill mt-12">DAILY RASHIFAL &amp; LOVE HOROSCOPE · {{ strtoupper($todayLabel) }} · {{ strtoupper($activeLang['native']) }}</span>
+        <h1 class="page-title left mt-12">{{ $activeLang['headline'] }}</h1>
+        <p class="page-subtitle left">{{ $activeLang['sub'] }}</p>
+
+        <div class="filter-bar mt-16" aria-label="Rashifal Languages">
+            @foreach ($languages as $code => $langMeta)
+                <a href="{{ $code === 'en' ? route('daily-rashifal') : route('daily-rashifal', ['lang' => $code]) }}"
+                   class="filter-chip {{ $activeLang['code'] === $code ? 'is-active' : '' }}">
+                    {{ $langMeta['native'] }}
+                </a>
+            @endforeach
+        </div>
+
+        <div class="honest-story-card mt-16" data-daily-rashi-notify>
+            <div class="city-cafe-card-head">
+                <div>
+                    <strong>Daily Mobile Rashifal Alert</strong>
+                    <p class="muted-small mt-4">Pick your Rashi to get today’s love forecast directly in your mobile browser notifications.</p>
+                </div>
+            </div>
+            <div class="hero-actions mt-12">
+                <select id="notifyRashiSelect" aria-label="Choose your Rashi for daily alerts" data-notify-rashi-select>
+                    @foreach ($rashifalList as $rItem)
+                        <option value="{{ $rItem['slug'] }}" data-forecast="{{ $rItem['name'] }} ({{ $rItem['rashi'] }}): {{ $rItem['love_forecast'] }} | {{ $activeLang['love_label'] }}: {{ $rItem['love_score'] }}%">{{ $rItem['name'] }} ({{ $rItem['rashi'] }})</option>
+                    @endforeach
+                </select>
+                <button type="button" class="btn btn-pink btn-sm" data-notify-rashi-btn>Enable Daily Mobile Alert</button>
+            </div>
+            <small class="location-status-text" data-notify-rashi-status aria-live="polite"></small>
+        </div>
+
         <div class="hero-actions mt-20">
             <a href="#rashi-compatibility" class="btn btn-pink">Check Love Compatibility</a>
             <a href="{{ route('astrology.index') }}" class="btn btn-coffee">All 156+ Zodiac Guides</a>
@@ -87,22 +119,22 @@
                             <h3 class="city-cafe-title">{{ $item['name'] }} · {{ $item['rashi'] }}</h3>
                             <p class="city-cafe-area">{{ $item['dates'] }} · {{ $item['element'] }} Element</p>
                         </div>
-                        <span class="cafe-rating">{{ $item['love_score'] }}% Love</span>
+                        <span class="cafe-rating">{{ $item['love_score'] }}% {{ $activeLang['love_label'] }}</span>
                     </div>
 
                     <p class="mt-12">{{ $item['love_forecast'] }}</p>
 
                     <div class="city-cafe-meta mt-12">
-                        <span class="tag-soft">Mood: {{ $item['mood'] }}</span>
-                        <span class="tag-soft">Color: {{ $item['lucky_color'] }}</span>
-                        <span class="tag-soft">Lucky #: {{ $item['lucky_number'] }}</span>
+                        <span class="tag-soft">{{ $activeLang['mood_label'] }}: {{ $item['mood'] }}</span>
+                        <span class="tag-soft">{{ $activeLang['color_label'] }}: {{ $item['lucky_color'] }}</span>
+                        <span class="tag-soft">{{ $activeLang['number_label'] }}: {{ $item['lucky_number'] }}</span>
                     </div>
 
                     <p class="muted-small mt-8"><strong>Coffee Idea:</strong> {{ $item['coffee_tip'] }}</p>
 
                     <div class="city-cafe-actions mt-12">
                         <a href="{{ route('astrology.show', $item['pair_slug']) }}" class="btn btn-coffee btn-sm">
-                            Best Match: {{ $item['best_match_name'] }} →
+                            {{ $activeLang['match_label'] }}: {{ $item['best_match_name'] }} →
                         </a>
                         <a href="{{ route('astrology.show', $item['slug']) }}" class="btn btn-outline btn-sm">Full Profile</a>
                     </div>

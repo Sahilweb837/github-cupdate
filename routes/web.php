@@ -19,7 +19,9 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/discover', 'discover')->name('public.discover');
     Route::get('/cities', 'cities')->name('cities');
     Route::get('/astrology', 'astrology')->name('astrology.index');
-    Route::get('/daily-rashifal', 'dailyRashifal')->name('daily-rashifal');
+    Route::get('/daily-rashifal/{lang?}', 'dailyRashifal')
+        ->where('lang', 'en|hi|pa|mr|gu|ta|te|bn|kn|ml|es|fr')
+        ->name('daily-rashifal');
     Route::permanentRedirect('/daily-horoscope', '/daily-rashifal');
     Route::permanentRedirect('/rashifal', '/daily-rashifal');
     Route::permanentRedirect('/astrology/daily', '/daily-rashifal');
@@ -171,7 +173,7 @@ Route::controller(PublicController::class)->group(function () {
 // OmeTV-Style Live Random Video Chat
 Route::controller(LiveVideoController::class)->prefix('live-video')->name('live-video.')->group(function () {
     Route::get('/', 'index')->name('index');
-    Route::post('/join', 'join')->middleware('throttle:20,1')->name('join');
+    Route::post('/join', 'join')->middleware('throttle:60,1')->name('join');
     Route::get('/poll', 'poll')->name('poll');
     Route::post('/signal', 'signal')->name('signal');
     Route::post('/chat', 'chat')->middleware('throttle:30,1')->name('chat');
