@@ -128,7 +128,7 @@
                 <a href="{{ route('live-video.index') }}" class="nav-link {{ request()->routeIs('live-video.*') ? 'is-active' : '' }}">CupTV Video</a>
                 <a href="{{ route('games.truth-dare') }}" class="nav-link {{ request()->routeIs('games.*') ? 'is-active' : '' }}">Truth &amp; Dare</a>
                 <a href="{{ route('travel.groups') }}" class="nav-link {{ request()->routeIs('travel.*') ? 'is-active' : '' }}">Travel</a>
-                <a href="{{ route('astrology.index') }}" class="nav-link {{ request()->routeIs('astrology.*') ? 'is-active' : '' }}">Astrology</a>
+                <a href="{{ route('astrology.index') }}" class="nav-link {{ request()->routeIs('astrology.*', 'daily-rashifal') ? 'is-active' : '' }}">Astrology</a>
                 <a href="{{ route('cities') }}" class="nav-link {{ request()->routeIs('cities', 'seo.city') ? 'is-active' : '' }}">Cities</a>
             </nav>
 
@@ -188,6 +188,7 @@
                     <li><a href="{{ route('games.truth-dare') }}">Truth or Dare Online</a></li>
                     <li><a href="{{ route('travel.groups') }}">Travel Groups &amp; Road Trips</a></li>
                     <li><a href="{{ route('astrology.index') }}">Love &amp; Zodiac Compatibility</a></li>
+                    <li><a href="{{ route('daily-rashifal') }}">Today’s Daily Rashifal</a></li>
                     <li><a href="{{ route('seo.speed-dating') }}">Free Video Speed Dating</a></li>
                     <li><a href="{{ route('seo.icebreakers') }}">Coffee Icebreaker Questions</a></li>
                     <li><a href="{{ route('seo.meetups') }}">Weekend Coffee Meetups</a></li>

@@ -145,7 +145,19 @@ class PublicController extends Controller
 
         return view('pages.astrology', [
             'signs' => SeoAstrology::signs(),
+            'rashiNames' => SeoAstrology::rashiNames(),
+            'dailyRashifal' => SeoAstrology::dailyRashifal(),
             'featuredPairs' => array_slice(array_filter($all, fn ($g) => $g['kind'] === 'pair'), 0, 24),
+        ]);
+    }
+
+    public function dailyRashifal(): View
+    {
+        return view('pages.daily-rashifal', [
+            'todayLabel' => now()->format('l, F j, Y'),
+            'rashifalList' => SeoAstrology::dailyRashifal(),
+            'signs' => SeoAstrology::signs(),
+            'rashiNames' => SeoAstrology::rashiNames(),
         ]);
     }
 
@@ -663,6 +675,10 @@ class PublicController extends Controller
 
         if ($target) {
             return redirect()->to($target, 301);
+        }
+
+        if (str_ends_with(strtolower($slug), '.php')) {
+            return redirect()->route('home', [], 301);
         }
 
         abort(404);

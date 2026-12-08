@@ -1596,4 +1596,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setInterval(refreshAdminLive, 5000);
     }
+
+    // Interactive Love & Rashi Compatibility Calculator (/daily-rashifal)
+    document.querySelectorAll('[data-rashi-calculator]').forEach((box) => {
+        const selA = box.querySelector('[data-calc-sign-a]');
+        const selB = box.querySelector('[data-calc-sign-b]');
+        const titleEl = document.getElementById('calcResultTitle');
+        const descEl = document.getElementById('calcResultDesc');
+        const linkEl = document.getElementById('calcGuideLink');
+        if (!selA || !selB) return;
+
+        const harmonyMap = {
+            'Air-Fire': [93, 'Fire enthusiasm fuels Air ideas, turning simple coffee chats into memorable plans.'],
+            'Earth-Water': [94, 'Water empathy softens Earth structure, building steady trust and quiet comfort.'],
+            'Earth-Fire': [82, 'Fire inspires vision while Earth turns big ideas into reliable, real-world dates.'],
+            'Air-Water': [84, 'Combining reflection with intuition teaches both partners to listen and communicate clearly.'],
+            'Air-Earth': [81, 'Thoughtful planning helps Air creativity and Earth dependability build lasting friendship first.'],
+            'Fire-Water': [86, 'Passionate contrast and mutual discovery reward patience, warmth, and open dialogue.'],
+        };
+
+        const syncCalc = () => {
+            const optA = selA.options[selA.selectedIndex];
+            const optB = selB.options[selB.selectedIndex];
+            if (!optA || !optB) return;
+
+            const slugA = optA.value;
+            const slugB = optB.value;
+            const nameA = optA.dataset.name || slugA;
+            const nameB = optB.dataset.name || slugB;
+            const elA = optA.dataset.element || 'Fire';
+            const elB = optB.dataset.element || 'Air';
+
+            let score = 91;
+            let detail = `Shared ${elA} energy creates effortless understanding and natural coffee-date flow.`;
+            if (elA !== elB) {
+                const pairKey = [elA, elB].sort().join('-');
+                [score, detail] = harmonyMap[pairKey] || [85, detail];
+            } else if (slugA === slugB) {
+                score = 90;
+                detail = `Two ${nameA} minds share identical instincts and instant conversational rhythm.`;
+            }
+
+            if (titleEl) titleEl.textContent = `${nameA} & ${nameB} - ${score}% Coffee Date Chemistry`;
+            if (descEl) descEl.textContent = detail;
+            if (linkEl) linkEl.setAttribute('href', `/astrology/${slugA}-and-${slugB}`);
+        };
+
+        selA.addEventListener('change', syncCalc);
+        selB.addEventListener('change', syncCalc);
+        syncCalc();
+    });
 });

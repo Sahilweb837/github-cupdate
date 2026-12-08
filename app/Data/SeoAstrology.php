@@ -60,7 +60,7 @@ class SeoAstrology
                 'faqs' => [
                     ['q' => "What is {$sign['name']}'s ideal first coffee date?", 'a' => "A comfortable public daytime spot featuring {$sign['coffee']} suits {$sign['name']} best."],
                     ['q' => "How does {$sign['name']} communicate in early dating?", 'a' => "{$sign['style']}, with particular appreciation for {$sign['trait']}."],
-                    ['q' => "Can I meet compatible signs near my city on CupDate?", 'a' => "Yes. CupDate connects 18+ members across India and global cities for free 1-to-1 chat, live video, and daytime café meetups."],
+                    ['q' => 'Can I meet compatible signs near my city on CupDate?', 'a' => 'Yes. CupDate connects 18+ members across India and global cities for free 1-to-1 chat, live video, and daytime café meetups.'],
                 ],
             ];
         }
@@ -87,7 +87,7 @@ class SeoAstrology
                     'faqs' => [
                         ['q' => "Are {$a['name']} and {$b['name']} compatible for a long-term relationship?", 'a' => "{$harmony['detail']} Clear communication and shared respect matter far more than sun signs alone."],
                         ['q' => "What is a good icebreaker for {$a['name']} and {$b['name']}?", 'a' => "Play a quick round of CupDate Truth or Dare or talk about travel stories over {$b['coffee']}."],
-                        ['q' => "Where can {$a['name']} and {$b['name']} meet safely?", 'a' => "Start with free CupDate messaging and CupTV live video, then choose a women-friendly daytime café in your city."],
+                        ['q' => "Where can {$a['name']} and {$b['name']} meet safely?", 'a' => 'Start with free CupDate messaging and CupTV live video, then choose a women-friendly daytime café in your city.'],
                     ],
                 ];
             }
@@ -145,5 +145,95 @@ class SeoAstrology
                 'detail' => 'Dynamic emotional and expressive differences reward patience, warmth, and open dialogue.',
             ],
         };
+    }
+
+    /**
+     * Vedic Hindi Rashi names mapped to Western Zodiac slugs.
+     *
+     * @return array<string, string>
+     */
+    public static function rashiNames(): array
+    {
+        return [
+            'aries' => 'Mesh (मेष)',
+            'taurus' => 'Vrishabh (वृषभ)',
+            'gemini' => 'Mithun (मिथुन)',
+            'cancer' => 'Kark (कर्क)',
+            'leo' => 'Singh (सिंह)',
+            'virgo' => 'Kanya (कन्या)',
+            'libra' => 'Tula (तुला)',
+            'scorpio' => 'Vrishchik (वृश्चिक)',
+            'sagittarius' => 'Dhanu (धनु)',
+            'capricorn' => 'Makar (मकर)',
+            'aquarius' => 'Kumbh (कुंभ)',
+            'pisces' => 'Meen (मीन)',
+        ];
+    }
+
+    /**
+     * Generate deterministic daily-updating Rashifal for all 12 signs.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function dailyRashifal(?string $date = null): array
+    {
+        $dateKey = $date ?: now()->format('Y-m-d');
+        $signs = self::signs();
+        $rashiNames = self::rashiNames();
+        $signList = array_values($signs);
+
+        $loveForecasts = [
+            'Warm, effortless conversation flows naturally today. A daytime coffee chat or short CupTV video hello can spark genuine trust.',
+            'Honesty and calm listening bring you closer to someone special today. Keep plans relaxed and unhurried.',
+            'Playful curiosity opens new doors in love today. Share a favorite book, travel story, or café recommendation.',
+            'Emotional clarity is strong today—a sincere message or thoughtful compliment will be deeply appreciated.',
+            'Creative energy surrounds your connections today. Suggest a sunlit terrace café or afternoon walk.',
+            'Patience and genuine warmth stand out today. Someone who values depth over small talk is drawn to your sincerity.',
+        ];
+
+        $moods = [
+            'Grounded & Optimistic',
+            'Expressive & Warm',
+            'Curious & Social',
+            'Calm & Attentive',
+            'Confident & Generous',
+            'Thoughtful & Intuitive',
+        ];
+
+        $colors = ['Burgundy Rose', 'Espresso Cream', 'Saffron Gold', 'Sage Green', 'Ivory Pearl', 'Terracotta', 'Royal Indigo', 'Warm Amber'];
+
+        $out = [];
+        foreach ($signList as $idx => $sign) {
+            $seed = crc32($dateKey.':'.$sign['slug']);
+            $loveIdx = $seed % count($loveForecasts);
+            $moodIdx = ($seed >> 3) % count($moods);
+            $colorIdx = ($seed >> 5) % count($colors);
+            $luckyNumber = ($seed % 9) + 1;
+            $loveScore = 79 + ($seed % 20); // 79% - 98%
+            $matchIdx = ($idx + 2 + ($seed % 7)) % count($signList);
+            if ($matchIdx === $idx) {
+                $matchIdx = ($idx + 4) % count($signList);
+            }
+            $bestMatch = $signList[$matchIdx];
+
+            $out[] = [
+                'slug' => $sign['slug'],
+                'name' => $sign['name'],
+                'rashi' => $rashiNames[$sign['slug']] ?? $sign['name'],
+                'element' => $sign['element'],
+                'dates' => $sign['dates'],
+                'love_forecast' => $loveForecasts[$loveIdx],
+                'mood' => $moods[$moodIdx],
+                'lucky_color' => $colors[$colorIdx],
+                'lucky_number' => $luckyNumber,
+                'love_score' => $loveScore,
+                'best_match_name' => $bestMatch['name'],
+                'best_match_slug' => $bestMatch['slug'],
+                'pair_slug' => $sign['slug'].'-and-'.$bestMatch['slug'],
+                'coffee_tip' => $sign['coffee'],
+            ];
+        }
+
+        return $out;
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Data\SeoCities;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\AuthController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\LiveVideoController;
 use App\Http\Controllers\MomentController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\VideoCallController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public & SEO Routes
@@ -17,6 +19,10 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/discover', 'discover')->name('public.discover');
     Route::get('/cities', 'cities')->name('cities');
     Route::get('/astrology', 'astrology')->name('astrology.index');
+    Route::get('/daily-rashifal', 'dailyRashifal')->name('daily-rashifal');
+    Route::permanentRedirect('/daily-horoscope', '/daily-rashifal');
+    Route::permanentRedirect('/rashifal', '/daily-rashifal');
+    Route::permanentRedirect('/astrology/daily', '/daily-rashifal');
     Route::get('/astrology/{slug}', 'astrologyShow')->where('slug', '[a-z0-9\-]+')->name('astrology.show');
     Route::get('/dating-in/{slug}', 'cityLanding')->name('seo.city');
     Route::get('/how-it-works', 'howItWorks')->name('how-it-works');
@@ -55,28 +61,29 @@ Route::controller(PublicController::class)->group(function () {
 
     // Legacy Search Console / PHP URL consolidation (301 to single canonical URL — eliminates duplicate canonicals)
     Route::get('/city.php', 'legacyCityQuery');
-    Route::get('/city/{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug($slug) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
+    Route::get('/city/{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => SeoCities::canonicalSlug($slug) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
     Route::get('/dating/city.php', 'legacyCityQuery');
     Route::permanentRedirect('/dating/sitemap.xml', '/sitemap.xml');
     Route::permanentRedirect('/dating/sitemap.php', '/sitemap.xml');
     Route::get('/dating/{slug}.php', 'resolveBareLegacy')->where('slug', '[A-Za-z0-9\-_]+');
-    Route::get('/dating/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
+    Route::get('/dating/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
     Route::get('/dating/{slug}', 'resolveBareLegacy')->where('slug', '[A-Za-z0-9\-_]+');
-    Route::any('/index.php/{any?}', function (\Illuminate\Http\Request $request, string $any = '') {
-        $target = '/' . ltrim($any, '/');
+    Route::any('/index.php/{any?}', function (Request $request, string $any = '') {
+        $target = '/'.ltrim($any, '/');
         if ($target === '/auth/google') {
             return redirect()->route('login', [], 301);
         }
         $qs = $request->getQueryString();
-        return redirect()->to($target . ($qs ? '?' . $qs : ''), 301);
+
+        return redirect()->to($target.($qs ? '?'.$qs : ''), 301);
     })->where('any', '.*');
-    Route::get('/dating-in-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
-    Route::get('/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => \App\Data\SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
+    Route::get('/dating-in-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
+    Route::get('/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
     Route::permanentRedirect('/sitemap.php', '/sitemap.xml');
     Route::permanentRedirect('/sitemap-post.xml', '/sitemap.xml');
     Route::permanentRedirect('/blog/sitemap.xml', '/sitemap.xml');
     Route::permanentRedirect('/blog/sitemap.php', '/sitemap.xml');
-    Route::get('/community/{slug}', fn (string $slug) => app(PublicController::class)->guide('community-' . $slug));
+    Route::get('/community/{slug}', fn (string $slug) => app(PublicController::class)->guide('community-'.$slug));
     Route::get('/rishta', fn () => app(PublicController::class)->guide('rishta'));
 
     Route::permanentRedirect('/dates', '/how-it-works');
@@ -148,6 +155,17 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/{prefix}/{any}', fn () => response()->view('errors.410', [], 410))
         ->where('prefix', '(profile|user|u|post|p|reels|stories|match|chat)')
         ->where('any', '.*');
+
+    // Consolidate legacy CMS / old PHP / HTML 404s cleanly with 301 redirects
+    Route::permanentRedirect('/wp-login.php', '/');
+    Route::permanentRedirect('/feed', '/blog');
+    Route::permanentRedirect('/comments/feed', '/blog');
+    Route::get('/wp-admin/{any?}', fn () => redirect()->to('/', 301))->where('any', '.*');
+    Route::get('/wp-content/{any}', fn () => redirect()->to('/', 301))->where('any', '.*');
+    Route::get('/wp-includes/{any}', fn () => redirect()->to('/', 301))->where('any', '.*');
+    Route::get('/tag/{any}', fn () => redirect()->to('/blog', 301))->where('any', '.*');
+    Route::get('/category/{any}', fn () => redirect()->to('/blog', 301))->where('any', '.*');
+    Route::get('/author/{any}', fn () => redirect()->to('/blog', 301))->where('any', '.*');
 });
 
 // OmeTV-Style Live Random Video Chat
@@ -254,3 +272,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 // Final Legacy Catch for Bare City/State/Topic Slugs from 2026 Search Console 404 Drilldown
 Route::get('/{slug}', [PublicController::class, 'resolveBareLegacy'])
     ->where('slug', '[A-Za-z0-9\-_]+(?:\.php)?');
+
+Route::get('/{legacyHtml}.html', fn () => redirect()->to('/', 301))->where('legacyHtml', '.*');
+Route::get('/{legacyPhp}.php', fn () => redirect()->to('/', 301))->where('legacyPhp', '.*');

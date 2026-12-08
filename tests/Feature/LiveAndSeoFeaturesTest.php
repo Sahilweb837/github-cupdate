@@ -550,8 +550,21 @@ class LiveAndSeoFeaturesTest extends TestCase
                 ->assertSee('https://maps.google.com/maps?q=', false);
         }
 
-        foreach (['/blog/best-coffee-dating-website-usa-europe-global', '/blog/coffee-dating-vs-swipe-apps-tinder-bumble', '/blog/cuptv-free-online-talk-and-video-call-guide', '/blog/best-coffee-date-cities-china-east-asia'] as $blogUrl) {
+        foreach (['/blog/best-coffee-dating-website-usa-europe-global', '/blog/coffee-dating-vs-swipe-apps-tinder-bumble', '/blog/cuptv-free-online-talk-and-video-call-guide', '/blog/best-coffee-date-cities-china-east-asia', '/blog/daily-rashifal-love-horoscope-coffee-dating', '/blog/vedic-rashi-compatibility-modern-dating-india', '/blog/best-zodiac-matches-for-coffee-dates'] as $blogUrl) {
             $this->get($blogUrl)->assertStatus(200);
         }
+
+        // Daily Rashifal & 301 legacy 404 consolidations
+        $this->get('/daily-rashifal')
+            ->assertStatus(200)
+            ->assertSee('Aaj Ka Rashifal')
+            ->assertSee('data-rashi-calculator', false);
+        $this->get('/daily-horoscope')->assertRedirect('/daily-rashifal');
+        $this->get('/rashifal')->assertRedirect('/daily-rashifal');
+        $this->get('/astrology/daily')->assertRedirect('/daily-rashifal');
+        $this->get('/old-removed-page.html')->assertRedirect('/');
+        $this->get('/unknown-legacy.php')->assertRedirect('/');
+        $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');
+        $this->get('/tag/dating')->assertRedirect('/blog');
     }
 }

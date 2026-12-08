@@ -1,17 +1,17 @@
 :root {
-    --pink: #C47B90;
-    --pink-dark: #7A1C38;
-    --maroon: #7A1C38;
-    --maroon-dark: #581126;
-    --blush: #FAF0F3;
-    --coffee: #4B2E24;
-    --coffee-dark: #331F18;
-    --cream: #FCF8F5;
+    --pink: #C98296;
+    --pink-dark: #8C2543;
+    --maroon: #8C2543;
+    --maroon-dark: #6E1B33;
+    --blush: #FDF4F6;
+    --coffee: #54372D;
+    --coffee-dark: #3B241C;
+    --cream: #FFFDFB;
     --white: #FFFFFF;
-    --grey-light: #F6F1EC;
-    --ink: #241916;
-    --ink-muted: #665550;
-    --border: #E8DCD4;
+    --grey-light: #F7F3EF;
+    --ink: #261B18;
+    --ink-muted: #6B5B55;
+    --border: #EADFD7;
     --radius-sm: 10px;
     --radius-md: 16px;
     --radius-lg: 22px;
@@ -24,8 +24,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; }
 body.cupdate-body {
     margin: 0;
+    overflow-x: clip;
     font-family: var(--font-sans);
     color: var(--ink);
     background: var(--cream);
@@ -535,22 +537,16 @@ button, input, select, textarea { font: inherit; }
 }
 .skeleton-box {
     border-radius: 8px;
-    background: linear-gradient(
-        105deg,
-        #EFE6E9 20%,
-        #FFF7FA 48%,
-        #EFE6E9 76%
-    );
-    background-size: 220% 100%;
-    animation: cupSkeletonShimmer 1.35s ease-in-out infinite;
+    background: var(--blush);
+    animation: cupSkeletonPulse 1.25s ease-in-out infinite;
 }
 .skeleton-img { height: 180px; }
 .skeleton-line { height: 14px; }
 .w-60 { width: 60%; }
 .w-85 { width: 85%; }
-@keyframes cupSkeletonShimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+@keyframes cupSkeletonPulse {
+    0%, 100% { opacity: 0.96; }
+    50% { opacity: 0.45; }
 }
 .city-map-skeleton {
     position: absolute;
@@ -745,7 +741,7 @@ button, input, select, textarea { font: inherit; }
     position: absolute;
     inset: auto 0 0 0;
     padding: 20px 18px 18px;
-    background: linear-gradient(180deg, rgba(46, 27, 22, 0.12) 0%, rgba(46, 27, 22, 0.88) 100%);
+    background: rgba(51, 31, 24, 0.84);
     color: var(--white);
 }
 .cup-bento-tag {
@@ -1113,7 +1109,7 @@ button, input, select, textarea { font: inherit; }
     position: absolute;
     inset: auto 0 0 0;
     padding: 20px 18px 18px;
-    background: linear-gradient(180deg, rgba(46, 27, 22, 0.12) 0%, rgba(46, 27, 22, 0.88) 100%);
+    background: rgba(51, 31, 24, 0.84);
     color: var(--white);
 }
 .cup-bento-tag {
@@ -1778,7 +1774,7 @@ button, input, select, textarea { font: inherit; }
 
 /* Brand Logo, Free Promo Strip, Live Visitors, OmeTV Live Video, Moments & 100+ Cities SEO */
 .brand-logo-img { width: 40px; height: 36px; object-fit: contain; display: block; flex-shrink: 0; }
-.top-promo-bar { position: sticky; top: 0; z-index: 60; background: linear-gradient(90deg, #581126 0%, #7A1C38 100%); color: var(--white); font-size: 0.78rem; padding: 7px 0; }
+.top-promo-bar { position: sticky; top: 0; z-index: 60; background: var(--maroon); color: var(--white); font-size: 0.78rem; padding: 7px 0; }
 .site-header { top: 33px; }
 .top-promo-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .top-promo-left, .top-promo-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -2028,7 +2024,7 @@ html, body { -webkit-tap-highlight-color: transparent; }
     justify-content: center;
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, var(--blush) 0%, #f8dce4 100%);
+    background: var(--blush);
     color: var(--coffee-dark);
     font-family: var(--font-serif);
     font-weight: 700;
@@ -2078,7 +2074,7 @@ html, body { -webkit-tap-highlight-color: transparent; }
 }
 .admin-bar-fill {
     width: 100%;
-    background: linear-gradient(180deg, var(--pink-dark), var(--pink));
+    background: var(--maroon);
     border-radius: 10px 10px 0 0;
     transition: height 0.3s ease;
 }
@@ -2119,8 +2115,8 @@ html, body { -webkit-tap-highlight-color: transparent; }
 }
 .city-cafe-card.is-selected {
     border-color: var(--maroon);
-    box-shadow: 0 14px 32px rgba(107, 22, 46, 0.14);
-    background: linear-gradient(180deg, #FFFFFF 0%, var(--blush) 100%);
+    box-shadow: 0 14px 32px rgba(140, 37, 67, 0.12);
+    background: var(--blush);
 }
 .city-cafe-card-head {
     display: flex;

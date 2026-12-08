@@ -529,6 +529,66 @@ class SeoGuides
                     ['q' => 'How do I check café locations before a first date?', 'a' => 'Every CupDate city page includes curated cafés with an interactive Google Map preview and direct Directions link.'],
                 ],
             ],
+            'daily-rashifal-love-horoscope-coffee-dating' => [
+                'slug' => 'daily-rashifal-love-horoscope-coffee-dating',
+                'title' => 'Daily Rashifal & Zodiac Love Horoscope for Coffee Dates | CupDate',
+                'h1' => 'Daily Rashifal & Love Horoscope: How Star Signs Shape First Coffee Dates',
+                'description' => 'Read how today’s Daily Rashifal, Vedic Rashi elements, and zodiac communication styles help you plan better, calmer first coffee dates.',
+                'category' => 'Love & Astrology',
+                'image' => 'images/cupdate-scene.svg',
+                'paragraphs' => [
+                    'Checking your Daily Rashifal before a conversation or coffee meetup is a fun, thoughtful icebreaker. Whether you follow Vedic Rashi (Mesh, Vrishabh, Mithun, Kark, Singh, Kanya, Tula, Vrishchik, Dhanu, Makar, Kumbh, Meen) or Western Zodiac signs, understanding communication rhythms reduces first-date awkwardness.',
+                    'Pair your daily love forecast on CupDate with our 156+ Zodiac Compatibility Guides and a relaxed daytime café meetup to turn playful curiosity into genuine connection.',
+                ],
+                'checklist' => [
+                    'Read Today’s Daily Rashifal updated every day on /daily-rashifal',
+                    'Test your element harmony with the free Rashi Love Calculator',
+                    'Use zodiac traits as light conversation starters over coffee',
+                ],
+                'faqs' => [
+                    ['q' => 'Where can I read today’s Daily Rashifal on CupDate?', 'a' => 'Visit https://cupdate.in/daily-rashifal for today’s updated love forecast, lucky color, and best match for all 12 Rashis.'],
+                ],
+            ],
+            'vedic-rashi-compatibility-modern-dating-india' => [
+                'slug' => 'vedic-rashi-compatibility-modern-dating-india',
+                'title' => 'Vedic Rashi & Zodiac Compatibility for Modern Dating in India | CupDate',
+                'h1' => 'Vedic Rashi & Modern Coffee Dating: Balancing Tradition and Real Chemistry',
+                'description' => 'Explore how Vedic Rashi elements (Fire, Earth, Air, Water) blend with modern, respectful daytime coffee dating across India.',
+                'category' => 'Love & Astrology',
+                'image' => 'images/real-couple-delhi.jpg',
+                'paragraphs' => [
+                    'Across India, many singles appreciate both cultural astrology (Rashi & element harmony) and modern, respectful communication. CupDate bridges both worlds: start with a free CupTV video hello, check your Rashi compatibility guide, and meet at a bright daytime café.',
+                    'Instead of rigid labels, element compatibility highlights how two people handle conversation pace, emotional reassurance, and weekend planning.',
+                ],
+                'checklist' => [
+                    'Fire + Air signs thrive on lively banter and spontaneous café walks',
+                    'Earth + Water signs build deep trust in calm, quiet coffeehouses',
+                    'Always prioritize mutual respect, honesty, and shared values',
+                ],
+                'faqs' => [
+                    ['q' => 'Is CupDate Astrology free to use?', 'a' => 'Yes. All 156+ zodiac pairing guides, Daily Rashifal updates, and the compatibility calculator are 100% free.'],
+                ],
+            ],
+            'best-zodiac-matches-for-coffee-dates' => [
+                'slug' => 'best-zodiac-matches-for-coffee-dates',
+                'title' => 'Best Zodiac Sign Matches for Effortless Coffee Date Chemistry | CupDate',
+                'h1' => 'Top Zodiac Sign Pairings for Effortless First Coffee Date Chemistry',
+                'description' => 'Discover which zodiac pairings click naturally over pour-overs, bookstore cafés, and Truth or Dare icebreakers on CupDate.',
+                'category' => 'Love & Astrology',
+                'image' => 'images/real-couple-shimla.jpg',
+                'paragraphs' => [
+                    'Some zodiac combinations spark instant conversation—like Aries & Libra, Taurus & Cancer, Gemini & Aquarius, or Leo & Sagittarius. Others create magnetic contrast that rewards patience and curiosity.',
+                    'Explore your exact pairing on CupDate’s Astrology Hub to get a tailored coffee order idea and conversation prompt before your meetup.',
+                ],
+                'checklist' => [
+                    'Explore 144 sign-to-sign compatibility guides on /astrology',
+                    'Bring two Truth or Dare cards to keep conversation warm',
+                    'Choose a sunlit neighborhood café from our city maps',
+                ],
+                'faqs' => [
+                    ['q' => 'Can opposite zodiac signs have great coffee dates?', 'a' => 'Yes. Opposite signs often balance each other beautifully when both listen openly.'],
+                ],
+            ],
         ];
 
         return $items;
