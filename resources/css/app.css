@@ -2405,3 +2405,42 @@ html, body { -webkit-tap-highlight-color: transparent; }
     font-weight: 700;
     color: var(--coffee-dark);
 }
+/* Rashi & Daily Horoscope Cards */
+.rashi-daily-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #EADFD7;
+    background: #FFFFFF;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.rashi-daily-card:hover {
+    border-color: var(--maroon);
+    box-shadow: 0 12px 26px rgba(140, 37, 67, 0.09);
+    transform: translateY(-2px);
+}
+.rashi-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--blush);
+    color: var(--maroon);
+    border: 1px solid rgba(140, 37, 67, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.rashi-svg-icon {
+    width: 22px;
+    height: 22px;
+}
+.rashi-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.rashi-detail-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}

@@ -575,6 +575,14 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->get('/daily-rashifal/hi')
             ->assertStatus(200)
             ->assertSee('दैनिक मोबाइल राशिफल अलर्ट');
+
+        // Dedicated individual /rashifal/{slug} pages with SVG icons & canonicals
+        foreach (['aries', 'taurus', 'leo', 'libra', 'pisces'] as $rSlug) {
+            $this->get("/rashifal/{$rSlug}")
+                ->assertStatus(200)
+                ->assertSee("https://cupdate.in/rashifal/{$rSlug}", false)
+                ->assertSee('rashi-svg-icon', false);
+        }
         $this->get('/old-removed-page.html')->assertRedirect('/');
         $this->get('/unknown-legacy.php')->assertRedirect('/');
         $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');

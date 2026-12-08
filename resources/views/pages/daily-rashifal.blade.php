@@ -115,9 +115,12 @@
                 @foreach ($rashifalList as $item)
                 <article class="minimal-card rashi-daily-card">
                     <div class="city-cafe-card-head">
-                        <div>
-                            <h3 class="city-cafe-title">{{ $item['name'] }} · {{ $item['rashi'] }}</h3>
-                            <p class="city-cafe-area">{{ $item['dates'] }} · {{ $item['element'] }} Element</p>
+                        <div class="rashi-title-wrap">
+                            <span class="rashi-icon-badge"><x-rashi-icon :slug="$item['slug']" /></span>
+                            <div>
+                                <h3 class="city-cafe-title">{{ $item['name'] }} · {{ $item['rashi'] }}</h3>
+                                <p class="city-cafe-area">{{ $item['dates'] }} · {{ $item['element'] }} Element</p>
+                            </div>
                         </div>
                         <span class="cafe-rating">{{ $item['love_score'] }}% {{ $activeLang['love_label'] }}</span>
                     </div>
@@ -133,10 +136,12 @@
                     <p class="muted-small mt-8"><strong>{{ $ui['coffee_label'] }}:</strong> {{ $item['coffee_tip'] }}</p>
 
                     <div class="city-cafe-actions mt-12">
-                        <a href="{{ route('astrology.show', $item['pair_slug']) }}" class="btn btn-coffee btn-sm">
-                            {{ $activeLang['match_label'] }}: {{ $item['best_match_name'] }} →
+                        <a href="{{ route('rashifal.show', $item['slug']) }}" class="btn btn-pink btn-sm">
+                            {{ $ui['profile_btn'] }} →
                         </a>
-                        <a href="{{ route('astrology.show', $item['slug']) }}" class="btn btn-outline btn-sm">{{ $ui['profile_btn'] }}</a>
+                        <a href="{{ route('astrology.show', $item['pair_slug']) }}" class="btn btn-coffee btn-sm">
+                            {{ $activeLang['match_label'] }}: {{ $item['best_match_name'] }}
+                        </a>
                     </div>
                 </article>
             @endforeach

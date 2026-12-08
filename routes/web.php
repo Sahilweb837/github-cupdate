@@ -22,6 +22,9 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/daily-rashifal/{lang?}', 'dailyRashifal')
         ->where('lang', 'en|hi|pa|mr|gu|ta|te|bn|kn|ml|es|fr')
         ->name('daily-rashifal');
+    Route::get('/rashifal/{slug}', 'rashifalShow')
+        ->where('slug', 'aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces')
+        ->name('rashifal.show');
     Route::permanentRedirect('/daily-horoscope', '/daily-rashifal');
     Route::permanentRedirect('/rashifal', '/daily-rashifal');
     Route::permanentRedirect('/astrology/daily', '/daily-rashifal');

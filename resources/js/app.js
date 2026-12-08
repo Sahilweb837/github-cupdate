@@ -1110,9 +1110,19 @@ document.addEventListener('DOMContentLoaded', () => {
             omeChatFeed.scrollTop = omeChatFeed.scrollHeight;
         };
 
+        let pendingIce = [];
+
         const ensureCamera = async () => {
             if (!omeStream) {
-                omeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                try {
+                    omeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                } catch {
+                    try {
+                        omeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    } catch {
+                        omeStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                    }
+                }
                 localVideo.srcObject = omeStream;
                 if (localOverlay) localOverlay.style.display = 'none';
             }
@@ -1126,6 +1136,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 omePc.close();
                 omePc = null;
             }
+            pendingIce = [];
             remoteVideo.srcObject = null;
             if (remoteOverlay) remoteOverlay.style.display = 'flex';
             if (partnerBadge) partnerBadge.hidden = true;
@@ -1137,10 +1148,22 @@ document.addEventListener('DOMContentLoaded', () => {
             reportBtn.disabled = true;
         };
 
+        const flushPendingIce = async () => {
+            if (!omePc || !omePc.remoteDescription) return;
+            while (pendingIce.length > 0) {
+                const cand = pendingIce.shift();
+                try {
+                    await omePc.addIceCandidate(new RTCIceCandidate(cand));
+                } catch {
+                    // Ignore stale ICE candidates
+                }
+            }
+        };
+
         const initPeer = async (match) => {
             roomId = match.room_id;
             partnerLabel.textContent = `Connected with ${match.partner_name} (${match.partner_country})`;
-            statusSub.textContent = 'Encrypted live video active - stay respectful';
+            statusSub.textContent = 'Connecting encrypted live video...';
             if (partnerBadge) {
                 partnerBadge.textContent = `${match.partner_name} · Live`;
                 partnerBadge.hidden = false;
@@ -1150,11 +1173,26 @@ document.addEventListener('DOMContentLoaded', () => {
             omeChatSend.disabled = false;
             reportBtn.disabled = false;
 
-            omePc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            omePc = new RTCPeerConnection({
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                ],
+            });
             omeStream.getTracks().forEach((t) => omePc.addTrack(t, omeStream));
             omePc.ontrack = (ev) => {
-                remoteVideo.srcObject = ev.streams[0];
+                remoteVideo.srcObject = ev.streams[0] || new MediaStream([ev.track]);
                 if (remoteOverlay) remoteOverlay.style.display = 'none';
+                statusSub.textContent = 'Encrypted live video active - stay respectful';
+            };
+            omePc.onconnectionstatechange = () => {
+                if (!omePc) return;
+                if (omePc.connectionState === 'connected') {
+                    statusSub.textContent = 'Encrypted live video active - stay respectful';
+                } else if (omePc.connectionState === 'failed') {
+                    statusSub.textContent = 'Connection dropped - tap Next Match to reconnect';
+                }
             };
             omePc.onicecandidate = async (ev) => {
                 if (ev.candidate && queueId) {
@@ -1257,6 +1295,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const payload = JSON.parse(sig.payload);
                             if (sig.type === 'offer' && omePc) {
                                 await omePc.setRemoteDescription(new RTCSessionDescription(payload));
+                                await flushPendingIce();
                                 const answer = await omePc.createAnswer();
                                 await omePc.setLocalDescription(answer);
                                 await fetch(omeApp.dataset.signalUrl, {
@@ -1266,8 +1305,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                 });
                             } else if (sig.type === 'answer' && omePc) {
                                 await omePc.setRemoteDescription(new RTCSessionDescription(payload));
+                                await flushPendingIce();
                             } else if (sig.type === 'ice' && omePc) {
-                                await omePc.addIceCandidate(new RTCIceCandidate(payload));
+                                if (omePc.remoteDescription) {
+                                    await omePc.addIceCandidate(new RTCIceCandidate(payload));
+                                } else {
+                                    pendingIce.push(payload);
+                                }
                             }
                         }
                         for (const msg of pData.messages || []) {

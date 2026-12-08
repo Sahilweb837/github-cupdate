@@ -176,6 +176,24 @@ class PublicController extends Controller
         ]);
     }
 
+    public function rashifalShow(string $slug): View
+    {
+        $cleanSlug = strtolower(trim($slug));
+        $signs = SeoAstrology::signs();
+        abort_unless(isset($signs[$cleanSlug]), 404);
+
+        $allRashis = SeoAstrology::dailyRashifal();
+        $rashi = collect($allRashis)->firstWhere('slug', $cleanSlug);
+        abort_unless($rashi !== null, 404);
+
+        return view('pages.rashifal-show', [
+            'todayLabel' => now()->format('l, F j, Y'),
+            'rashi' => $rashi,
+            'signMeta' => $signs[$cleanSlug],
+            'allRashis' => $allRashis,
+        ]);
+    }
+
     public function astrologyShow(string $slug): View
     {
         $guide = SeoAstrology::findBySlug($slug);

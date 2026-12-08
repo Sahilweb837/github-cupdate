@@ -54,9 +54,14 @@
             </div>
             <div class="cities-seo-grid" data-skeleton-content>
                 @foreach ($signs as $sign)
-                    <a href="{{ route('astrology.show', $sign['slug']) }}" class="city-seo-card">
-                        <strong>{{ $sign['name'] }} ({{ $sign['element'] }})</strong>
-                        <span>{{ $sign['dates'] }} · {{ $sign['trait'] }}</span>
+                    <a href="{{ route('rashifal.show', $sign['slug']) }}" class="city-seo-card">
+                        <div class="rashi-title-wrap">
+                            <span class="rashi-icon-badge"><x-rashi-icon :slug="$sign['slug']" /></span>
+                            <div>
+                                <strong>{{ $sign['name'] }} ({{ $sign['element'] }})</strong>
+                                <span>{{ $sign['dates'] }} · {{ $sign['trait'] }}</span>
+                            </div>
+                        </div>
                     </a>
                 @endforeach
             </div>

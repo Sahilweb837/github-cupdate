@@ -257,16 +257,38 @@ class LiveVideoController extends Controller
             }
 
             if ($fresh->target_gender !== 'everyone') {
-                $candidateQuery->where('gender', $fresh->target_gender);
+                $candidateQuery->where(function ($q) use ($fresh) {
+                    $q->where('gender', $fresh->target_gender)
+                        ->orWhere('gender', 'other');
+                });
             }
 
             if ($fresh->country !== 'all') {
                 $candidateQuery->where(function ($q) use ($fresh) {
-                    $q->where('country', 'all')->orWhere('country', $fresh->country);
+                    $q->where('country', 'all')
+                        ->orWhere('country', $fresh->country);
                 });
             }
 
             $partner = $candidateQuery->orderBy('id')->lockForUpdate()->first();
+
+            // If no exact region match after 6 seconds in queue, widen to global waiting peers
+            if (! $partner && $fresh->country !== 'all' && $fresh->created_at && $fresh->created_at->lte(now()->subSeconds(6))) {
+                $fallbackQuery = VideoQueue::where('status', 'waiting')
+                    ->where('id', '!=', $fresh->id)
+                    ->where('created_at', '>=', now()->subMinutes(5));
+                if ($fresh->user_id) {
+                    $fallbackQuery->where(function ($q) use ($fresh) {
+                        $q->whereNull('user_id')->orWhere('user_id', '!=', $fresh->user_id);
+                    });
+                }
+                if ($excludeUserId) {
+                    $fallbackQuery->where(function ($q) use ($excludeUserId) {
+                        $q->whereNull('user_id')->orWhere('user_id', '!=', $excludeUserId);
+                    });
+                }
+                $partner = $fallbackQuery->orderBy('id')->lockForUpdate()->first();
+            }
             if (! $partner) {
                 return null;
             }
