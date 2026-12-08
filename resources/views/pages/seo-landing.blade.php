@@ -43,6 +43,35 @@
     ]
 }
 </script>
+@if (!empty($cityCafes))
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
+    "@@type": "ItemList",
+    "name": "Best Coffee Date Cafes in {{ addslashes($page['city'] ?? ($page['country'] ?? 'India')) }}",
+    "itemListElement": [
+        @foreach ($cityCafes as $idx => $cafe)
+        {
+            "@@type": "ListItem",
+            "position": {{ $idx + 1 }},
+            "item": {
+                "@@type": "CafeOrCoffeeShop",
+                "name": "{{ addslashes($cafe['name']) }}",
+                "servesCuisine": "Coffee, Bakery, Cafe",
+                "priceRange": "{{ addslashes($cafe['price_range']) }}",
+                "address": {
+                    "@@type": "PostalAddress",
+                    "streetAddress": "{{ addslashes($cafe['neighborhood']) }}",
+                    "addressLocality": "{{ addslashes($page['city'] ?? ($page['country'] ?? 'India')) }}",
+                    "addressCountry": "{{ addslashes($page['country'] ?? 'India') }}"
+                }
+            }
+        }{{ $loop->last ? '' : ',' }}
+        @endforeach
+    ]
+}
+</script>
+@endif
 @endpush
 
 @section('content')
@@ -89,6 +118,83 @@
         </div>
     </div>
 </section>
+
+@if (!empty($cityCafes))
+@php
+    $displayCity = $page['city'] ?? ($page['country'] ?? 'Your City');
+    $firstCafe = $cityCafes[0];
+@endphp
+<section class="section-cream city-cafes-map-section" id="city-cafes-map">
+    <div class="container">
+        <div class="section-heading left">
+            <span class="eyebrow-pill"><x-icon name="coffee" class="cup-icon-xs" /> CURATED DATE SPOTS &amp; GOOGLE MAP</span>
+            <h2 class="section-title mt-12">Best Coffee Date Cafés in {{ $displayCity }}</h2>
+            <p class="page-subtitle left">Explore verified, women-friendly daytime cafés in {{ $displayCity }}. Select any café below to view its exact neighborhood on Google Maps before planning your meetup.</p>
+        </div>
+
+        <div class="city-cafe-map-grid mt-24" data-city-cafe-explorer>
+            <div class="city-cafe-list">
+                @foreach ($cityCafes as $idx => $cafe)
+                    <article class="city-cafe-card {{ $idx === 0 ? 'is-selected' : '' }}"
+                             data-cafe-card
+                             data-embed-url="{{ $cafe['embed_url'] }}"
+                             data-cafe-name="{{ $cafe['name'] }}"
+                             data-cafe-area="{{ $cafe['neighborhood'] }}"
+                             data-maps-url="{{ $cafe['maps_url'] }}">
+                        <div class="city-cafe-card-head">
+                            <div>
+                                <h3 class="city-cafe-title">{{ $cafe['name'] }}</h3>
+                                <p class="city-cafe-area">{{ $cafe['neighborhood'] }}</p>
+                            </div>
+                            <span class="cafe-rating">★ {{ $cafe['rating'] }}</span>
+                        </div>
+
+                        <p class="city-cafe-specialty"><strong>Specialty:</strong> {{ $cafe['specialty'] }}</p>
+                        <p class="city-cafe-vibe">{{ $cafe['vibe'] }}</p>
+
+                        <div class="city-cafe-meta">
+                            <span class="tag-soft">{{ $cafe['best_time'] }}</span>
+                            <span class="tag-soft">{{ $cafe['price_range'] }}</span>
+                        </div>
+
+                        <p class="city-cafe-safety"><x-icon name="shield" class="cup-icon-xs" /> {{ $cafe['safety_note'] }}</p>
+
+                        <div class="city-cafe-actions">
+                            <button type="button" class="btn btn-coffee btn-sm js-focus-cafe-map">Show on Map</button>
+                            <a href="{{ $cafe['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open Google Maps ↗</a>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            <div class="city-map-panel">
+                <div class="city-map-bar">
+                    <div>
+                        <span class="city-map-kicker">LIVE GOOGLE MAPS PREVIEW</span>
+                        <strong id="cityMapActiveName">{{ $firstCafe['name'] }}</strong>
+                        <span id="cityMapActiveArea" class="muted-small">{{ $firstCafe['neighborhood'] }}</span>
+                    </div>
+                    <a id="cityMapExternalLink" href="{{ $firstCafe['maps_url'] }}" target="_blank" rel="noopener noreferrer" class="text-link">Directions ↗</a>
+                </div>
+                <div class="city-map-frame-wrap">
+                    <div class="skeleton-box city-map-skeleton" data-map-skeleton aria-hidden="true"></div>
+                    <iframe
+                        id="cityCafeMapFrame"
+                        title="Google Map of coffee date cafes in {{ $displayCity }}"
+                        src="{{ $firstCafe['embed_url'] }}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                <p class="city-map-footnote">
+                    Always meet in bright, public daytime cafés. CupDate never shares your personal phone number or home address.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+@endif
 
 <section class="section-cream">
     <div class="container">

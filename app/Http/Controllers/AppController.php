@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\SeoCities;
 use App\Models\ChatRequest;
 use App\Models\City;
 use App\Models\CoffeeDate;
@@ -22,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AppController extends Controller
@@ -46,7 +48,7 @@ class AppController extends Controller
             $query->where('city', $city);
         }
         if ($interest = $request->query('interest')) {
-            $query->where('interests', 'like', '%' . SqlSafe::escapeLike((string) $interest) . '%');
+            $query->where('interests', 'like', '%'.SqlSafe::escapeLike((string) $interest).'%');
         }
         if ($search = $request->query('q')) {
             $safe = SqlSafe::escapeLike((string) $search);
@@ -285,9 +287,9 @@ class AppController extends Controller
             if (! is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
-            $filename = 'chat_' . $me->id . '_' . Str::random(10) . '.' . SqlSafe::safeImageExtension($file);
+            $filename = 'chat_'.$me->id.'_'.Str::random(10).'.'.SqlSafe::safeImageExtension($file);
             $file->move($dir, $filename);
-            $imagePath = 'uploads/chat/' . $filename;
+            $imagePath = 'uploads/chat/'.$filename;
         }
 
         $msg = Message::create([
@@ -357,7 +359,7 @@ class AppController extends Controller
         return response()->json([
             'messages' => $newMessages,
             'partner_online' => (bool) $partner->is_online,
-            'partner_status' => $partner->is_online ? 'Online now' : 'Last seen ' . ($partner->last_active?->diffForHumans() ?? 'recently'),
+            'partner_status' => $partner->is_online ? 'Online now' : 'Last seen '.($partner->last_active?->diffForHumans() ?? 'recently'),
         ]);
     }
 
@@ -495,6 +497,7 @@ class AppController extends Controller
     public function markNotificationsRead(Request $request): RedirectResponse
     {
         UserNotification::where('user_id', $request->user()->id)->update(['is_read' => true]);
+
         return back()->with('success', 'All notifications marked as read.');
     }
 
@@ -502,7 +505,7 @@ class AppController extends Controller
     {
         return view('app.profile', [
             'me' => $request->user(),
-            'cities' => City::where('is_active', true)->orderBy('sort_order')->get(),
+            'cityGroups' => SeoCities::selectableGrouped(),
             'interestOptions' => InterestCategory::where('is_active', true)->orderBy('name')->get(),
         ]);
     }
@@ -510,10 +513,14 @@ class AppController extends Controller
     public function updateProfile(Request $request): RedirectResponse
     {
         $me = $request->user();
+        $validCities = array_values(array_unique(array_merge(
+            SeoCities::validCityNames(),
+            City::where('is_active', true)->pluck('name')->all()
+        )));
 
         $data = $request->validate([
             'full_name' => ['required', 'string', 'min:2', 'max:100'],
-            'city' => ['required', 'string', 'max:100'],
+            'city' => ['required', 'string', 'max:100', Rule::in($validCities)],
             'dob' => ['nullable', 'date', 'before:-18 years'],
             'gender' => ['required', 'in:male,female,nonbinary,other'],
             'preference' => ['required', 'in:male,female,everyone'],
@@ -532,9 +539,9 @@ class AppController extends Controller
             if (! is_dir($dir)) {
                 mkdir($dir, 0755, true);
             }
-            $filename = 'avatar_' . $me->id . '_' . Str::random(10) . '.' . SqlSafe::safeImageExtension($file);
+            $filename = 'avatar_'.$me->id.'_'.Str::random(10).'.'.SqlSafe::safeImageExtension($file);
             $file->move($dir, $filename);
-            $avatarPath = 'uploads/avatars/' . $filename;
+            $avatarPath = 'uploads/avatars/'.$filename;
         }
 
         $hobbiesArr = array_values(array_filter(array_map('trim', explode(',', (string) ($data['hobbies'] ?? '')))));

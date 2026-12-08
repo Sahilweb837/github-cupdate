@@ -6,10 +6,23 @@
 @section('content')
 <section class="auth-section section-cream">
     <div class="container auth-grid">
-        <div>
+        <div class="auth-couple-side">
             <span class="eyebrow-pill"><x-icon name="heart" class="cup-icon-xs" /> Free &amp; Verified Community</span>
-            <h1 class="hero-title">Meet someone genuine over coffee.</h1>
-            <p class="hero-subtitle">Your credentials are protected with cryptographic password hashing. Free chat, free video calling, and real local discovery across India and worldwide.</p>
+            <h1 class="hero-title mt-12">Meet someone genuine over coffee.</h1>
+            <p class="hero-subtitle">Your credentials are protected with cryptographic password hashing. Free chat, free video calling, and real local discovery across 200+ Indian &amp; global cities.</p>
+
+            <div class="auth-couple-showcase mt-20">
+                <figure class="auth-couple-main">
+                    <img src="{{ asset('images/real-couple-shimla.jpg') }}" alt="Real couple smiling together over warm coffee at a sunlit cafe window" loading="eager" decoding="async">
+                    <figcaption>
+                        <strong>Real Coffee Dates, Zero Paywalls</strong>
+                        <span>Verified 18+ profiles · Women-friendly cafés · CupTV Live Video</span>
+                    </figcaption>
+                </figure>
+                <figure class="auth-couple-mini">
+                    <img src="{{ asset('images/real-couple-delhi.jpg') }}" alt="Couple laughing over afternoon coffee at an outdoor garden cafe" loading="lazy" decoding="async">
+                </figure>
+            </div>
         </div>
 
         <div class="auth-card">
@@ -37,12 +50,23 @@
                         <input id="dob" name="dob" type="date" value="{{ old('dob', '1999-06-15') }}" required>
                     </div>
                     <div class="form-group">
-                        <label for="city">City (Himachal Pradesh)</label>
-                        <select id="city" name="city" required>
-                            @foreach ($cities as $city)
-                                <option value="{{ $city->name }}" @selected(old('city') === $city->name)>{{ $city->name }}</option>
+                        <div class="city-label-row">
+                            <label for="city">Your City (All Cities)</label>
+                            <button type="button" class="detect-location-btn" data-detect-location>
+                                Auto-Detect Location
+                            </button>
+                        </div>
+                        <select id="city" name="city" required data-city-select>
+                            <option value="" disabled @selected(! old('city'))>Select your city...</option>
+                            @foreach ($cityGroups as $groupName => $citiesInGroup)
+                                <optgroup label="{{ $groupName }}">
+                                    @foreach ($citiesInGroup as $c)
+                                        <option value="{{ $c['name'] }}" data-state="{{ $c['state'] }}" @selected(old('city') === $c['name'])>{{ $c['name'] }}</option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
+                        <small class="location-status-text" data-location-status aria-live="polite"></small>
                     </div>
                 </div>
 
@@ -50,18 +74,18 @@
                     <div class="form-group">
                         <label for="gender">I am</label>
                         <select id="gender" name="gender" required>
-                            <option value="female">Woman</option>
-                            <option value="male">Man</option>
-                            <option value="nonbinary">Non-binary</option>
-                            <option value="other">Other</option>
+                            <option value="female" @selected(old('gender', 'female') === 'female')>Woman</option>
+                            <option value="male" @selected(old('gender') === 'male')>Man</option>
+                            <option value="nonbinary" @selected(old('gender') === 'nonbinary')>Non-binary</option>
+                            <option value="other" @selected(old('gender') === 'other')>Other</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="preference">Interested in</label>
                         <select id="preference" name="preference" required>
-                            <option value="everyone">Everyone</option>
-                            <option value="female">Women</option>
-                            <option value="male">Men</option>
+                            <option value="everyone" @selected(old('preference', 'everyone') === 'everyone')>Everyone</option>
+                            <option value="female" @selected(old('preference') === 'female')>Women</option>
+                            <option value="male" @selected(old('preference') === 'male')>Men</option>
                         </select>
                     </div>
                 </div>
@@ -73,12 +97,12 @@
 
                 <div class="form-row-2">
                     <div class="form-group">
-                        <label for="password">Password</label>
-                        <input id="password" name="password" type="password" required>
+                        <label for="password">Password (min 6 chars)</label>
+                        <input id="password" name="password" type="password" minlength="6" autocomplete="new-password" required>
                     </div>
                     <div class="form-group">
                         <label for="password_confirmation">Confirm Password</label>
-                        <input id="password_confirmation" name="password_confirmation" type="password" required>
+                        <input id="password_confirmation" name="password_confirmation" type="password" minlength="6" autocomplete="new-password" required>
                     </div>
                 </div>
 

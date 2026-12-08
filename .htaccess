@@ -8,6 +8,11 @@
     # Block direct access to sensitive root files
     RewriteRule ^(\.env|\.git|composer\.(json|lock)|package(-lock)?\.json|artisan|database\.sql) - [F,L]
 
+    # Redirect external /public/index.php/... or /public/... URLs to clean root paths
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+    RewriteCond %{THE_REQUEST} \s/+public/(?:index\.php/)?([^\s?]*) [NC]
+    RewriteRule ^ /%1 [R=301,L]
+
     # Forward all requests to the public directory
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]

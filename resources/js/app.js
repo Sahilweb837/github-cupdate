@@ -1110,9 +1110,19 @@ document.addEventListener('DOMContentLoaded', () => {
             omeChatFeed.scrollTop = omeChatFeed.scrollHeight;
         };
 
+        let pendingIce = [];
+
         const ensureCamera = async () => {
             if (!omeStream) {
-                omeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                try {
+                    omeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                } catch {
+                    try {
+                        omeStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    } catch {
+                        omeStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                    }
+                }
                 localVideo.srcObject = omeStream;
                 if (localOverlay) localOverlay.style.display = 'none';
             }
@@ -1126,6 +1136,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 omePc.close();
                 omePc = null;
             }
+            pendingIce = [];
             remoteVideo.srcObject = null;
             if (remoteOverlay) remoteOverlay.style.display = 'flex';
             if (partnerBadge) partnerBadge.hidden = true;
@@ -1137,10 +1148,22 @@ document.addEventListener('DOMContentLoaded', () => {
             reportBtn.disabled = true;
         };
 
+        const flushPendingIce = async () => {
+            if (!omePc || !omePc.remoteDescription) return;
+            while (pendingIce.length > 0) {
+                const cand = pendingIce.shift();
+                try {
+                    await omePc.addIceCandidate(new RTCIceCandidate(cand));
+                } catch {
+                    // Ignore stale ICE candidates
+                }
+            }
+        };
+
         const initPeer = async (match) => {
             roomId = match.room_id;
             partnerLabel.textContent = `Connected with ${match.partner_name} (${match.partner_country})`;
-            statusSub.textContent = 'Encrypted live video active - stay respectful';
+            statusSub.textContent = 'Connecting encrypted live video...';
             if (partnerBadge) {
                 partnerBadge.textContent = `${match.partner_name} · Live`;
                 partnerBadge.hidden = false;
@@ -1150,11 +1173,26 @@ document.addEventListener('DOMContentLoaded', () => {
             omeChatSend.disabled = false;
             reportBtn.disabled = false;
 
-            omePc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            omePc = new RTCPeerConnection({
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' },
+                ],
+            });
             omeStream.getTracks().forEach((t) => omePc.addTrack(t, omeStream));
             omePc.ontrack = (ev) => {
-                remoteVideo.srcObject = ev.streams[0];
+                remoteVideo.srcObject = ev.streams[0] || new MediaStream([ev.track]);
                 if (remoteOverlay) remoteOverlay.style.display = 'none';
+                statusSub.textContent = 'Encrypted live video active - stay respectful';
+            };
+            omePc.onconnectionstatechange = () => {
+                if (!omePc) return;
+                if (omePc.connectionState === 'connected') {
+                    statusSub.textContent = 'Encrypted live video active - stay respectful';
+                } else if (omePc.connectionState === 'failed') {
+                    statusSub.textContent = 'Connection dropped - tap Next Match to reconnect';
+                }
             };
             omePc.onicecandidate = async (ev) => {
                 if (ev.candidate && queueId) {
@@ -1177,82 +1215,130 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        let joinSeq = 0;
+        let isJoining = false;
+
         const joinQueue = async () => {
+            if (isJoining) return;
+            isJoining = true;
+            const mySeq = ++joinSeq;
+
             clearInterval(pollTimer);
+            pollTimer = null;
             resetPeer();
+            queueId = null;
+
             partnerLabel.textContent = 'Finding an online match...';
             statusSub.textContent = 'Matching you with a safe, verified peer';
-            nextBtn.disabled = false;
+            nextBtn.disabled = true;
 
-            const res = await fetch(omeApp.dataset.joinUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                body: JSON.stringify({
-                    target_gender: document.getElementById('omeTargetGender')?.value || 'everyone',
-                    country: document.getElementById('omeCountry')?.value || 'all',
-                }),
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) return;
-            queueId = data.queue_id;
-            const qEl = document.getElementById('liveQueueCount');
-            if (qEl) qEl.textContent = String(data.waiting_count ?? 0);
+            try {
+                await ensureCamera();
 
-            if (data.match) {
-                await initPeer(data.match);
-            }
+                const res = await fetch(omeApp.dataset.joinUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({
+                        target_gender: document.getElementById('omeTargetGender')?.value || 'everyone',
+                        country: document.getElementById('omeCountry')?.value || 'all',
+                    }),
+                });
 
-            pollTimer = setInterval(async () => {
-                if (!queueId) return;
-                const pRes = await fetch(`${omeApp.dataset.pollUrl}?queue_id=${queueId}&after_signal=${lastSignal}&after_msg=${lastMsg}`);
-                if (!pRes.ok) return;
-                const pData = await pRes.json();
-                if (qEl && pData.waiting_count !== undefined) qEl.textContent = String(pData.waiting_count);
+                if (mySeq !== joinSeq) return;
 
-                if (pData.ended) {
-                    partnerLabel.textContent = 'Partner left. Finding next match...';
-                    joinQueue();
+                if (!res.ok) {
+                    partnerLabel.textContent = res.status === 429
+                        ? 'Too many skips — please wait a few seconds and tap Next Match.'
+                        : 'Could not join video queue. Please tap Next Match to retry.';
+                    nextBtn.disabled = false;
                     return;
                 }
-                if (pData.match && !roomId) {
-                    await initPeer(pData.match);
+
+                const data = await res.json();
+                if (!data.ok) {
+                    partnerLabel.textContent = 'Unable to join match queue. Please try again.';
+                    nextBtn.disabled = false;
+                    return;
                 }
-                for (const sig of pData.signals || []) {
-                    lastSignal = Math.max(lastSignal, Number(sig.id));
-                    const payload = JSON.parse(sig.payload);
-                    if (sig.type === 'offer' && omePc) {
-                        await omePc.setRemoteDescription(new RTCSessionDescription(payload));
-                        const answer = await omePc.createAnswer();
-                        await omePc.setLocalDescription(answer);
-                        await fetch(omeApp.dataset.signalUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-                            body: JSON.stringify({ queue_id: queueId, type: 'answer', payload: JSON.stringify(answer) }),
-                        });
-                    } else if (sig.type === 'answer' && omePc) {
-                        await omePc.setRemoteDescription(new RTCSessionDescription(payload));
-                    } else if (sig.type === 'ice' && omePc) {
-                        await omePc.addIceCandidate(new RTCIceCandidate(payload));
+
+                queueId = data.queue_id;
+                nextBtn.disabled = false;
+
+                const qEl = document.getElementById('liveQueueCount');
+                if (qEl) qEl.textContent = String(data.waiting_count ?? 0);
+
+                if (data.match) {
+                    await initPeer(data.match);
+                }
+
+                pollTimer = setInterval(async () => {
+                    if (!queueId || mySeq !== joinSeq) return;
+                    try {
+                        const pRes = await fetch(`${omeApp.dataset.pollUrl}?queue_id=${queueId}&after_signal=${lastSignal}&after_msg=${lastMsg}`);
+                        if (!pRes.ok || mySeq !== joinSeq) return;
+                        const pData = await pRes.json();
+                        if (mySeq !== joinSeq) return;
+
+                        if (qEl && pData.waiting_count !== undefined) qEl.textContent = String(pData.waiting_count);
+
+                        if (pData.ended) {
+                            partnerLabel.textContent = 'Partner left. Finding next match...';
+                            isJoining = false;
+                            joinQueue();
+                            return;
+                        }
+                        if (pData.match && !roomId) {
+                            await initPeer(pData.match);
+                        }
+                        for (const sig of pData.signals || []) {
+                            lastSignal = Math.max(lastSignal, Number(sig.id));
+                            const payload = JSON.parse(sig.payload);
+                            if (sig.type === 'offer' && omePc) {
+                                await omePc.setRemoteDescription(new RTCSessionDescription(payload));
+                                await flushPendingIce();
+                                const answer = await omePc.createAnswer();
+                                await omePc.setLocalDescription(answer);
+                                await fetch(omeApp.dataset.signalUrl, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                                    body: JSON.stringify({ queue_id: queueId, type: 'answer', payload: JSON.stringify(answer) }),
+                                });
+                            } else if (sig.type === 'answer' && omePc) {
+                                await omePc.setRemoteDescription(new RTCSessionDescription(payload));
+                                await flushPendingIce();
+                            } else if (sig.type === 'ice' && omePc) {
+                                if (omePc.remoteDescription) {
+                                    await omePc.addIceCandidate(new RTCIceCandidate(payload));
+                                } else {
+                                    pendingIce.push(payload);
+                                }
+                            }
+                        }
+                        for (const msg of pData.messages || []) {
+                            lastMsg = Math.max(lastMsg, Number(msg.id));
+                            appendOmeMsg(msg.sender_name, msg.text, Number(msg.sender_queue_id) === Number(queueId));
+                        }
+                    } catch {
+                        // Keep poll loop resilient on transient network errors
                     }
-                }
-                for (const msg of pData.messages || []) {
-                    lastMsg = Math.max(lastMsg, Number(msg.id));
-                    appendOmeMsg(msg.sender_name, msg.text, Number(msg.sender_queue_id) === Number(queueId));
-                }
-            }, 1500);
+                }, 1500);
+            } catch {
+                partnerLabel.textContent = 'Camera & microphone permission required for Live Video.';
+                startBtn.disabled = false;
+                nextBtn.disabled = true;
+            } finally {
+                isJoining = false;
+            }
         };
 
         startBtn?.addEventListener('click', async () => {
-            try {
-                await ensureCamera();
-                startBtn.disabled = true;
-                await joinQueue();
-            } catch {
-                partnerLabel.textContent = 'Camera & microphone permission required for Live Video.';
-            }
+            startBtn.disabled = true;
+            await joinQueue();
         });
 
-        nextBtn?.addEventListener('click', () => joinQueue());
+        nextBtn?.addEventListener('click', () => {
+            joinQueue();
+        });
 
         stopBtn?.addEventListener('click', async () => {
             clearInterval(pollTimer);
@@ -1424,4 +1510,375 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // City & Cafe Explorer: interactive Google Maps switcher
+    document.querySelectorAll('[data-city-cafe-explorer]').forEach((explorer) => {
+        const frame = document.getElementById('cityCafeMapFrame');
+        const mapSkeleton = document.querySelector('[data-map-skeleton]');
+        const activeName = document.getElementById('cityMapActiveName');
+        const activeArea = document.getElementById('cityMapActiveArea');
+        const externalLink = document.getElementById('cityMapExternalLink');
+        const cards = Array.from(explorer.querySelectorAll('[data-cafe-card]'));
+
+        if (!frame || !cards.length) return;
+
+        frame.addEventListener('load', () => {
+            mapSkeleton?.classList.add('is-hidden');
+        });
+        setTimeout(() => mapSkeleton?.classList.add('is-hidden'), 1800);
+
+        const focusCard = (card) => {
+            const embedUrl = card.dataset.embedUrl;
+            const name = card.dataset.cafeName;
+            const area = card.dataset.cafeArea;
+            const mapsUrl = card.dataset.mapsUrl;
+
+            cards.forEach((c) => c.classList.remove('is-selected'));
+            card.classList.add('is-selected');
+
+            if (embedUrl && frame.getAttribute('src') !== embedUrl) {
+                mapSkeleton?.classList.remove('is-hidden');
+                frame.setAttribute('src', embedUrl);
+            }
+            if (activeName && name) activeName.textContent = name;
+            if (activeArea && area) activeArea.textContent = area;
+            if (externalLink && mapsUrl) externalLink.setAttribute('href', mapsUrl);
+        };
+
+        cards.forEach((card) => {
+            const btn = card.querySelector('.js-focus-cafe-map');
+            btn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                focusCard(card);
+            });
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('a, button')) return;
+                focusCard(card);
+            });
+        });
+    });
+
+    // Automatic Geolocation -> Official City List Matcher (no custom free-text cities)
+    document.querySelectorAll('[data-detect-location]').forEach((btn) => {
+        const group = btn.closest('.form-group');
+        const select = group?.querySelector('[data-city-select]');
+        const statusEl = group?.querySelector('[data-location-status]');
+        if (!select) return;
+
+        const cityAliases = {
+            delhi: 'New Delhi',
+            'new delhi': 'New Delhi',
+            bangalore: 'Bengaluru',
+            bombay: 'Mumbai',
+            calcutta: 'Kolkata',
+            madras: 'Chennai',
+            gurgaon: 'Gurugram',
+            trivandrum: 'Thiruvananthapuram',
+            cochin: 'Kochi',
+            pondicherry: 'Puducherry',
+            aurangabad: 'Chhatrapati Sambhajinagar',
+            allahabad: 'Prayagraj',
+            baroda: 'Vadodara',
+            banaras: 'Varanasi',
+            panjim: 'Panaji (Goa)',
+            goa: 'Panaji (Goa)',
+        };
+
+        const setStatus = (msg, isError = false) => {
+            if (!statusEl) return;
+            statusEl.textContent = msg;
+            statusEl.classList.toggle('is-error', isError);
+        };
+
+        btn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                setStatus('Geolocation is not supported by your browser. Please pick your city.', true);
+                return;
+            }
+
+            btn.disabled = true;
+            const prevLabel = btn.textContent;
+            btn.textContent = 'Detecting...';
+            setStatus('Requesting location permission...');
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    try {
+                        const { latitude, longitude } = pos.coords;
+                        const res = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+                            { headers: { Accept: 'application/json' } }
+                        );
+                        if (!res.ok) throw new Error('Reverse lookup failed');
+                        const data = await res.json();
+                        const addr = data.address || {};
+
+                        const candidates = [
+                            addr.city,
+                            addr.town,
+                            addr.municipality,
+                            addr.city_district,
+                            addr.state_district,
+                            addr.county,
+                            addr.village,
+                        ]
+                            .filter(Boolean)
+                            .map((v) => String(v).trim());
+
+                        const options = Array.from(select.options).filter((o) => o.value);
+                        let matched = null;
+
+                        for (const raw of candidates) {
+                            const lower = raw.toLowerCase();
+                            const aliased = cityAliases[lower];
+                            if (aliased) {
+                                matched = options.find((o) => o.value.toLowerCase() === aliased.toLowerCase());
+                                if (matched) break;
+                            }
+                            matched = options.find((o) => o.value.toLowerCase() === lower);
+                            if (matched) break;
+                            matched = options.find(
+                                (o) => lower.includes(o.value.toLowerCase()) || o.value.toLowerCase().includes(lower)
+                            );
+                            if (matched) break;
+                        }
+
+                        if (!matched && addr.state) {
+                            const stateLower = String(addr.state).toLowerCase();
+                            matched = options.find((o) => (o.dataset.state || '').toLowerCase() === stateLower);
+                        }
+
+                        if (matched) {
+                            select.value = matched.value;
+                            select.dispatchEvent(new Event('change', { bubbles: true }));
+                            const stateLabel = matched.dataset.state || addr.state || '';
+                            setStatus(`Detected: ${matched.value}${stateLabel ? ', ' + stateLabel : ''}`);
+                        } else {
+                            setStatus(
+                                `Detected ${candidates[0] || addr.state || 'location'} — please select the nearest city from the list.`,
+                                false
+                            );
+                        }
+                    } catch {
+                        setStatus('Could not look up your city automatically. Please select from the list.', true);
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = prevLabel;
+                    }
+                },
+                (err) => {
+                    btn.disabled = false;
+                    btn.textContent = prevLabel;
+                    if (err.code === 1) {
+                        setStatus('Location permission denied. Please choose your city from the list.', true);
+                    } else {
+                        setStatus('Unable to detect location right now. Please select your city.', true);
+                    }
+                },
+                { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+            );
+        });
+    });
+
+    // Admin Dashboard Real-Time Analytics & Visitor Logs Poller (every 5 seconds)
+    const adminLiveHost = document.querySelector('[data-admin-live-url]');
+    if (adminLiveHost) {
+        const liveUrl = adminLiveHost.dataset.adminLiveUrl;
+        const dailyBarsEl = document.querySelector('[data-admin-daily-bars]');
+        const locationsBodyEl = document.querySelector('[data-admin-locations-body]');
+        const recentBodyEl = document.querySelector('[data-admin-recent-body]');
+
+        const escHtml = (val) =>
+            String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+        const refreshAdminLive = async () => {
+            if (!liveUrl || document.hidden) return;
+            try {
+                const res = await fetch(liveUrl, { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                document.querySelectorAll('[data-admin-stat]').forEach((el) => {
+                    const key = el.dataset.adminStat;
+                    if (key && data[key] !== undefined) {
+                        el.textContent = String(data[key]);
+                    }
+                });
+
+                if (dailyBarsEl && Array.isArray(data.daily_series) && data.daily_series.length) {
+                    const maxDay = Math.max(1, ...data.daily_series.map((d) => Number(d.visits || 0)));
+                    dailyBarsEl.innerHTML = data.daily_series
+                        .map((day) => {
+                            const visits = Number(day.visits || 0);
+                            const uniq = Number(day.unique || 0);
+                            const pct = visits > 0 ? Math.max(8, Math.round((visits / maxDay) * 100)) : 4;
+                            return `<div class="admin-bar-col" title="${escHtml(day.label)}: ${visits} visits (${uniq} unique)">
+                                <span class="admin-bar-count">${visits}</span>
+                                <div class="admin-bar-track"><div class="admin-bar-fill" style="height:${pct}%"></div></div>
+                                <span class="admin-bar-label">${escHtml(day.label)}</span>
+                                <span class="muted-small">${uniq} uniq</span>
+                            </div>`;
+                        })
+                        .join('');
+                }
+
+                if (locationsBodyEl && Array.isArray(data.top_locations)) {
+                    if (data.top_locations.length === 0) {
+                        locationsBodyEl.innerHTML =
+                            '<tr><td colspan="4" class="muted-small">Visitor locations will populate automatically as traffic arrives.</td></tr>';
+                    } else {
+                        const maxLoc = Math.max(1, ...data.top_locations.map((l) => Number(l.visits || 0)));
+                        locationsBodyEl.innerHTML = data.top_locations
+                            .map((loc) => {
+                                const w = Math.min(100, Math.round((Number(loc.visits || 0) / maxLoc) * 100));
+                                return `<tr>
+                                    <td>
+                                        <strong>${escHtml(loc.city || 'Unknown')}</strong>
+                                        <div class="muted-small">${escHtml(loc.region || '-')}</div>
+                                        <div class="admin-progress-track"><div class="admin-progress-bar" style="width:${w}%"></div></div>
+                                    </td>
+                                    <td>${escHtml(loc.country || 'Unknown')}</td>
+                                    <td><strong>${Number(loc.visits || 0)}</strong></td>
+                                    <td>${Number(loc.unique_visitors || 0)}</td>
+                                </tr>`;
+                            })
+                            .join('');
+                    }
+                }
+
+                if (recentBodyEl && Array.isArray(data.recent_visitors)) {
+                    if (data.recent_visitors.length === 0) {
+                        recentBodyEl.innerHTML = '<tr><td colspan="6" class="muted-small">No visits logged yet.</td></tr>';
+                    } else {
+                        recentBodyEl.innerHTML = data.recent_visitors
+                            .map((v) => {
+                                const locSub = `${v.region ? escHtml(v.region) + ', ' : ''}${escHtml(v.country || 'Unknown')}`;
+                                const userCell = v.user_name
+                                    ? `<strong>${escHtml(v.user_name)}</strong><div class="muted-small">${escHtml(v.ip_address || '')}</div>`
+                                    : `<span class="muted-small">Guest (${escHtml(v.ip_address || '-')})</span>`;
+                                return `<tr>
+                                    <td><strong>${escHtml(v.city || 'Unknown')}</strong><div class="muted-small">${locSub}</div></td>
+                                    <td><code>${escHtml(v.path)}</code></td>
+                                    <td><span class="admin-badge-soft">${escHtml(v.device_type)}</span></td>
+                                    <td>${escHtml(v.referrer || 'Direct')}</td>
+                                    <td>${userCell}</td>
+                                    <td class="muted-small">${escHtml(v.time_ago || 'Just now')}</td>
+                                </tr>`;
+                            })
+                            .join('');
+                    }
+                }
+            } catch {
+                // Keep admin dashboard resilient if network blips
+            }
+        };
+
+        setInterval(refreshAdminLive, 5000);
+    }
+
+    // Interactive Love & Rashi Compatibility Calculator (/daily-rashifal)
+    document.querySelectorAll('[data-rashi-calculator]').forEach((box) => {
+        const selA = box.querySelector('[data-calc-sign-a]');
+        const selB = box.querySelector('[data-calc-sign-b]');
+        const titleEl = document.getElementById('calcResultTitle');
+        const descEl = document.getElementById('calcResultDesc');
+        const linkEl = document.getElementById('calcGuideLink');
+        if (!selA || !selB) return;
+
+        const harmonyMap = {
+            'Air-Fire': [93, 'Fire enthusiasm fuels Air ideas, turning simple coffee chats into memorable plans.'],
+            'Earth-Water': [94, 'Water empathy softens Earth structure, building steady trust and quiet comfort.'],
+            'Earth-Fire': [82, 'Fire inspires vision while Earth turns big ideas into reliable, real-world dates.'],
+            'Air-Water': [84, 'Combining reflection with intuition teaches both partners to listen and communicate clearly.'],
+            'Air-Earth': [81, 'Thoughtful planning helps Air creativity and Earth dependability build lasting friendship first.'],
+            'Fire-Water': [86, 'Passionate contrast and mutual discovery reward patience, warmth, and open dialogue.'],
+        };
+
+        const syncCalc = () => {
+            const optA = selA.options[selA.selectedIndex];
+            const optB = selB.options[selB.selectedIndex];
+            if (!optA || !optB) return;
+
+            const slugA = optA.value;
+            const slugB = optB.value;
+            const nameA = optA.dataset.name || slugA;
+            const nameB = optB.dataset.name || slugB;
+            const elA = optA.dataset.element || 'Fire';
+            const elB = optB.dataset.element || 'Air';
+
+            let score = 91;
+            let detail = `Shared ${elA} energy creates effortless understanding and natural coffee-date flow.`;
+            if (elA !== elB) {
+                const pairKey = [elA, elB].sort().join('-');
+                [score, detail] = harmonyMap[pairKey] || [85, detail];
+            } else if (slugA === slugB) {
+                score = 90;
+                detail = `Two ${nameA} minds share identical instincts and instant conversational rhythm.`;
+            }
+
+            if (titleEl) titleEl.textContent = `${nameA} & ${nameB} - ${score}% Coffee Date Chemistry`;
+            if (descEl) descEl.textContent = detail;
+            if (linkEl) linkEl.setAttribute('href', `/astrology/${slugA}-and-${slugB}`);
+        };
+
+        selA.addEventListener('change', syncCalc);
+        selB.addEventListener('change', syncCalc);
+        syncCalc();
+    });
+
+    // Daily Mobile Rashifal Browser Notification Opt-In
+    document.querySelectorAll('[data-daily-rashi-notify]').forEach((box) => {
+        const sel = box.querySelector('[data-notify-rashi-select]');
+        const btn = box.querySelector('[data-notify-rashi-btn]');
+        const statusEl = box.querySelector('[data-notify-rashi-status]');
+        if (!sel || !btn) return;
+
+        const savedSlug = localStorage.getItem('cupdate_rashi_slug');
+        if (savedSlug && Array.from(sel.options).some((o) => o.value === savedSlug)) {
+            sel.value = savedSlug;
+        }
+
+        const sendRashiNotification = () => {
+            const opt = sel.options[sel.selectedIndex];
+            if (!opt) return;
+            localStorage.setItem('cupdate_rashi_slug', opt.value);
+            localStorage.setItem('cupdate_rashi_last_notified', new Date().toISOString().slice(0, 10));
+            const body = opt.dataset.forecast || 'Your Daily Rashifal is ready on CupDate!';
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('CupDate Daily Rashifal', {
+                    body,
+                    icon: '/images/cupdate-logo.svg',
+                });
+                if (statusEl) statusEl.textContent = `Daily alert active for ${opt.textContent}. Sent today’s Rashifal!`;
+            } else if (statusEl) {
+                statusEl.textContent = `Saved ${opt.textContent} - open CupDate daily for your personalized forecast.`;
+            }
+        };
+
+        btn.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                sendRashiNotification();
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                sendRashiNotification();
+                return;
+            }
+            if (Notification.permission !== 'denied') {
+                const perm = await Notification.requestPermission();
+                if (perm === 'granted') {
+                    sendRashiNotification();
+                    return;
+                }
+            }
+            if (statusEl) {
+                statusEl.textContent = 'Browser notifications are blocked - saved your Rashi on this device.';
+            }
+        });
+    });
 });

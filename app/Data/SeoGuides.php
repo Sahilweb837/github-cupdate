@@ -470,6 +470,166 @@ class SeoGuides
                     ['q' => 'Why choose CupTV over unmoderated Omegle clones?', 'a' => 'CupTV enforces strict anti-nudity and anti-spam rules, supports instant video frame screenshot reports reviewed by human admins, and lets you connect safely in 1,000+ cities.'],
                 ],
             ],
+            'best-coffee-dating-website-usa-europe-global' => [
+                'slug' => 'best-coffee-dating-website-usa-europe-global',
+                'title' => 'Best Free Coffee Dating Website in USA, Europe, Australia & Asia | CupDate',
+                'h1' => 'Best Free Coffee Dating Website Across USA, Europe, Australia & Global Cities',
+                'description' => 'Discover why singles in New York, Austin, London, Paris, Berlin, Sydney, Shanghai, and India choose CupDate for free coffee dates and CupTV live video.',
+                'category' => 'Global Dating Guides',
+                'image' => 'images/hero-couple-walk.jpg',
+                'paragraphs' => [
+                    'Modern singles in the United States, Europe, Australia, China, and India are moving away from paywalled swipe fatigue toward intentional daytime coffee meetups.',
+                    'CupDate connects verified 18+ adults in New York, Austin, Seattle, San Francisco, London, Paris, Amsterdam, Berlin, Sydney, Melbourne, Shanghai, Beijing, Tokyo, and 200+ cities with zero subscription fees, CupTV free online talk, and embedded Google Maps for curated local cafés.',
+                ],
+                'checklist' => [
+                    '100% free messaging and CupTV online video calls worldwide',
+                    'Curated daytime coffeehouses with Google Maps on every city page',
+                    'Strict anti-nudity, anti-spam, and 18+ safety standards',
+                ],
+                'faqs' => [
+                    ['q' => 'Does CupDate work outside India in the USA, Europe, and Australia?', 'a' => 'Yes. CupDate covers major cities across the United States, United Kingdom, Europe, Australia, Canada, China, Japan, UAE, and India - all 100% free.'],
+                ],
+            ],
+            'coffee-dating-vs-swipe-apps-tinder-bumble' => [
+                'slug' => 'coffee-dating-vs-swipe-apps-tinder-bumble',
+                'title' => 'Coffee Dating vs Swipe Apps Like Tinder & Bumble | Why CupDate Wins',
+                'h1' => 'Why Intentional Coffee Dating Beats Endless Swiping on Apps Like Tinder',
+                'description' => 'Compare CupDate free coffee dating and CupTV video calls against paywalled swipe apps like Tinder and Bumble - zero fees, real cafés, and safer conversations.',
+                'category' => 'Dating Insights',
+                'image' => 'images/real-couple-delhi.jpg',
+                'paragraphs' => [
+                    'Traditional dating apps like Tinder and Bumble often lock basic visibility, unlimited likes, or message reads behind costly monthly tiers while encouraging superficial snap judgments.',
+                    'CupDate replaces endless swiping with real conversation: free 1-to-1 chat, a 5-minute CupTV live video hello, Truth or Dare icebreakers, and sunlit daytime coffee dates in verified public cafés.',
+                ],
+                'checklist' => [
+                    'Zero paywalls, boosts, or hidden subscription tiers',
+                    'Verify chemistry on CupTV live video before meeting in person',
+                    'Meet in bright, women-friendly public cafés listed with Google Maps',
+                ],
+                'faqs' => [
+                    ['q' => 'How is CupDate different from Tinder or Bumble?', 'a' => 'CupDate is 100% free forever with no paid paywalls, includes CupTV live video chat, and focuses on safe daytime coffee dates with curated local café maps.'],
+                ],
+            ],
+            'cuptv-free-online-talk-and-video-call-guide' => [
+                'slug' => 'cuptv-free-online-talk-and-video-call-guide',
+                'title' => 'CupTV Guide: Free Online Talk & Safe 1-to-1 Video Calls | CupDate',
+                'h1' => 'How to Use CupTV for Free Online Talk & Encrypted Video Calls',
+                'description' => 'Learn how CupTV on CupDate lets you enjoy free online talk, region-filtered live video calls, and safe icebreakers before planning a coffee meetup.',
+                'category' => 'CupTV Video Guide',
+                'image' => 'images/cupdate-scene.svg',
+                'paragraphs' => [
+                    'CupTV brings spontaneous, respectful face-to-face conversation directly to your browser using encrypted peer-to-peer WebRTC - no app download or video coins required.',
+                    'Filter matches by India, USA, UK, Canada, UAE, or global regions, chat live in the side room, and tap Next Match or Report anytime to stay completely in control.',
+                ],
+                'checklist' => [
+                    'Works directly in mobile and desktop browsers with WebRTC encryption',
+                    'Live room chat + Truth or Dare icebreakers built in',
+                    'Zero-nudity and anti-spam protection with instant reporting',
+                ],
+                'faqs' => [
+                    ['q' => 'Do I need to pay for minutes or coins on CupTV?', 'a' => 'Never. CupTV free online talk and live video calls are 100% free with zero time limits or coins.'],
+                ],
+            ],
+            'best-coffee-date-cities-china-east-asia' => [
+                'slug' => 'best-coffee-date-cities-china-east-asia',
+                'title' => 'Coffee Date Culture Across Shanghai, Beijing, Tokyo, Seoul & Singapore | CupDate',
+                'h1' => 'Best Coffee Date Cities in China & East Asia: Shanghai, Beijing, Tokyo & Seoul',
+                'description' => 'Explore specialty coffeehouse date culture across Shanghai, Beijing, Shenzhen, Hong Kong, Tokyo, Seoul, and Singapore with CupDate.',
+                'category' => 'Global Dating Guides',
+                'image' => 'images/real-couple-shimla.jpg',
+                'paragraphs' => [
+                    'From Shanghai’s tree-lined French Concession roasteries and Beijing’s hutong cafés to Tokyo’s kissaten and Seoul’s design-forward espresso bars, East Asia has one of the richest specialty coffee cultures in the world.',
+                    'CupDate connects verified 18+ locals, expats, and travelers across China, Japan, South Korea, and Singapore for respectful free online talk, video intros, and daytime café dates.',
+                ],
+                'checklist' => [
+                    'Dedicated city pages for Shanghai, Beijing, Shenzhen, Hong Kong, Tokyo, Seoul & Singapore',
+                    'Embedded Google Maps on every city page to preview café neighborhoods',
+                    '100% free messaging and CupTV video calls across borders',
+                ],
+                'faqs' => [
+                    ['q' => 'Are Shanghai, Beijing, and Tokyo included on CupDate?', 'a' => 'Yes. Each city has its own dedicated dating and café map guide on CupDate.'],
+                ],
+            ],
+            'safe-first-coffee-dates-new-york-london-paris' => [
+                'slug' => 'safe-first-coffee-dates-new-york-london-paris',
+                'title' => 'Safe Daytime Coffee Dates in New York, London, Paris & Sydney | CupDate',
+                'h1' => 'Planning Safe First Coffee Dates in New York, London, Paris & Sydney',
+                'description' => 'Neighborhood tips, women-friendly daytime café habits, and Google Maps guides for first coffee dates in the USA, UK, Europe, and Australia.',
+                'category' => 'Safety & Travel',
+                'image' => 'images/hero-couple-walk.jpg',
+                'paragraphs' => [
+                    'Whether you are meeting in SoHo (New York), Shoreditch (London), Le Marais (Paris), or Surry Hills (Sydney), a 45-minute daytime coffee date in a busy public café is the safest, lowest-pressure way to build real chemistry.',
+                    'Use CupDate’s embedded Google Maps on every city page to check transit stops and bright seating before you go, and always start with a quick CupTV video hello.',
+                ],
+                'checklist' => [
+                    'Pick sunlit, high-footfall neighborhood coffee shops near transit',
+                    'Keep your first meetup to 45–60 minutes during daytime hours',
+                    'Share your meetup plan with a trusted friend and use CupDate block/report tools anytime',
+                ],
+                'faqs' => [
+                    ['q' => 'How do I check café locations before a first date?', 'a' => 'Every CupDate city page includes curated cafés with an interactive Google Map preview and direct Directions link.'],
+                ],
+            ],
+            'daily-rashifal-love-horoscope-coffee-dating' => [
+                'slug' => 'daily-rashifal-love-horoscope-coffee-dating',
+                'title' => 'Daily Rashifal & Zodiac Love Horoscope for Coffee Dates | CupDate',
+                'h1' => 'Daily Rashifal & Love Horoscope: How Star Signs Shape First Coffee Dates',
+                'description' => 'Read how today’s Daily Rashifal, Vedic Rashi elements, and zodiac communication styles help you plan better, calmer first coffee dates.',
+                'category' => 'Love & Astrology',
+                'image' => 'images/cupdate-scene.svg',
+                'paragraphs' => [
+                    'Checking your Daily Rashifal before a conversation or coffee meetup is a fun, thoughtful icebreaker. Whether you follow Vedic Rashi (Mesh, Vrishabh, Mithun, Kark, Singh, Kanya, Tula, Vrishchik, Dhanu, Makar, Kumbh, Meen) or Western Zodiac signs, understanding communication rhythms reduces first-date awkwardness.',
+                    'Pair your daily love forecast on CupDate with our 156+ Zodiac Compatibility Guides and a relaxed daytime café meetup to turn playful curiosity into genuine connection.',
+                ],
+                'checklist' => [
+                    'Read Today’s Daily Rashifal updated every day on /daily-rashifal',
+                    'Test your element harmony with the free Rashi Love Calculator',
+                    'Use zodiac traits as light conversation starters over coffee',
+                ],
+                'faqs' => [
+                    ['q' => 'Where can I read today’s Daily Rashifal on CupDate?', 'a' => 'Visit https://cupdate.in/daily-rashifal for today’s updated love forecast, lucky color, and best match for all 12 Rashis.'],
+                ],
+            ],
+            'vedic-rashi-compatibility-modern-dating-india' => [
+                'slug' => 'vedic-rashi-compatibility-modern-dating-india',
+                'title' => 'Vedic Rashi & Zodiac Compatibility for Modern Dating in India | CupDate',
+                'h1' => 'Vedic Rashi & Modern Coffee Dating: Balancing Tradition and Real Chemistry',
+                'description' => 'Explore how Vedic Rashi elements (Fire, Earth, Air, Water) blend with modern, respectful daytime coffee dating across India.',
+                'category' => 'Love & Astrology',
+                'image' => 'images/real-couple-delhi.jpg',
+                'paragraphs' => [
+                    'Across India, many singles appreciate both cultural astrology (Rashi & element harmony) and modern, respectful communication. CupDate bridges both worlds: start with a free CupTV video hello, check your Rashi compatibility guide, and meet at a bright daytime café.',
+                    'Instead of rigid labels, element compatibility highlights how two people handle conversation pace, emotional reassurance, and weekend planning.',
+                ],
+                'checklist' => [
+                    'Fire + Air signs thrive on lively banter and spontaneous café walks',
+                    'Earth + Water signs build deep trust in calm, quiet coffeehouses',
+                    'Always prioritize mutual respect, honesty, and shared values',
+                ],
+                'faqs' => [
+                    ['q' => 'Is CupDate Astrology free to use?', 'a' => 'Yes. All 156+ zodiac pairing guides, Daily Rashifal updates, and the compatibility calculator are 100% free.'],
+                ],
+            ],
+            'best-zodiac-matches-for-coffee-dates' => [
+                'slug' => 'best-zodiac-matches-for-coffee-dates',
+                'title' => 'Best Zodiac Sign Matches for Effortless Coffee Date Chemistry | CupDate',
+                'h1' => 'Top Zodiac Sign Pairings for Effortless First Coffee Date Chemistry',
+                'description' => 'Discover which zodiac pairings click naturally over pour-overs, bookstore cafés, and Truth or Dare icebreakers on CupDate.',
+                'category' => 'Love & Astrology',
+                'image' => 'images/real-couple-shimla.jpg',
+                'paragraphs' => [
+                    'Some zodiac combinations spark instant conversation—like Aries & Libra, Taurus & Cancer, Gemini & Aquarius, or Leo & Sagittarius. Others create magnetic contrast that rewards patience and curiosity.',
+                    'Explore your exact pairing on CupDate’s Astrology Hub to get a tailored coffee order idea and conversation prompt before your meetup.',
+                ],
+                'checklist' => [
+                    'Explore 144 sign-to-sign compatibility guides on /astrology',
+                    'Bring two Truth or Dare cards to keep conversation warm',
+                    'Choose a sunlit neighborhood café from our city maps',
+                ],
+                'faqs' => [
+                    ['q' => 'Can opposite zodiac signs have great coffee dates?', 'a' => 'Yes. Opposite signs often balance each other beautifully when both listen openly.'],
+                ],
+            ],
         ];
 
         return $items;

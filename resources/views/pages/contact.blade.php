@@ -9,7 +9,7 @@
         <div>
             <span class="eyebrow-text">CONTACT SUPPORT</span>
             <h1 class="page-title left">We’re here to help.</h1>
-            <p class="page-subtitle left">Have a question about profile verification, safety, or partnerships in Himachal Pradesh? Send us a note and our support team will respond via the CupDate Admin Desk.</p>
+            <p class="page-subtitle left">Have a question about profile verification, safety, café listings, or partnerships across India &amp; worldwide? Send us a note and our support team will respond promptly.</p>
 
             <div class="contact-cards">
                 <div class="contact-mini-card">
@@ -18,7 +18,7 @@
                 </div>
                 <div class="contact-mini-card">
                     <strong>Safety &amp; Moderation</strong>
-                    <span>Priority review for all member safety inquiries</span>
+                    <span>Priority 24/7 review for all member safety inquiries</span>
                 </div>
             </div>
         </div>

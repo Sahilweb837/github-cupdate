@@ -8,6 +8,7 @@ use App\Services\SafetyModerationService;
 use App\Support\SqlSafe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class LiveAndSeoFeaturesTest extends TestCase
@@ -168,14 +169,14 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertSee('Edit Your CupDate Profile');
 
         $this->actingAs($sender)
-            ->get('/app/messages?with=' . $partner->id)
+            ->get('/app/messages?with='.$partner->id)
             ->assertStatus(200)
             ->assertSee('Meera')
             ->assertSee('data-skeleton-loader', false)
             ->assertSee('enterkeyhint="send"', false);
 
         $sendRes = $this->actingAs($sender)
-            ->postJson('/app/messages/' . $partner->id, [
+            ->postJson('/app/messages/'.$partner->id, [
                 'message' => 'Hi Meera, want to grab coffee in Dharamshala?',
             ])
             ->assertStatus(200)
@@ -185,7 +186,7 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->assertSame('Hi Meera, want to grab coffee in Dharamshala?', $sendRes['message']['body']);
 
         $pollRes = $this->actingAs($partner)
-            ->getJson('/app/messages/' . $sender->id . '/poll?after=0')
+            ->getJson('/app/messages/'.$sender->id.'/poll?after=0')
             ->assertStatus(200)
             ->json();
 
@@ -406,6 +407,7 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertSee('Truth or Dare');
 
         $this->assertDatabaseMissing('visitor_logs', ['ip_address' => '198.51.100.77']);
+        $this->assertDatabaseHas('visitor_logs', ['ip_address' => '198.51.100.xxx']);
 
         // New SEO ranking pages, user search, travel groups & skeleton loaders
         $seoRoutes = [
@@ -471,11 +473,26 @@ class LiveAndSeoFeaturesTest extends TestCase
             '/index.php/how-it-works' => '/how-it-works',
             '/index.php/city/jalandhar' => '/city/jalandhar',
             '/index.php/auth/google?popup=1' => '/login',
+            '/public/index.php/register' => '/register',
+            '/public/register' => '/register',
+            '/public/index.php/login' => '/login',
         ];
 
         foreach ($redirectExpectations as $legacy => $target) {
             $this->get($legacy)->assertRedirect($target);
         }
+
+        // Verify /public/index.php/register POST submission also registers cleanly
+        $this->post('/public/index.php/register', [
+            'full_name' => 'Karan Verma',
+            'email' => 'karan.public.reg@example.com',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'dob' => '1998-07-20',
+            'gender' => 'male',
+            'preference' => 'everyone',
+            'city' => 'Shimla',
+        ])->assertRedirect('/app/profile');
 
         // Direct modern hubs for GSC cities work 200 OK
         foreach (['/up', '/dating-in/up', '/dating-in/miami', '/dating-in/paris', '/dating-in/tokyo', '/dating-in/lahore', '/dating-in/islamabad'] as $cityPath) {
@@ -491,5 +508,175 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->get('/user/rahul.kumar')->assertStatus(410);
         $this->get('/messages.php?receiver_id=60')->assertStatus(410);
         $this->get('/dating/profile.php?upgrade=1')->assertStatus(410);
+    }
+
+    public function test_adsense_canonical_city_cafes_google_maps_and_sitemap(): void
+    {
+        // Google AdSense script & ads.txt
+        $this->assertFileExists(public_path('ads.txt'));
+        $this->assertStringContainsString('pub-8277380491109901', (string) file_get_contents(public_path('ads.txt')));
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('https://www.googletagmanager.com/gtm.js?id=GTM-KBH9GHLZ', false)
+            ->assertSee('https://www.googletagmanager.com/gtag/js?id=G-L6T9PP7DW0', false)
+            ->assertSee("gtag('config', 'G-L6T9PP7DW0');", false)
+            ->assertSee('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901', false)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in">', false);
+
+        // Filtered / UTM URLs carry noindex + clean canonical without query params
+        $this->get('/discover?city=Shimla&utm_source=google')
+            ->assertStatus(200)
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in/discover">', false);
+
+        // Curated city cafes + Google Maps embed + CafeOrCoffeeShop schema
+        $this->get('/dating-in/shimla')
+            ->assertStatus(200)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in/dating-in/shimla">', false)
+            ->assertSee('The Wake & Bake Café')
+            ->assertSee('https://maps.google.com/maps?q=', false)
+            ->assertSee('id="cityCafeMapFrame"', false)
+            ->assertSee('CafeOrCoffeeShop', false);
+
+        // Generated city cafes + Google Maps embed for any other city
+        $this->get('/dating-in/patiala')
+            ->assertStatus(200)
+            ->assertSee('<link rel="canonical" href="https://cupdate.in/dating-in/patiala">', false)
+            ->assertSee('Best Coffee Date Cafés in Patiala')
+            ->assertSee('https://maps.google.com/maps?q=', false);
+
+        // Sitemap XML has valid entries and no duplicate <loc>
+        $sitemap = $this->get('/sitemap.xml');
+        $sitemap->assertStatus(200);
+        $xml = (string) $sitemap->getContent();
+        $this->assertStringContainsString('<urlset', $xml);
+        $this->assertStringContainsString('https://cupdate.in/dating-in/shimla', $xml);
+        preg_match_all('/<loc>(.*?)<\/loc>/', $xml, $matches);
+        $this->assertSame(count($matches[1]), count(array_unique($matches[1])));
+
+        // AdSense-compliant Privacy Policy, Terms, Guidelines, Safety Center & About Us
+        $this->get('/privacy-policy')
+            ->assertStatus(200)
+            ->assertSee('Google AdSense')
+            ->assertSee('google.com/settings/ads');
+
+        foreach (['/terms-and-conditions', '/community-guidelines', '/safety-center', '/about-us', '/contact'] as $trustRoute) {
+            $this->get($trustRoute)->assertStatus(200);
+        }
+
+        // Register form has all cities, auto-detect location, couple showcase & geolocation permission
+        $this->get('/register')
+            ->assertStatus(200)
+            ->assertHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)')
+            ->assertSee('data-detect-location', false)
+            ->assertSee('data-city-select', false)
+            ->assertSee('real-couple-shimla.jpg', false)
+            ->assertSee('New Delhi')
+            ->assertSee('Bengaluru')
+            ->assertSee('Shimla');
+
+        // Custom/arbitrary city is rejected; official city from SeoCities succeeds
+        $this->post('/register', [
+            'full_name' => 'Test User',
+            'email' => 'customcity@example.com',
+            'dob' => '1998-05-10',
+            'city' => 'FakeCustomCity123',
+            'gender' => 'female',
+            'preference' => 'male',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+        ])->assertSessionHasErrors('city');
+
+        // High-scale tables & sync command work cleanly
+        $this->assertTrue(Schema::hasTable('user_presence'));
+        $this->assertTrue(Schema::hasTable('city_member_stats'));
+        $this->artisan('cupdate:sync-scale-stats')->assertExitCode(0);
+
+        // Live admin analytics endpoint returns daily_series, top_locations & recent_visitors
+        $adminUser = User::create([
+            'full_name' => 'Live Admin',
+            'email' => 'liveadmin@cupdate.in',
+            'password_hash' => Hash::make('password123'),
+            'dob' => '1992-01-01',
+            'gender' => 'male',
+            'preference' => 'everyone',
+            'city' => 'Shimla',
+            'state' => 'Himachal Pradesh',
+            'role' => 'super_admin',
+            'is_admin' => true,
+            'status' => 'active',
+            'profile_visible' => false,
+        ]);
+
+        $this->actingAs($adminUser)
+            ->getJson('/admin/analytics/live')
+            ->assertStatus(200)
+            ->assertJsonStructure([
+                'active_visitors',
+                'today_visits',
+                'daily_series',
+                'top_locations',
+                'recent_visitors',
+            ]);
+
+        // SEO Audit fixes: LocalBusiness/WebSite schema, hreflang, non-empty modal heading, CupTV FAQ & llms.txt
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('LocalBusiness', false)
+            ->assertSee('SearchAction', false)
+            ->assertSee('hreflang="en"', false)
+            ->assertDontSee('<h3 id="modalProfileName" class="mt-8"></h3>', false);
+
+        $this->get('/live-video')
+            ->assertStatus(200)
+            ->assertSee('CupTV: Free Online Talk &amp; Live Video Call', false)
+            ->assertSee('FAQPage', false);
+
+        $this->assertStringContainsString('CupTV Free Online Talk', (string) file_get_contents(public_path('llms.txt')));
+
+        // New USA, Europe, China & Australia city pages + global SEO blog guides
+        foreach (['/dating-in/houston', '/dating-in/berlin', '/dating-in/shanghai', '/dating-in/beijing', '/dating-in/singapore', '/dating-in/gold-coast'] as $globalCity) {
+            $this->get($globalCity)
+                ->assertStatus(200)
+                ->assertSee('https://maps.google.com/maps?q=', false);
+        }
+
+        foreach (['/blog/best-coffee-dating-website-usa-europe-global', '/blog/coffee-dating-vs-swipe-apps-tinder-bumble', '/blog/cuptv-free-online-talk-and-video-call-guide', '/blog/best-coffee-date-cities-china-east-asia', '/blog/daily-rashifal-love-horoscope-coffee-dating', '/blog/vedic-rashi-compatibility-modern-dating-india', '/blog/best-zodiac-matches-for-coffee-dates'] as $blogUrl) {
+            $this->get($blogUrl)->assertStatus(200);
+        }
+
+        // Daily Rashifal & 301 legacy 404 consolidations
+        $this->get('/daily-rashifal')
+            ->assertStatus(200)
+            ->assertSee('Aaj Ka Rashifal')
+            ->assertSee('data-rashi-calculator', false);
+        $this->get('/daily-horoscope')->assertRedirect('/daily-rashifal');
+        $this->get('/rashifal')->assertRedirect('/daily-rashifal');
+        $this->get('/astrology/daily')->assertRedirect('/daily-rashifal');
+        $this->get('/daily-rashifal/en')->assertRedirect('/daily-rashifal');
+
+        foreach (['hi', 'pa', 'mr', 'gu', 'ta', 'te', 'bn', 'kn', 'ml', 'es', 'fr'] as $langCode) {
+            $this->get("/daily-rashifal/{$langCode}")
+                ->assertStatus(200)
+                ->assertSee("https://cupdate.in/daily-rashifal/{$langCode}", false)
+                ->assertSee('data-daily-rashi-notify', false);
+        }
+
+        $this->get('/daily-rashifal/hi')
+            ->assertStatus(200)
+            ->assertSee('दैनिक मोबाइल राशिफल अलर्ट');
+
+        // Dedicated individual /rashifal/{slug} pages with SVG icons & canonicals
+        foreach (['aries', 'taurus', 'leo', 'libra', 'pisces'] as $rSlug) {
+            $this->get("/rashifal/{$rSlug}")
+                ->assertStatus(200)
+                ->assertSee("https://cupdate.in/rashifal/{$rSlug}", false)
+                ->assertSee('rashi-svg-icon', false);
+        }
+        $this->get('/old-removed-page.html')->assertRedirect('/');
+        $this->get('/unknown-legacy.php')->assertRedirect('/');
+        $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');
+        $this->get('/tag/dating')->assertRedirect('/blog');
     }
 }

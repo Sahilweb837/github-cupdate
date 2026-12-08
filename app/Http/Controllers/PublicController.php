@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Data\CityCafes;
 use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Data\SeoGuides;
@@ -16,12 +17,15 @@ use App\Models\SupportTicket;
 use App\Models\User;
 use App\Services\LiveStatsService;
 use App\Services\SafetyModerationService;
+use App\Services\SeoService;
 use App\Support\SqlSafe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
@@ -31,7 +35,7 @@ class PublicController extends Controller
     {
         $rawUri = (string) ($request->server('REQUEST_URI') ?: $request->getRequestUri());
         if (str_starts_with($rawUri, '/index.php') && ($legacyCity = ($request->query('city') ?: $request->query('name')))) {
-            $rawSlug = \Illuminate\Support\Str::slug((string) $legacyCity);
+            $rawSlug = Str::slug((string) $legacyCity);
             $resolved = SeoCities::canonicalSlug($rawSlug);
             if ($resolved) {
                 return redirect()->route('seo.city', ['slug' => $resolved], 301);
@@ -56,7 +60,7 @@ class PublicController extends Controller
         }
 
         if ($interestFilter) {
-            $query->where('interests', 'like', '%' . SqlSafe::escapeLike((string) $interestFilter) . '%');
+            $query->where('interests', 'like', '%'.SqlSafe::escapeLike((string) $interestFilter).'%');
         }
 
         match ($filter) {
@@ -141,7 +145,52 @@ class PublicController extends Controller
 
         return view('pages.astrology', [
             'signs' => SeoAstrology::signs(),
+            'rashiNames' => SeoAstrology::rashiNames(),
+            'dailyRashifal' => SeoAstrology::dailyRashifal(),
             'featuredPairs' => array_slice(array_filter($all, fn ($g) => $g['kind'] === 'pair'), 0, 24),
+        ]);
+    }
+
+    public function dailyRashifal(?string $lang = null): View|RedirectResponse
+    {
+        $languages = SeoAstrology::supportedLanguages();
+        $langCode = strtolower(trim((string) ($lang ?? 'en')));
+        if ($lang !== null && $langCode === 'en') {
+            return redirect()->route('daily-rashifal', [], 301);
+        }
+        abort_unless(isset($languages[$langCode]), 404);
+
+        $canonicalPath = $langCode === 'en' ? '/daily-rashifal' : "/daily-rashifal/{$langCode}";
+
+        $pack = SeoAstrology::localizedForecastPack($langCode);
+
+        return view('pages.daily-rashifal', [
+            'todayLabel' => now()->format('l, F j, Y'),
+            'rashifalList' => SeoAstrology::dailyRashifal(null, $langCode),
+            'signs' => SeoAstrology::signs(),
+            'rashiNames' => SeoAstrology::rashiNames(),
+            'languages' => $languages,
+            'activeLang' => $languages[$langCode],
+            'ui' => $pack['ui'],
+            'canonicalUrl' => SeoService::canonicalForPath($canonicalPath),
+        ]);
+    }
+
+    public function rashifalShow(string $slug): View
+    {
+        $cleanSlug = strtolower(trim($slug));
+        $signs = SeoAstrology::signs();
+        abort_unless(isset($signs[$cleanSlug]), 404);
+
+        $allRashis = SeoAstrology::dailyRashifal();
+        $rashi = collect($allRashis)->firstWhere('slug', $cleanSlug);
+        abort_unless($rashi !== null, 404);
+
+        return view('pages.rashifal-show', [
+            'todayLabel' => now()->format('l, F j, Y'),
+            'rashi' => $rashi,
+            'signMeta' => $signs[$cleanSlug],
+            'allRashis' => $allRashis,
         ]);
     }
 
@@ -190,14 +239,16 @@ class PublicController extends Controller
                     ->where('email', 'not like', '%@cupdate.in');
 
                 if ($countryName === 'India' && $canonicalSlug !== 'india') {
-                    $safeCity = SqlSafe::escapeLike((string) $cityName);
-                    $safeState = SqlSafe::escapeLike((string) $stateName);
-                    $membersQuery->where(function ($q) use ($safeCity, $safeState) {
-                        $q->where('city', 'like', "%{$safeCity}%")
-                            ->orWhere('state', 'like', "%{$safeState}%");
+                    $membersQuery->where(function ($q) use ($cityName, $stateName) {
+                        $q->where('city', $cityName)
+                            ->orWhere('state', $stateName);
                     });
                 }
-                $localMembers = $membersQuery->take(4)->get();
+                $localMembers = $membersQuery
+                    ->orderByDesc('is_online')
+                    ->latest('last_active')
+                    ->take(4)
+                    ->get();
             }
             if (Schema::hasTable('date_places')) {
                 $datePlaces = DatePlace::orderByDesc('rating')->take(4)->get();
@@ -237,7 +288,7 @@ class PublicController extends Controller
             'city_faqs' => [
                 ['q' => "Is dating in {$cityName} on CupDate really 100% free?", 'a' => "Yes. Creating your profile, browsing verified members in {$cityName}, messaging, joining CupTV live video, and reading {$cityName} café notes are all 100% free with zero paywalls."],
                 ['q' => "What are popular coffee date spots in {$cityName}?", 'a' => "Members frequently meet in bright daytime public spaces around {$city['spot']}."],
-                ['q' => "How does CupDate protect member safety and privacy in {$cityName}?", 'a' => "CupDate enforces mandatory 18+ age verification, cryptographic password hashing, automated anti-spam/anti-nudity screening, and never discloses exact street coordinates."],
+                ['q' => "How does CupDate protect member safety and privacy in {$cityName}?", 'a' => 'CupDate enforces mandatory 18+ age verification, cryptographic password hashing, automated anti-spam/anti-nudity screening, and never discloses exact street coordinates.'],
                 ['q' => "Can I video chat or check compatibility before meeting in {$cityName}?", 'a' => "Yes. Use free CupTV or 1-to-1 browser video calls, play Truth or Dare icebreakers, or explore CupDate's Love & Astrology compatibility guides before planning a daytime meetup."],
             ],
         ];
@@ -245,10 +296,11 @@ class PublicController extends Controller
         return view('pages.seo-landing', [
             'slug' => $canonicalSlug,
             'page' => $page,
-            'canonicalUrl' => route('seo.city', $canonicalSlug),
+            'canonicalUrl' => SeoService::canonicalForPath('/dating-in/'.$canonicalSlug),
             'localMembers' => $localMembers,
             'datePlaces' => $datePlaces,
             'relatedCities' => $relatedCities,
+            'cityCafes' => CityCafes::forCity($canonicalSlug, $cityName, $stateName, $countryName, $city['spot']),
         ]);
     }
 
@@ -265,7 +317,7 @@ class PublicController extends Controller
             $query->where('city', $city);
         }
         if ($interest = $request->query('interest')) {
-            $query->where('interests', 'like', '%' . SqlSafe::escapeLike((string) $interest) . '%');
+            $query->where('interests', 'like', '%'.SqlSafe::escapeLike((string) $interest).'%');
         }
         if ($search = $request->query('q')) {
             $safe = SqlSafe::escapeLike((string) $search);
@@ -284,7 +336,7 @@ class PublicController extends Controller
             default => $query->orderByDesc('is_online')->latest('last_active'),
         };
 
-        $profiles = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 12);
+        $profiles = new LengthAwarePaginator([], 0, 12);
         $cities = collect();
         $interests = collect();
 
@@ -361,7 +413,7 @@ class PublicController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:3000'],
         ]);
 
-        $check = $safety->screenText($validated['subject'] . ' ' . $validated['message']);
+        $check = $safety->screenText($validated['subject'].' '.$validated['message']);
         if (! $check['allowed']) {
             return back()->withInput()->withErrors(['message' => $check['reason']]);
         }
@@ -373,7 +425,7 @@ class PublicController extends Controller
             'category' => $validated['category'],
             'message' => $validated['message'],
             'status' => 'new',
-            'ip_address' => 'h_' . substr(hash_hmac('sha256', (string) ($request->ip() ?? ''), (string) config('app.key')), 0, 16),
+            'ip_address' => 'h_'.substr(hash_hmac('sha256', (string) ($request->ip() ?? ''), (string) config('app.key')), 0, 16),
         ]);
 
         SupportTicket::create([
@@ -470,7 +522,7 @@ class PublicController extends Controller
                 return false;
             }
             if ($search !== '') {
-                $haystack = strtolower($trip['title'] . ' ' . $trip['region'] . ' ' . $trip['summary'] . ' ' . $trip['meetup_spot']);
+                $haystack = strtolower($trip['title'].' '.$trip['region'].' '.$trip['summary'].' '.$trip['meetup_spot']);
                 if (! str_contains($haystack, strtolower($search))) {
                     return false;
                 }
@@ -489,7 +541,7 @@ class PublicController extends Controller
 
     public function blog(): View
     {
-        $posts = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 12);
+        $posts = new LengthAwarePaginator([], 0, 12);
         try {
             if (Schema::hasTable('blog_posts')) {
                 $posts = BlogPost::where('is_published', true)->latest('published_at')->paginate(12);
@@ -546,9 +598,9 @@ class PublicController extends Controller
             'solo-travel-companions' => 'solo-travel-companions',
             'dating-etiquette-india' => 'dating-etiquette-india',
         ];
-        $canonicalUrl = isset($topLevelRoutes[$slug])
-            ? url($topLevelRoutes[$slug])
-            : route('blog.show', $slug);
+        $canonicalUrl = SeoService::canonicalForPath(
+            isset($topLevelRoutes[$slug]) ? '/'.$topLevelRoutes[$slug] : '/blog/'.$slug
+        );
 
         return view('pages.guide-show', [
             'guide' => $guide,
@@ -561,7 +613,7 @@ class PublicController extends Controller
     {
         $city = trim((string) ($request->query('city') ?: $request->query('name', '')));
         if ($city !== '') {
-            $slug = \Illuminate\Support\Str::slug($city);
+            $slug = Str::slug($city);
             $resolved = SeoCities::canonicalSlug($slug);
             if ($resolved) {
                 return redirect()->route('seo.city', ['slug' => $resolved], 301);
@@ -606,7 +658,7 @@ class PublicController extends Controller
         return redirect()->to($target, 301);
     }
 
-    public function resolveBareLegacy(string $slug): RedirectResponse|\Illuminate\Http\Response
+    public function resolveBareLegacy(string $slug): RedirectResponse|Response
     {
         $clean = strtolower(preg_replace('/\.php$/i', '', trim($slug, '/ ')));
         if ($clean === '') {
@@ -658,6 +710,10 @@ class PublicController extends Controller
             return redirect()->to($target, 301);
         }
 
+        if (str_ends_with(strtolower($slug), '.php')) {
+            return redirect()->route('home', [], 301);
+        }
+
         abort(404);
     }
 
@@ -672,12 +728,7 @@ class PublicController extends Controller
 
         abort_unless(isset($titles[$page]), 404);
 
-        $canonicalUrl = match ($page) {
-            'privacy-policy' => route('privacy'),
-            'terms-and-conditions' => route('terms'),
-            'community-guidelines' => route('guidelines'),
-            default => route('safety-center'),
-        };
+        $canonicalUrl = SeoService::canonicalForPath('/'.$page);
 
         return view('pages.legal', [
             'page' => $page,
@@ -763,21 +814,25 @@ class PublicController extends Controller
             // keep landing resilient
         }
 
+        $mapCity = $pageData['city'] ?: 'Himachal Pradesh';
+
         return view('pages.seo-landing', [
             'slug' => $slug,
             'page' => $pageData,
+            'canonicalUrl' => SeoService::canonicalForPath('/'.$slug),
             'localMembers' => $localMembers,
             'datePlaces' => $datePlaces,
+            'cityCafes' => CityCafes::forCity($slug, $mapCity, 'Himachal Pradesh', 'India', $pageData['ideas'][0] ?? 'Mall Road & Local Cafés'),
         ]);
     }
 
-    public function sitemap(\App\Services\SeoService $seo): Response
+    public function sitemap(SeoService $seo): Response
     {
         return response($seo->renderSitemapXml(), 200)
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
-    public function robots(\App\Services\SeoService $seo): Response
+    public function robots(SeoService $seo): Response
     {
         return response($seo->renderRobotsTxt(), 200)
             ->header('Content-Type', 'text/plain; charset=UTF-8');

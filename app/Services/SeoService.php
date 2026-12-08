@@ -20,10 +20,10 @@ class SeoService
 
     public static function canonicalForPath(string $path = '/'): string
     {
-        $clean = '/' . ltrim($path, '/');
+        $clean = '/'.ltrim($path, '/');
         $clean = $clean === '/' ? '/' : rtrim($clean, '/');
 
-        return self::baseUrl() . ($clean === '/' ? '' : $clean);
+        return self::baseUrl().($clean === '/' ? '' : $clean);
     }
 
     public static function canonicalForRequest(Request $request, ?string $override = null): string
@@ -33,7 +33,7 @@ class SeoService
         }
 
         $path = $request->getPathInfo() ?: '/';
-        $path = preg_replace('#^/index\.php#i', '', $path) ?: '/';
+        $path = preg_replace('#^/(?:public/)?(?:index\.php)?#i', '', $path) ?: '/';
         $aliases = [
             '/index.html' => '/',
             '/home' => '/',
@@ -60,11 +60,26 @@ class SeoService
             '/travel-groups.php' => '/travel-groups',
         ];
         $path = $aliases[$path] ?? $path;
-        $page = (int) $request->query('page', 1);
+        if (str_starts_with($path, '/dating-') && ! str_starts_with($path, '/dating-in-') && ! str_starts_with($path, '/dating-etiquette')) {
+            $stripped = preg_replace('/^\/dating-/', '', $path);
+            if ($stripped && ($citySlug = SeoCities::canonicalSlug($stripped))) {
+                $path = '/dating-in/'.$citySlug;
+            }
+        }
+        if (str_starts_with($path, '/dating-in/')) {
+            $slug = substr($path, strlen('/dating-in/'));
+            if ($citySlug = SeoCities::canonicalSlug($slug)) {
+                $path = '/dating-in/'.$citySlug;
+            }
+        }
+
+        // Only preserve pagination on clean directory/blog/discover pages without filter/tracking params
+        $hasFilterOrTracking = $request->hasAny(['filter', 'sort', 'q', 'city', 'interest', 'tag', 'utm_source', 'utm_medium', 'utm_campaign', 'fbclid', 'gclid', 'ref']);
+        $page = $hasFilterOrTracking ? 1 : (int) $request->query('page', 1);
 
         $base = self::canonicalForPath($path);
 
-        return $page > 1 ? $base . '?page=' . $page : $base;
+        return $page > 1 ? $base.'?page='.$page : $base;
     }
 
     public function sitemapEntries(): array
@@ -72,13 +87,14 @@ class SeoService
         $today = now()->toAtomString();
 
         $entries = [
-            ['loc' => self::canonicalForPath('/'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '1.0', 'image' => self::baseUrl() . '/images/cupdate-scene.svg', 'image_title' => 'CupDate Free Coffee & CupTV Live Video Dating Website'],
+            ['loc' => self::canonicalForPath('/'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '1.0', 'image' => self::baseUrl().'/images/cupdate-scene.svg', 'image_title' => 'CupDate Free Coffee & CupTV Live Video Dating Website'],
             ['loc' => self::canonicalForPath('/discover'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/live-video'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.95'],
             ['loc' => self::canonicalForPath('/moments'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/cafes'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/cities'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/astrology'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => self::canonicalForPath('/daily-rashifal'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/truth-and-dare'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/travel-groups'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/icebreaker-questions'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.85'],
@@ -123,7 +139,7 @@ class SeoService
         ];
 
         foreach (SeoGuides::all() as $guide) {
-            $guidePath = $topLevelGuidePaths[$guide['slug']] ?? ('/blog/' . $guide['slug']);
+            $guidePath = $topLevelGuidePaths[$guide['slug']] ?? ('/blog/'.$guide['slug']);
             $loc = self::canonicalForPath($guidePath);
             if (! isset($seenLocs[$loc])) {
                 $seenLocs[$loc] = true;
@@ -132,14 +148,14 @@ class SeoService
                     'lastmod' => $today,
                     'changefreq' => 'weekly',
                     'priority' => '0.85',
-                    'image' => self::baseUrl() . '/images/cupdate-scene.svg',
+                    'image' => self::baseUrl().'/images/cupdate-scene.svg',
                     'image_title' => $guide['h1'],
                 ];
             }
         }
 
         foreach (SeoCities::all() as $city) {
-            $loc = self::canonicalForPath('/dating-in/' . $city['slug']);
+            $loc = self::canonicalForPath('/dating-in/'.$city['slug']);
             if (! isset($seenLocs[$loc])) {
                 $seenLocs[$loc] = true;
                 $entries[] = [
@@ -151,8 +167,37 @@ class SeoService
             }
         }
 
+        foreach (SeoAstrology::supportedLanguages() as $code => $langMeta) {
+            if ($code === 'en') {
+                continue;
+            }
+            $loc = self::canonicalForPath('/daily-rashifal/'.$code);
+            if (! isset($seenLocs[$loc])) {
+                $seenLocs[$loc] = true;
+                $entries[] = [
+                    'loc' => $loc,
+                    'lastmod' => $today,
+                    'changefreq' => 'daily',
+                    'priority' => '0.85',
+                ];
+            }
+        }
+
+        foreach (SeoAstrology::signs() as $rashiSign) {
+            $loc = self::canonicalForPath('/rashifal/'.$rashiSign['slug']);
+            if (! isset($seenLocs[$loc])) {
+                $seenLocs[$loc] = true;
+                $entries[] = [
+                    'loc' => $loc,
+                    'lastmod' => $today,
+                    'changefreq' => 'daily',
+                    'priority' => '0.85',
+                ];
+            }
+        }
+
         foreach (SeoAstrology::all() as $astro) {
-            $loc = self::canonicalForPath('/astrology/' . $astro['slug']);
+            $loc = self::canonicalForPath('/astrology/'.$astro['slug']);
             if (! isset($seenLocs[$loc])) {
                 $seenLocs[$loc] = true;
                 $entries[] = [
@@ -167,7 +212,7 @@ class SeoService
         try {
             $posts = BlogPost::where('is_published', true)->latest('published_at')->get();
             foreach ($posts as $post) {
-                $loc = self::canonicalForPath('/blog/' . $post->slug);
+                $loc = self::canonicalForPath('/blog/'.$post->slug);
                 if (! isset($seenLocs[$loc])) {
                     $seenLocs[$loc] = true;
                     $entries[] = [
@@ -175,7 +220,7 @@ class SeoService
                         'lastmod' => ($post->updated_at ?? $post->published_at ?? now())->toAtomString(),
                         'changefreq' => 'monthly',
                         'priority' => '0.75',
-                        'image' => $post->cover_image ? self::baseUrl() . '/' . ltrim($post->cover_image, '/') : null,
+                        'image' => $post->cover_image ? self::baseUrl().'/'.ltrim($post->cover_image, '/') : null,
                         'image_title' => $post->title,
                     ];
                 }
@@ -189,12 +234,12 @@ class SeoService
                 $moments = Moment::where('is_approved', true)->where('is_flagged', false)->latest('created_at')->take(50)->get();
                 foreach ($moments as $moment) {
                     $entries[] = [
-                        'loc' => self::canonicalForPath('/moments/' . $moment->id),
+                        'loc' => self::canonicalForPath('/moments/'.$moment->id),
                         'lastmod' => ($moment->created_at ?? now())->toAtomString(),
                         'changefreq' => 'weekly',
                         'priority' => '0.6',
-                        'image' => $moment->image_url ? self::baseUrl() . '/' . ltrim($moment->image_url, '/') : null,
-                        'image_title' => 'CupDate Moment' . ($moment->city ? ' in ' . $moment->city : ''),
+                        'image' => $moment->image_url ? self::baseUrl().'/'.ltrim($moment->image_url, '/') : null,
+                        'image_title' => 'CupDate Moment'.($moment->city ? ' in '.$moment->city : ''),
                     ];
                 }
             }
@@ -258,7 +303,7 @@ class SeoService
             $lines[] = '';
         }
 
-        $lines[] = 'Sitemap: ' . $sitemapUrl;
+        $lines[] = 'Sitemap: '.$sitemapUrl;
         $lines[] = '';
 
         return implode("\n", $lines);

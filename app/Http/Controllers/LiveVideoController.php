@@ -38,19 +38,24 @@ class LiveVideoController extends Controller
         ]);
 
         $me = $request->user();
-        $peerId = 'peer_' . Str::random(20);
+        $peerId = 'peer_'.Str::random(20);
         $gender = $data['gender'] ?? ($me?->gender ?? 'other');
         $targetGender = $data['target_gender'] ?? 'everyone';
         $country = $data['country'] ?? 'all';
 
-        // Remove stale entries from this session/user
+        // Remove stale entries from this session/user and remember last partner to avoid instant repeat
+        $excludeUserId = null;
         if ($oldId = $request->session()->get('live_queue_id')) {
+            $oldMatch = Cache::get("cupdate:vq_match:{$oldId}");
+            if (! empty($oldMatch['partner_user_id'])) {
+                $excludeUserId = (int) $oldMatch['partner_user_id'];
+            }
             $this->cleanupEntry((int) $oldId);
         }
 
         $entry = VideoQueue::create([
             'user_id' => $me?->id,
-            'guest_name' => $me ? $me->firstName() : ('Guest_' . random_int(1000, 9999)),
+            'guest_name' => $me ? $me->firstName() : ('Guest_'.random_int(1000, 9999)),
             'peer_id' => $peerId,
             'gender' => $gender,
             'target_gender' => $targetGender,
@@ -61,7 +66,7 @@ class LiveVideoController extends Controller
 
         $request->session()->put('live_queue_id', $entry->id);
 
-        $match = $this->attemptMatch($entry);
+        $match = $this->attemptMatch($entry, $excludeUserId);
 
         return response()->json([
             'ok' => true,
@@ -227,7 +232,7 @@ class LiveVideoController extends Controller
             UserReport::create([
                 'reporter_id' => $me->id,
                 'reported_id' => (int) $match['partner_user_id'],
-                'reason' => 'Live Video: ' . $data['reason'],
+                'reason' => 'Live Video: '.$data['reason'],
                 'content_snapshot' => $data['details'] ?: ($screenshotPath ? 'Reported with live video screenshot capture' : 'Reported during random live video chat'),
                 'status' => 'pending',
                 'created_at' => now(),
@@ -278,9 +283,9 @@ class LiveVideoController extends Controller
         return $sessionId ?: $requestedId;
     }
 
-    private function attemptMatch(VideoQueue $entry): ?array
+    private function attemptMatch(VideoQueue $entry, ?int $excludeUserId = null): ?array
     {
-        return DB::transaction(function () use ($entry) {
+        return DB::transaction(function () use ($entry, $excludeUserId) {
             $fresh = VideoQueue::whereKey($entry->id)->lockForUpdate()->first();
             if (! $fresh || $fresh->status !== 'waiting') {
                 return Cache::get("cupdate:vq_match:{$entry->id}");
@@ -296,22 +301,50 @@ class LiveVideoController extends Controller
                 });
             }
 
+            if ($excludeUserId) {
+                $candidateQuery->where(function ($q) use ($excludeUserId) {
+                    $q->whereNull('user_id')->orWhere('user_id', '!=', $excludeUserId);
+                });
+            }
+
             if ($fresh->target_gender !== 'everyone') {
-                $candidateQuery->where('gender', $fresh->target_gender);
+                $candidateQuery->where(function ($q) use ($fresh) {
+                    $q->where('gender', $fresh->target_gender)
+                        ->orWhere('gender', 'other');
+                });
             }
 
             if ($fresh->country !== 'all') {
                 $candidateQuery->where(function ($q) use ($fresh) {
-                    $q->where('country', 'all')->orWhere('country', $fresh->country);
+                    $q->where('country', 'all')
+                        ->orWhere('country', $fresh->country);
                 });
             }
 
             $partner = $candidateQuery->orderBy('id')->lockForUpdate()->first();
+
+            // If no exact region match after 6 seconds in queue, widen to global waiting peers
+            if (! $partner && $fresh->country !== 'all' && $fresh->created_at && $fresh->created_at->lte(now()->subSeconds(6))) {
+                $fallbackQuery = VideoQueue::where('status', 'waiting')
+                    ->where('id', '!=', $fresh->id)
+                    ->where('created_at', '>=', now()->subMinutes(5));
+                if ($fresh->user_id) {
+                    $fallbackQuery->where(function ($q) use ($fresh) {
+                        $q->whereNull('user_id')->orWhere('user_id', '!=', $fresh->user_id);
+                    });
+                }
+                if ($excludeUserId) {
+                    $fallbackQuery->where(function ($q) use ($excludeUserId) {
+                        $q->whereNull('user_id')->orWhere('user_id', '!=', $excludeUserId);
+                    });
+                }
+                $partner = $fallbackQuery->orderBy('id')->lockForUpdate()->first();
+            }
             if (! $partner) {
                 return null;
             }
 
-            $roomId = 'room_' . Str::random(18);
+            $roomId = 'room_'.Str::random(18);
             $fresh->update(['status' => 'matched']);
             $partner->update(['status' => 'matched']);
 

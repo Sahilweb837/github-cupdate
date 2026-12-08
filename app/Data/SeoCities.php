@@ -312,7 +312,7 @@ class SeoCities
             'West Bengal & Odisha' => ['Kalyani', 'Barasat', 'Barrackpore', 'New Town Kolkata', 'Chinsurah', 'Serampore', 'Bardhaman', 'Bolpur', 'Santiniketan', 'Suri', 'Rampurhat', 'Bankura', 'Bishnupur WB', 'Purulia', 'Medinipur', 'Tamluk', 'Digha', 'Mandarmani', 'Haldia Port', 'Krishnanagar', 'Nabadwip', 'Berhampore WB', 'Malda', 'Balurghat', 'Raiganj', 'Jalpaiguri', 'Cooch Behar', 'Alipurduar', 'Kurseong', 'Mirik', 'Balasore', 'Bhadrak', 'Baripada', 'Keonjhar', 'Jajpur', 'Dhenkanal', 'Angul', 'Talcher', 'Jharsuguda', 'Bargarh', 'Bolangir', 'Koraput', 'Jeypore', 'Rayagada', 'Paradeep', 'Konark', 'Gopalpur Sea'],
             'Northeast & Chhattisgarh' => ['Tinsukia', 'Sivasagar', 'Jorhat Majuli', 'Golaghat', 'Kaziranga', 'Nagaon', 'Dhubri', 'Bongaigaon', 'Barpeta', 'Nalbari', 'Haflong', 'Karimganj', 'Hailakandi', 'Diphu', 'Cherrapunji', 'Mawlynnong', 'Dawki', 'Tura', 'Jowai', 'Passighat', 'Ziro', 'Tawang', 'Bomdila', 'Namchi', 'Pelling', 'Lachung', 'Mokokchung', 'Chumoukedima', 'Lunglei', 'Thoubal', 'Durg', 'Rajnandgaon', 'Dhamtari', 'Mahasamund', 'Jagdalpur', 'Bastar', 'Ambikapur', 'Raigarh CG', 'Chirmiri', 'Kanker'],
             'Jammu & Ladakh' => ['Udhampur', 'Katra', 'Patnitop', 'Kishtwar', 'Doda', 'Bhaderwah', 'Ramban', 'Kathua', 'Samba', 'Rajouri', 'Poonch', 'Anantnag', 'Pahalgam', 'Gulmarg', 'Sonamarg', 'Baramulla', 'Sopore', 'Pulwama', 'Budgam', 'Ganderbal', 'Kupwara', 'Kargil', 'Nubra Valley', 'Pangong', 'Zanskar'],
-            'Global Hubs' => ['San Francisco', 'Los Angeles', 'Chicago', 'Seattle', 'Denver', 'Atlanta', 'Dallas', 'Washington DC', 'San Diego', 'Portland', 'Vancouver', 'Montreal', 'Ottawa', 'Calgary', 'Birmingham', 'Manchester', 'Edinburgh', 'Bristol', 'Leeds', 'Liverpool', 'Glasgow', 'Dublin', 'Amsterdam', 'Berlin', 'Munich', 'Hamburg', 'Frankfurt', 'Zurich', 'Geneva', 'Vienna', 'Rome', 'Milan', 'Barcelona', 'Madrid', 'Lisbon', 'Stockholm', 'Copenhagen', 'Oslo', 'Prague', 'Warsaw', 'Istanbul', 'Abu Dhabi', 'Sharjah', 'Doha', 'Muscat', 'Riyadh', 'Kuala Lumpur', 'Bangkok', 'Chiang Mai', 'Bali', 'Jakarta', 'Manila', 'Seoul', 'Busan', 'Osaka', 'Kyoto', 'Hong Kong', 'Taipei', 'Auckland', 'Wellington', 'Brisbane', 'Perth', 'Adelaide'],
+            'Global Hubs' => ['San Francisco', 'Los Angeles', 'Chicago', 'Seattle', 'Denver', 'Atlanta', 'Dallas', 'Washington DC', 'San Diego', 'Portland', 'Houston', 'Philadelphia', 'Nashville', 'Las Vegas', 'Charlotte', 'Minneapolis', 'Orlando', 'Salt Lake City', 'Raleigh', 'Vancouver', 'Montreal', 'Ottawa', 'Calgary', 'Birmingham', 'Manchester', 'Edinburgh', 'Bristol', 'Leeds', 'Liverpool', 'Glasgow', 'Dublin', 'Amsterdam', 'Berlin', 'Munich', 'Hamburg', 'Frankfurt', 'Zurich', 'Geneva', 'Vienna', 'Rome', 'Milan', 'Florence', 'Venice', 'Barcelona', 'Madrid', 'Lisbon', 'Porto', 'Brussels', 'Lyon', 'Nice', 'Athens', 'Budapest', 'Stockholm', 'Copenhagen', 'Oslo', 'Helsinki', 'Prague', 'Warsaw', 'Istanbul', 'Abu Dhabi', 'Sharjah', 'Doha', 'Muscat', 'Riyadh', 'Shanghai', 'Beijing', 'Shenzhen', 'Guangzhou', 'Chengdu', 'Hangzhou', 'Nanjing', 'Singapore', 'Kuala Lumpur', 'Bangkok', 'Chiang Mai', 'Bali', 'Jakarta', 'Manila', 'Seoul', 'Busan', 'Osaka', 'Kyoto', 'Hong Kong', 'Taipei', 'Auckland', 'Wellington', 'Brisbane', 'Perth', 'Adelaide', 'Gold Coast', 'Canberra'],
         ];
 
         foreach ($stateCatalog as $region => $towns) {
@@ -347,18 +347,23 @@ class SeoCities
     private static function countryForGlobalHub(string $city): string
     {
         return match (true) {
-            in_array($city, ['San Francisco', 'Los Angeles', 'Chicago', 'Seattle', 'Denver', 'Atlanta', 'Dallas', 'Washington DC', 'San Diego', 'Portland'], true) => 'United States',
+            in_array($city, ['San Francisco', 'Los Angeles', 'Chicago', 'Seattle', 'Denver', 'Atlanta', 'Dallas', 'Washington DC', 'San Diego', 'Portland', 'Houston', 'Philadelphia', 'Nashville', 'Las Vegas', 'Charlotte', 'Minneapolis', 'Orlando', 'Salt Lake City', 'Raleigh'], true) => 'United States',
             in_array($city, ['Vancouver', 'Montreal', 'Ottawa', 'Calgary'], true) => 'Canada',
             in_array($city, ['Birmingham', 'Manchester', 'Edinburgh', 'Bristol', 'Leeds', 'Liverpool', 'Glasgow'], true) => 'United Kingdom',
             in_array($city, ['Berlin', 'Munich', 'Hamburg', 'Frankfurt'], true) => 'Germany',
+            in_array($city, ['Lyon', 'Nice'], true) => 'France',
             in_array($city, ['Abu Dhabi', 'Sharjah'], true) => 'United Arab Emirates',
+            in_array($city, ['Shanghai', 'Beijing', 'Shenzhen', 'Guangzhou', 'Chengdu', 'Hangzhou', 'Nanjing', 'Hong Kong'], true) => 'China',
             in_array($city, ['Osaka', 'Kyoto'], true) => 'Japan',
-            in_array($city, ['Brisbane', 'Perth', 'Adelaide'], true) => 'Australia',
+            in_array($city, ['Brisbane', 'Perth', 'Adelaide', 'Gold Coast', 'Canberra'], true) => 'Australia',
             in_array($city, ['Auckland', 'Wellington'], true) => 'New Zealand',
             in_array($city, ['Zurich', 'Geneva'], true) => 'Switzerland',
-            in_array($city, ['Rome', 'Milan'], true) => 'Italy',
+            in_array($city, ['Rome', 'Milan', 'Florence', 'Venice'], true) => 'Italy',
             in_array($city, ['Barcelona', 'Madrid'], true) => 'Spain',
+            in_array($city, ['Lisbon', 'Porto'], true) => 'Portugal',
             in_array($city, ['Seoul', 'Busan'], true) => 'South Korea',
+            in_array($city, ['Singapore'], true) => 'Singapore',
+            in_array($city, ['Bangkok', 'Chiang Mai'], true) => 'Thailand',
             default => 'International',
         };
     }
@@ -461,5 +466,59 @@ class SeoCities
         }
 
         return $groups;
+    }
+
+    /**
+     * Selectable cities grouped by state/region (excludes country-only 'india' hub).
+     *
+     * @return array<string, array<int, array{slug: string, name: string, state: string, country: string, spot: string, vibe: string}>>
+     */
+    public static function selectableGrouped(): array
+    {
+        $groups = [];
+        foreach (self::all() as $city) {
+            if ($city['slug'] === 'india') {
+                continue;
+            }
+            $group = $city['country'] === 'India'
+                ? $city['state']
+                : 'Global Cities';
+            $groups[$group][] = $city;
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Return all valid selectable city names.
+     *
+     * @return list<string>
+     */
+    public static function validCityNames(): array
+    {
+        $names = [];
+        foreach (self::all() as $city) {
+            if ($city['slug'] === 'india') {
+                continue;
+            }
+            $names[] = $city['name'];
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * Resolve state/country label for a given city name.
+     */
+    public static function resolveStateByCityName(string $cityName): string
+    {
+        $needle = strtolower(trim($cityName));
+        foreach (self::all() as $city) {
+            if (strtolower($city['name']) === $needle) {
+                return $city['country'] === 'India' ? $city['state'] : $city['country'];
+            }
+        }
+
+        return 'India';
     }
 }

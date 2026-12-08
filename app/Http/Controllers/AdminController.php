@@ -16,6 +16,9 @@ use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\UserReport;
 use App\Services\LiveStatsService;
+use App\Services\SeoService;
+use App\Support\SqlSafe;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -115,10 +118,14 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('stats', 'analytics', 'usersByLocation', 'onlineUsersByCity', 'recentUsers', 'recentReports', 'range'));
     }
 
-    public function liveAnalytics(LiveStatsService $liveStats): \Illuminate\Http\JsonResponse
+    public function liveAnalytics(Request $request, LiveStatsService $liveStats): JsonResponse
     {
+        $range = in_array($request->query('range'), ['today', '7d', '30d', 'all'], true)
+            ? (string) $request->query('range')
+            : 'all';
+
         $live = $liveStats->snapshot();
-        $analytics = $liveStats->adminAnalytics('today');
+        $analytics = $liveStats->adminAnalytics($range);
 
         return response()->json([
             'active_visitors' => $live['active_visitors'],
@@ -128,6 +135,25 @@ class AdminController extends Controller
             'today_unique' => $analytics['today_unique'],
             'total_visits' => $analytics['total_visits'],
             'total_unique' => $analytics['total_unique'],
+            'daily_series' => $analytics['daily_series']->values()->all(),
+            'top_locations' => $analytics['top_locations']->map(fn ($loc) => [
+                'city' => $loc->city ?: 'Unknown',
+                'region' => $loc->region ?: '-',
+                'country' => $loc->country ?: 'Unknown',
+                'visits' => (int) $loc->visits,
+                'unique_visitors' => (int) $loc->unique_visitors,
+            ])->values()->all(),
+            'recent_visitors' => $analytics['recent_visitors']->map(fn ($visit) => [
+                'city' => $visit->city ?: 'Unknown',
+                'region' => $visit->region ?: '',
+                'country' => $visit->country ?: 'Unknown',
+                'path' => $visit->path,
+                'device_type' => $visit->device_type,
+                'referrer' => $visit->referrer ?: 'Direct',
+                'user_name' => $visit->user?->full_name,
+                'ip_address' => $visit->ip_address ?: '-',
+                'time_ago' => $visit->created_at?->diffForHumans() ?? 'Just now',
+            ])->values()->all(),
         ]);
     }
 
@@ -136,7 +162,7 @@ class AdminController extends Controller
         $query = User::withTrashed();
 
         if ($search = $request->query('q')) {
-            $safe = \App\Support\SqlSafe::escapeLike((string) $search);
+            $safe = SqlSafe::escapeLike((string) $search);
             $query->where(function ($q) use ($safe) {
                 $q->where('full_name', 'like', "%{$safe}%")
                     ->orWhere('email', 'like', "%{$safe}%")
@@ -349,7 +375,7 @@ class AdminController extends Controller
 
         BlogPost::create([
             'title' => $data['title'],
-            'slug' => Str::slug($data['title']) . '-' . Str::random(4),
+            'slug' => Str::slug($data['title']).'-'.Str::random(4),
             'excerpt' => $data['excerpt'],
             'body' => $data['body'],
             'cover_image' => null,
@@ -360,7 +386,7 @@ class AdminController extends Controller
             'published_at' => now(),
         ]);
 
-        app(\App\Services\SeoService::class)->writeStaticFiles();
+        app(SeoService::class)->writeStaticFiles();
 
         return back()->with('success', 'Blog article published and sitemap.xml updated.');
     }
@@ -368,6 +394,7 @@ class AdminController extends Controller
     public function settings(): View
     {
         $settings = SiteSetting::all()->pluck('value', 'key');
+
         return view('admin.settings', compact('settings'));
     }
 

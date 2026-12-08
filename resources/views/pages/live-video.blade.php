@@ -22,7 +22,7 @@
     "@@context": "https://schema.org",
     "@@type": "WebApplication",
     "name": "CupTV Free Live Random Video Chat & OmeTV Alternative",
-    "url": "{{ route('live-video.index') }}",
+    "url": "{{ \App\Services\SeoService::canonicalForPath('/live-video') }}",
     "applicationCategory": "SocialNetworkingApplication",
     "operatingSystem": "Web, Android, iOS",
     "offers": {
@@ -79,9 +79,9 @@
         </nav>
         <div class="live-hero-head mt-12">
             <div>
-                <span class="eyebrow-pill"><span class="online-dot"></span> CUPTV RANDOM VIDEO · 100% FREE WORLDWIDE</span>
-                <h1 class="page-title left mt-12">CupTV: Free Random Live Video &amp; Coffee Chat</h1>
-                <p class="page-subtitle left">Instant 1-to-1 encrypted WebRTC random video matching across {{ '1,000+' }} Indian cities &amp; global hubs. Zero subscriptions, one-tap Next, and strict zero-nudity safety.</p>
+                <span class="eyebrow-pill"><span class="online-dot"></span> CUPTV RANDOM VIDEO · 100% FREE ONLINE TALK</span>
+                <h1 class="page-title left mt-12">CupTV: Free Online Talk &amp; Live Video Call</h1>
+                <p class="page-subtitle left">Instant 1-to-1 encrypted WebRTC online video calls and free online talk across 200+ Indian cities &amp; global hubs. Zero subscriptions, one-tap Next, and strict zero-nudity safety.</p>
             </div>
             <div class="live-stats-card">
                 <div class="live-stat-row">

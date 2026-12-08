@@ -3,7 +3,7 @@
 @section('title', 'Overview & Visitor Analytics | CupDate Admin')
 
 @section('content')
-<div class="app-header-row" data-admin-live-url="{{ route('admin.analytics.live') }}">
+<div class="app-header-row" data-admin-live-url="{{ route('admin.analytics.live', ['range' => $range]) }}">
     <div>
         <span class="eyebrow-text">REAL-TIME ANALYTICS &amp; VISITOR LOCATIONS</span>
         <h1 class="app-page-title">Admin Dashboard</h1>
@@ -23,6 +23,18 @@
     <span class="muted-small admin-range-note">
         Showing {{ $analytics['range_visits'] }} visits ({{ $analytics['range_unique'] }} unique) · {{ $analytics['member_visits'] }} signed-in · {{ $analytics['guest_visits'] }} guests
     </span>
+</div>
+
+<div class="admin-panel-card mt-16" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+    <div>
+        <strong>Connected Analytics &amp; Monetization</strong>
+        <div class="muted-small">Live DB visitor logs + Google telemetry active across all pages</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span class="admin-badge-soft">GA4: G-L6T9PP7DW0</span>
+        <span class="admin-badge-soft">GTM: GTM-KBH9GHLZ</span>
+        <span class="admin-badge-soft">AdSense: ca-pub-8277380491109901</span>
+    </div>
 </div>
 
 <div class="admin-stats-grid">
@@ -49,7 +61,7 @@
         $daily = $analytics['daily_series'] ?? collect();
         $maxDay = max(1, (int) $daily->max('visits'));
     @endphp
-    <div class="admin-chart-bars mt-16">
+    <div class="admin-chart-bars mt-16" data-admin-daily-bars>
         @foreach ($daily as $day)
             @php $pct = $day['visits'] > 0 ? max(8, (int) round(($day['visits'] / $maxDay) * 100)) : 4; @endphp
             <div class="admin-bar-col" title="{{ $day['label'] }}: {{ $day['visits'] }} visits ({{ $day['unique'] }} unique)">
@@ -80,7 +92,7 @@
                         <th>Unique</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody data-admin-locations-body>
                     @php $maxLocVisits = max(1, (int) ($analytics['top_locations']->max('visits') ?? 1)); @endphp
                     @forelse ($analytics['top_locations'] as $loc)
                         <tr>
@@ -178,7 +190,7 @@
                         <th>Unique</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody data-admin-locations-body>
                     @forelse ($analytics['top_pages'] as $pageRow)
                         <tr>
                             <td><code>{{ $pageRow->path }}</code></td>
@@ -242,7 +254,7 @@
                     <th>Time</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody data-admin-recent-body>
                 @forelse ($analytics['recent_visitors'] as $visit)
                     <tr>
                         <td>

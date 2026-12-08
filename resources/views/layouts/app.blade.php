@@ -3,19 +3,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#D96B89">
+    <meta name="theme-color" content="#6B162E">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
         $canonicalUrl = trim($__env->yieldContent('canonical')) ?: \App\Services\SeoService::canonicalForRequest(request());
-        $robotsContent = trim($__env->yieldContent('robots')) ?: (request()->hasAny(['filter', 'sort', 'q', 'city', 'interest']) ? 'noindex, follow' : 'index, follow, max-image-preview:large');
+        $robotsContent = trim($__env->yieldContent('robots')) ?: (request()->hasAny(['filter', 'sort', 'q', 'city', 'interest', 'tag', 'utm_source', 'utm_medium', 'utm_campaign', 'fbclid', 'gclid', 'ref']) ? 'noindex, follow' : 'index, follow, max-image-preview:large');
         $liveSnapshot = app(\App\Services\LiveStatsService::class)->snapshot();
     @endphp
-    <title>@yield('title', \App\Models\SiteSetting::getValue('seo_default_title', 'CupDate | Free Coffee Dating and CupTV Live Video'))</title>
-    <meta name="description" content="@yield('description', \App\Models\SiteSetting::getValue('seo_default_description', 'CupDate (cupdate.in) is a 100% free coffee dating, CupTV live video chat, and safe social connection website across 200+ Indian cities and worldwide.'))">
+    <title>@yield('title', \App\Models\SiteSetting::getValue('seo_default_title', 'CupDate | Best Free Online Dating Website & Coffee Dates'))</title>
+    <meta name="description" content="@yield('description', \App\Models\SiteSetting::getValue('seo_default_description', 'CupDate is the best free online dating website for coffee dates, free online talk, CupTV live video calls, and verified café reviews across 200+ cities.'))">
     <meta name="robots" content="{{ $robotsContent }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="en" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="{{ \App\Services\SeoService::canonicalForPath('/llms.txt') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/cupdate-logo.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/cupdate-logo.jpg') }}">
     <meta property="og:site_name" content="CupDate">
@@ -31,18 +34,63 @@
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     @stack('preload')
     <script type="application/ld+json">
     {
         "@@context": "https://schema.org",
-        "@@type": "Organization",
-        "name": "CupDate",
-        "url": "https://cupdate.in",
-        "logo": "{{ asset('images/cupdate-logo.svg') }}",
-        "slogan": "Meet Someone. Share a Coffee. Create a Connection."
+        "@@graph": [
+            {
+                "@@type": "Organization",
+                "name": "CupDate",
+                "url": "https://cupdate.in",
+                "logo": "{{ asset('images/cupdate-logo.svg') }}",
+                "slogan": "Meet Someone. Share a Coffee. Create a Connection.",
+                "contactPoint": {
+                    "@@type": "ContactPoint",
+                    "email": "support@cupdate.in",
+                    "contactType": "customer support"
+                }
+            },
+            {
+                "@@type": "WebSite",
+                "name": "CupDate",
+                "url": "https://cupdate.in",
+                "potentialAction": {
+                    "@@type": "SearchAction",
+                    "target": "https://cupdate.in/discover?q={search_term_string}",
+                    "query-input": "required name=search_term_string"
+                }
+            },
+            {
+                "@@type": "LocalBusiness",
+                "name": "CupDate Coffee Dating & Social Discovery",
+                "url": "https://cupdate.in",
+                "image": "{{ asset('images/cupdate-logo.svg') }}",
+                "priceRange": "Free ($0)",
+                "email": "support@cupdate.in",
+                "address": {
+                    "@@type": "PostalAddress",
+                    "addressLocality": "Shimla",
+                    "addressRegion": "Himachal Pradesh",
+                    "addressCountry": "IN"
+                },
+                "areaServed": ["India", "United States", "United Kingdom", "Canada", "UAE"]
+            }
+        ]
     }
     </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KBH9GHLZ"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-L6T9PP7DW0"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-L6T9PP7DW0');
+    </script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
+         crossorigin="anonymous"></script>
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -81,7 +129,7 @@
                 <a href="{{ route('live-video.index') }}" class="nav-link {{ request()->routeIs('live-video.*') ? 'is-active' : '' }}">CupTV Video</a>
                 <a href="{{ route('games.truth-dare') }}" class="nav-link {{ request()->routeIs('games.*') ? 'is-active' : '' }}">Truth &amp; Dare</a>
                 <a href="{{ route('travel.groups') }}" class="nav-link {{ request()->routeIs('travel.*') ? 'is-active' : '' }}">Travel</a>
-                <a href="{{ route('astrology.index') }}" class="nav-link {{ request()->routeIs('astrology.*') ? 'is-active' : '' }}">Astrology</a>
+                <a href="{{ route('astrology.index') }}" class="nav-link {{ request()->routeIs('astrology.*', 'daily-rashifal') ? 'is-active' : '' }}">Astrology</a>
                 <a href="{{ route('cities') }}" class="nav-link {{ request()->routeIs('cities', 'seo.city') ? 'is-active' : '' }}">Cities</a>
             </nav>
 
@@ -141,6 +189,7 @@
                     <li><a href="{{ route('games.truth-dare') }}">Truth or Dare Online</a></li>
                     <li><a href="{{ route('travel.groups') }}">Travel Groups &amp; Road Trips</a></li>
                     <li><a href="{{ route('astrology.index') }}">Love &amp; Zodiac Compatibility</a></li>
+                    <li><a href="{{ route('daily-rashifal') }}">Today’s Daily Rashifal</a></li>
                     <li><a href="{{ route('seo.speed-dating') }}">Free Video Speed Dating</a></li>
                     <li><a href="{{ route('seo.icebreakers') }}">Coffee Icebreaker Questions</a></li>
                     <li><a href="{{ route('seo.meetups') }}">Weekend Coffee Meetups</a></li>
