@@ -88,6 +88,8 @@ class SeoService
             ['loc' => self::canonicalForPath('/college-dating-india'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.85'],
             ['loc' => self::canonicalForPath('/solo-travel-companions'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.85'],
             ['loc' => self::canonicalForPath('/dating-etiquette-india'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.85'],
+            ['loc' => self::canonicalForPath('/free-live-video-chat'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.9'],
+            ['loc' => self::canonicalForPath('/omegle-alternative'), 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.9'],
             ['loc' => self::canonicalForPath('/how-it-works'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => self::canonicalForPath('/safety'), 'lastmod' => $today, 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => self::canonicalForPath('/about-us'), 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.7'],

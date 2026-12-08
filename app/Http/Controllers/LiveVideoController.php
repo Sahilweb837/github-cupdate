@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LiveVideoReport;
 use App\Models\UserReport;
 use App\Models\VideoQueue;
 use App\Services\LiveStatsService;
@@ -10,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -194,17 +197,38 @@ class LiveVideoController extends Controller
     {
         $queueId = $this->resolveOwnedQueueId($request, (int) $request->input('queue_id', 0));
         $match = $queueId ? Cache::get("cupdate:vq_match:{$queueId}") : null;
+        $entry = $queueId ? VideoQueue::find($queueId) : null;
 
         $data = $request->validate([
-            'reason' => ['required', 'string', 'max:150'],
+            'reason' => ['required', 'string', 'max:160'],
+            'details' => ['nullable', 'string', 'max:1000'],
+            'screenshot' => ['nullable', 'string', 'max:900000'],
         ]);
 
-        if ($request->user() && ! empty($match['partner_user_id'])) {
+        $screenshotPath = $this->storeSafeScreenshot($data['screenshot'] ?? null);
+        $me = $request->user();
+
+        if (Schema::hasTable('video_abuse_reports')) {
+            LiveVideoReport::create([
+                'reporter_user_id' => $me?->id,
+                'reporter_name' => $me ? $me->full_name : ($entry?->guest_name ?? 'Guest'),
+                'reported_user_id' => ! empty($match['partner_user_id']) ? (int) $match['partner_user_id'] : null,
+                'reported_name' => $match['partner_name'] ?? 'Guest Peer',
+                'room_id' => $match['room_id'] ?? null,
+                'queue_id' => $queueId ?: null,
+                'reason' => $data['reason'],
+                'details' => $data['details'] ?? null,
+                'screenshot_path' => $screenshotPath,
+                'status' => 'pending',
+            ]);
+        }
+
+        if ($me && ! empty($match['partner_user_id'])) {
             UserReport::create([
-                'reporter_id' => $request->user()->id,
+                'reporter_id' => $me->id,
                 'reported_id' => (int) $match['partner_user_id'],
                 'reason' => 'Live Video: ' . $data['reason'],
-                'content_snapshot' => 'Reported during random live video chat',
+                'content_snapshot' => $data['details'] ?: ($screenshotPath ? 'Reported with live video screenshot capture' : 'Reported during random live video chat'),
                 'status' => 'pending',
                 'created_at' => now(),
             ]);
@@ -214,7 +238,34 @@ class LiveVideoController extends Controller
             $this->cleanupEntry($queueId);
         }
 
-        return response()->json(['ok' => true, 'message' => 'Reported and disconnected safely.']);
+        return response()->json([
+            'ok' => true,
+            'screenshot_saved' => $screenshotPath !== null,
+            'message' => 'Abuse report & screenshot saved for moderation. Disconnected safely.',
+        ]);
+    }
+
+    private function storeSafeScreenshot(?string $dataUrl): ?string
+    {
+        if (! $dataUrl || ! preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+\/=]+)$/i', trim($dataUrl), $matches)) {
+            return null;
+        }
+
+        $binary = base64_decode($matches[2], true);
+        if ($binary === false || strlen($binary) > 700000) {
+            return null;
+        }
+
+        $info = @getimagesizefromstring($binary);
+        if (! $info || empty($info[0]) || empty($info[1])) {
+            return null;
+        }
+
+        $ext = strtolower($matches[1]) === 'jpeg' ? 'jpg' : strtolower($matches[1]);
+        $path = 'video-reports/' . now()->format('Ymd') . '_' . Str::random(16) . '.' . $ext;
+        Storage::disk('local')->put($path, $binary);
+
+        return $path;
     }
 
     private function resolveOwnedQueueId(Request $request, int $requestedId = 0): int

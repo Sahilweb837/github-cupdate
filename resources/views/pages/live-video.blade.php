@@ -1,14 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'CupTV | Free Live Random Video Chat & Coffee Dating | CupDate')
-@section('description', 'Join CupTV on CupDate for 100% free, safe, moderated 1-to-1 live random video chat across 1,000+ Indian cities & worldwide with zero paywalls.')
+@section('title', 'CupTV | Free Live Video Chat, OmeTV & Omegle Alternative (Nudity-Free) | CupDate')
+@section('description', 'Join CupTV on CupDate for 100% free, nudity-free live random video chat and double full-screen split video calls. Safe Omegle & OmeTV alternative with screenshot abuse reporting.')
 
 @push('head')
 <script type="application/ld+json">
 {
     "@@context": "https://schema.org",
+    "@@type": "BreadcrumbList",
+    "itemListElement": [
+        {"@@type": "ListItem", "position": 1, "name": "Home", "item": "{{ url('/') }}"},
+        {"@@type": "ListItem", "position": 2, "name": "Discover", "item": "{{ route('public.discover') }}"},
+        {"@@type": "ListItem", "position": 3, "name": "Truth & Dare", "item": "{{ route('games.truth-dare') }}"},
+        {"@@type": "ListItem", "position": 4, "name": "Astrology", "item": "{{ route('astrology.index') }}"},
+        {"@@type": "ListItem", "position": 5, "name": "CupTV Free Live Video Chat", "item": "{{ route('live-video.index') }}"}
+    ]
+}
+</script>
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
     "@@type": "WebApplication",
-    "name": "CupTV Free Live Random Video Chat",
+    "name": "CupTV Free Live Random Video Chat & OmeTV Alternative",
     "url": "{{ route('live-video.index') }}",
     "applicationCategory": "SocialNetworkingApplication",
     "operatingSystem": "Web, Android, iOS",
@@ -17,7 +30,39 @@
         "price": "0",
         "priceCurrency": "INR"
     },
-    "description": "Free 100% moderated live random video chat and coffee dating cam across 1,000+ Indian cities and worldwide with anti-nudity and anti-spam safety."
+    "description": "Free 100% nudity-free live random video chat with double full-screen split view, encrypted WebRTC calling, and instant screenshot abuse reporting to moderators."
+}
+</script>
+<script type="application/ld+json">
+{
+    "@@context": "https://schema.org",
+    "@@type": "FAQPage",
+    "mainEntity": [
+        {
+            "@@type": "Question",
+            "name": "Is CupTV free live video chat a nudity-free OmeTV and Omegle alternative?",
+            "acceptedAnswer": {
+                "@@type": "Answer",
+                "text": "Yes. CupTV is 100% free with zero paywalls and enforces a strict zero-nudity 18+ safety rule. Any inappropriate video or spam can be reported in one tap with an automatic screenshot sent to CupDate moderators."
+            }
+        },
+        {
+            "@@type": "Question",
+            "name": "How does the Double Full-Screen split video view work?",
+            "acceptedAnswer": {
+                "@@type": "Answer",
+                "text": "Tap Double Fullscreen on CupTV to expand both your camera and your match into a large 50/50 split full-screen stage on desktop and mobile while keeping Next Match, Mute, Cam, and Report controls accessible."
+            }
+        },
+        {
+            "@@type": "Question",
+            "name": "What happens when I capture a screenshot and report abuse on live video?",
+            "acceptedAnswer": {
+                "@@type": "Answer",
+                "text": "CupTV captures the active video frame, saves your report and screenshot securely for the CupDate admin moderation team, immediately disconnects the call, and matches you with someone new."
+            }
+        }
+    ]
 }
 </script>
 @endpush
@@ -67,14 +112,14 @@
              data-leave-url="{{ route('live-video.leave') }}"
              data-report-url="{{ route('live-video.report') }}">
 
-            <div class="ometv-stage-col">
-                <div class="ometv-videos-grid">
-                    <div class="ometv-video-box">
+            <div class="ometv-stage-col" id="ometvVideosStage">
+                <div class="ometv-videos-grid" id="ometvVideosGrid">
+                    <div class="ometv-video-box is-remote">
                         <video id="omeRemoteVideo" autoplay playsinline></video>
                         <div id="omeRemoteOverlay" class="ometv-overlay">
                             <x-icon name="video" class="cup-icon-lg" />
                             <strong id="omePartnerLabel">Click "Start Live Match" to connect</strong>
-                            <p id="omeStatusSub">100% Free · Moderated &amp; Encrypted WebRTC</p>
+                            <p id="omeStatusSub">100% Free · Nudity-Free · Encrypted WebRTC</p>
                         </div>
                         <span class="ometv-badge" id="omePartnerBadge" hidden>Connected</span>
                     </div>
@@ -109,16 +154,18 @@
                         <option value="Dubai & UAE">Dubai &amp; UAE</option>
                     </select>
                     <button type="button" id="omeStartBtn" class="btn btn-pink btn-sm">Start Live Match</button>
-                    <button type="button" id="omeNextBtn" class="btn btn-coffee btn-sm" disabled>Next Match →</button>
+                    <button type="button" id="omeNextBtn" class="btn btn-coffee btn-sm" disabled>Next Match</button>
+                    <button type="button" id="omeFullscreenBtn" class="btn btn-outline btn-sm">Double Fullscreen</button>
+                    <button type="button" id="omeSwapBtn" class="btn btn-outline btn-sm">Swap Views</button>
                     <button type="button" id="omeMuteBtn" class="btn btn-outline btn-sm" disabled>Mute</button>
                     <button type="button" id="omeCamBtn" class="btn btn-outline btn-sm" disabled>Cam Off</button>
                     <button type="button" id="omeStopBtn" class="btn btn-outline btn-sm" disabled>Stop</button>
-                    <button type="button" id="omeReportBtn" class="btn btn-outline btn-sm" disabled>Report / Safety</button>
+                    <button type="button" id="omeReportBtn" class="btn btn-danger-outline btn-sm" disabled>Report + Screenshot</button>
                 </div>
 
                 <div class="safety-strip mt-12">
                     <x-icon name="shield" class="cup-icon-xs" />
-                    <span>Zero-nudity &amp; anti-spam rule strictly enforced. Inappropriate behavior triggers instant disconnect and report logging.</span>
+                    <span><strong>Nudity-Free 18+ Policy:</strong> Zero tolerance for nudity, flashing, harassment, or spam. Tap <em>Report + Screenshot</em> anytime to capture the frame for CupDate admins and disconnect immediately.</span>
                 </div>
             </div>
 
@@ -147,6 +194,77 @@
                     </div>
                 @endguest
             </aside>
+        </div>
+    </div>
+</section>
+
+<div id="omeReportModal" class="video-report-modal" hidden role="dialog" aria-modal="true" aria-labelledby="omeReportTitle">
+    <div class="video-report-card">
+        <h2 id="omeReportTitle">Report Abuse &amp; Capture Screenshot</h2>
+        <p class="muted-small">This captures the active video frame and sends it directly to CupDate moderators, then immediately disconnects you.</p>
+        <div class="video-report-preview-wrap mt-12">
+            <img id="omeReportPreviewImg" alt="Captured video report preview" hidden>
+            <div id="omeReportNoFrame" class="muted-small">Active remote video frame will be attached if available.</div>
+        </div>
+        <form id="omeReportForm" class="stack-sm mt-12">
+            <label for="omeReportReason">Reason</label>
+            <select id="omeReportReason" required>
+                <option value="Nudity or Sexual Content">Nudity or Sexual Content</option>
+                <option value="Harassment or Hate Speech">Harassment or Hate Speech</option>
+                <option value="Spam or Scam Link">Spam or Scam Link</option>
+                <option value="Underage or Fake Cam">Underage or Fake Cam</option>
+                <option value="Other Safety Violation">Other Safety Violation</option>
+            </select>
+            <label for="omeReportDetails">Additional Details (Optional)</label>
+            <textarea id="omeReportDetails" rows="2" maxlength="1000" placeholder="Briefly describe what happened..."></textarea>
+            <div class="video-report-actions">
+                <button type="button" id="omeReportCancel" class="btn btn-outline btn-sm">Cancel</button>
+                <button type="submit" id="omeReportSubmit" class="btn btn-pink btn-sm">Submit Report &amp; Next Match</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<section class="section-tint">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow-text">FREE OMEGLE &amp; OMETV ALTERNATIVE</span>
+            <h2 class="section-title">Why CupTV Is Built for Safe, Nudity-Free Live Video Chat</h2>
+        </div>
+        <div class="features-grid">
+            <article class="feature-card">
+                <h3>Double Full-Screen Split View</h3>
+                <p>Switch seamlessly into a full-viewport 50/50 split stage so both cameras stay crisp on desktop and mobile with instant Next Match and Swap Views controls.</p>
+            </article>
+            <article class="feature-card">
+                <h3>1-Tap Screenshot Abuse Reporting</h3>
+                <p>Unlike unmoderated random cams, CupTV captures a timestamped video frame on report, saves it to our admin moderation queue, and disconnects immediately.</p>
+            </article>
+            <article class="feature-card">
+                <h3>100% Free Forever Worldwide</h3>
+                <p>No coins, no tokens, and no paywall to filter by country or Indian city. Meet verified coffee-first members across Delhi, Shimla, Mumbai, Bengaluru, and worldwide.</p>
+            </article>
+        </div>
+
+        <div class="faq-list mt-32">
+            <details class="faq-item" open>
+                <summary>Is CupTV free live video chat really nudity-free and moderated?</summary>
+                <p>Yes. CupDate enforces a zero-tolerance anti-nudity and anti-spam rule for 18+ members. Every report submitted with a captured screenshot goes directly to CupDate moderators for account warning or permanent suspension.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Can I use Double Full-Screen mode on both mobile and desktop?</summary>
+                <p>Yes. Clicking Double Fullscreen expands both your camera and your partner's video into a 50/50 split full screen (side-by-side on desktop, stacked on mobile) with quick-access Mute, Camera, Next, and Report buttons.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Explore related CupDate experiences</summary>
+                <p>
+                    <a href="{{ route('seo.free-video') }}">Free Live Video Chat Guide</a> ·
+                    <a href="{{ route('seo.omegle-alt') }}">Omegle &amp; OmeTV Safe Alternative</a> ·
+                    <a href="{{ route('games.truth-dare') }}">Truth or Dare 4-Player Wheel</a> ·
+                    <a href="{{ route('cities') }}">1,000+ City Dating Hubs</a> ·
+                    <a href="{{ route('safety') }}">Safety Center</a>
+                </p>
+            </details>
         </div>
     </div>
 </section>
