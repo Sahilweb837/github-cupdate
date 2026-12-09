@@ -48,6 +48,9 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/college-dating-india', fn () => app(PublicController::class)->guide('college-dating-india'))->name('seo.college');
     Route::get('/solo-travel-companions', fn () => app(PublicController::class)->guide('solo-travel-companions'))->name('seo.solo-travel');
     Route::get('/dating-etiquette-india', fn () => app(PublicController::class)->guide('dating-etiquette-india'))->name('seo.etiquette');
+    Route::get('/free-live-video-chat', fn () => app(PublicController::class)->guide('free-live-video-chat'))->name('seo.free-video');
+    Route::get('/omegle-alternative', fn () => app(PublicController::class)->guide('omegle-alternative'))->name('seo.omegle-alt');
+    Route::permanentRedirect('/ometv-alternative', '/omegle-alternative');
 
     Route::get('/privacy-policy', fn () => app(PublicController::class)->legal('privacy-policy'))->name('privacy');
     Route::get('/terms-and-conditions', fn () => app(PublicController::class)->legal('terms-and-conditions'))->name('terms');
@@ -73,6 +76,21 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/dating/{slug}.php', 'resolveBareLegacy')->where('slug', '[A-Za-z0-9\-_]+');
     Route::get('/dating/dating-{slug}', fn (string $slug) => redirect()->route('seo.city', ['slug' => SeoCities::canonicalSlug(preg_replace('/^(?:dating-|in-)+/', '', strtolower($slug))) ?? strtolower($slug)], 301))->where('slug', '[A-Za-z0-9\-]+');
     Route::get('/dating/{slug}', 'resolveBareLegacy')->where('slug', '[A-Za-z0-9\-_]+');
+    Route::get('/public/index.php/{any?}', function (Request $request, string $any = '') {
+        $target = '/'.ltrim($any, '/');
+        if ($target === '/auth/google') {
+            return redirect()->route('login', [], 301);
+        }
+        $qs = $request->getQueryString();
+
+        return redirect()->to($target.($qs ? '?'.$qs : ''), 301);
+    })->where('any', '.*');
+    Route::get('/public/{any?}', function (Request $request, string $any = '') {
+        $target = '/'.ltrim($any, '/');
+        $qs = $request->getQueryString();
+
+        return redirect()->to($target.($qs ? '?'.$qs : ''), 301);
+    })->where('any', '.*');
     Route::any('/index.php/{any?}', function (Request $request, string $any = '') {
         $target = '/'.ltrim($any, '/');
         if ($target === '/auth/google') {
@@ -206,6 +224,12 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/register', 'showRegister')->name('register');
     Route::get('/join', fn () => redirect()->route('register'))->name('join');
     Route::post('/register', 'register')->middleware('throttle:10,1')->name('register.submit');
+    Route::post('/public/index.php/register', 'register')->middleware('throttle:10,1');
+    Route::post('/public/register', 'register')->middleware('throttle:10,1');
+    Route::post('/index.php/register', 'register')->middleware('throttle:10,1');
+    Route::post('/public/index.php/login', 'login')->middleware('throttle:15,1');
+    Route::post('/public/login', 'login')->middleware('throttle:15,1');
+    Route::post('/index.php/login', 'login')->middleware('throttle:15,1');
     Route::post('/guest', 'continueAsGuest')->middleware('throttle:20,1')->name('auth.guest');
     Route::get('/forgot-password', 'showForgotPassword')->name('password.request');
     Route::post('/forgot-password', 'sendResetLink')->middleware('throttle:10,1')->name('password.email');
@@ -260,6 +284,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/users', [AdminController::class, 'users'])->name('users');
         Route::post('/users/{id}', [AdminController::class, 'updateUser'])->name('users.update');
         Route::get('/moderation', [AdminController::class, 'moderation'])->middleware('admin:super_admin,moderator,support_admin')->name('moderation');
+        Route::get('/video-reports/{report}/screenshot', [AdminController::class, 'videoReportScreenshot'])->middleware('admin:super_admin,moderator,support_admin')->name('video-reports.screenshot');
+        Route::post('/video-reports/{report}', [AdminController::class, 'updateVideoReport'])->middleware('admin:super_admin,moderator,support_admin')->name('video-reports.update');
         Route::post('/reports/{report}', [AdminController::class, 'resolveReport'])->middleware('admin:super_admin,moderator')->name('reports.resolve');
         Route::post('/messages/{message}', [AdminController::class, 'moderateMessage'])->middleware('admin:super_admin,moderator')->name('messages.moderate');
         Route::post('/moments/{moment}', [AdminController::class, 'moderateMoment'])->middleware('admin:super_admin,moderator')->name('moments.moderate');

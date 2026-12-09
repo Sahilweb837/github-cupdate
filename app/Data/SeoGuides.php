@@ -429,6 +429,47 @@ class SeoGuides
                     ['q' => 'Should you ask for someone’s phone number immediately?', 'a' => 'No. Keep initial chats and video introductions inside CupDate until both people feel genuinely comfortable meeting.'],
                 ],
             ],
+            'free-live-video-chat' => [
+                'slug' => 'free-live-video-chat',
+                'title' => 'Free Live Video Chat Online | Safe Nudity-Free Video Calls | CupTV by CupDate',
+                'h1' => 'Free Live Video Chat Online Without Paywalls or Nudity',
+                'description' => 'Start free live video chat online on CupTV with encrypted WebRTC, double full-screen split view, instant Next Match, and 1-tap screenshot abuse reporting.',
+                'category' => 'CupTV Live Video',
+                'image' => 'images/cupdate-scene.svg',
+                'paragraphs' => [
+                    'Most free live video chat apps either hide country filters behind expensive coin packs or fail to protect users from explicit flashing and spam bots. CupTV by CupDate fixes both with 100% free worldwide matching and strict zero-nudity moderation.',
+                    'With Double Full-Screen split view, both your camera and your match stay crisp across desktop and mobile. If anyone breaks community rules, tapping Report + Screenshot captures the video frame for our admin team and disconnects you immediately.',
+                ],
+                'checklist' => [
+                    '100% free 1-to-1 encrypted WebRTC video matching across India & worldwide',
+                    'Double Full-Screen 50/50 split stage + quick Mute, Cam, Swap, and Next controls',
+                    'Strict 18+ nudity-free policy with instant screenshot capture for admin review',
+                ],
+                'faqs' => [
+                    ['q' => 'Is CupTV free live video chat free forever?', 'a' => 'Yes. Matching, live video calls, text chat, and regional filters on CupTV cost nothing.'],
+                    ['q' => 'How does screenshot abuse reporting protect users?', 'a' => 'Clicking Report + Screenshot captures the active video frame, saves it securely for CupDate moderators, and switches you to your next match right away.'],
+                ],
+            ],
+            'omegle-alternative' => [
+                'slug' => 'omegle-alternative',
+                'title' => 'Best Safe Omegle & OmeTV Alternative (Nudity-Free) | CupTV by CupDate',
+                'h1' => 'CupTV: The Safe, Nudity-Free Omegle & OmeTV Alternative',
+                'description' => 'Looking for a clean Omegle or OmeTV alternative? Try CupTV on CupDate for free random video chat with double full-screen split view and screenshot moderation.',
+                'category' => 'Omegle & OmeTV Alternative',
+                'image' => 'images/cupdate-scene.svg',
+                'paragraphs' => [
+                    'After Omegle shut down, millions of people searched for an OmeTV or Omegle alternative that actually feels safe, respectful, and genuinely free. CupTV delivers instant random video chat built around real conversations and coffee-first dating.',
+                    'Every call supports Double Full-Screen dual camera mode, moderated live room chat, and 1-tap screenshot abuse reporting saved straight to the CupDate admin moderation panel.',
+                ],
+                'checklist' => [
+                    'Instant Omegle-style random matching with zero subscriptions or coin traps',
+                    'Clean, nudity-free 18+ community with instant screenshot reporting',
+                    'Switch seamlessly to Truth or Dare Wheel or save matches on CupDate',
+                ],
+                'faqs' => [
+                    ['q' => 'Why choose CupTV over unmoderated Omegle clones?', 'a' => 'CupTV enforces strict anti-nudity and anti-spam rules, supports instant video frame screenshot reports reviewed by human admins, and lets you connect safely in 1,000+ cities.'],
+                ],
+            ],
             'best-coffee-dating-website-usa-europe-global' => [
                 'slug' => 'best-coffee-dating-website-usa-europe-global',
                 'title' => 'Best Free Coffee Dating Website in USA, Europe, Australia & Asia | CupDate',

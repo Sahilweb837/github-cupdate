@@ -2084,6 +2084,179 @@ html, body { -webkit-tap-highlight-color: transparent; }
     .admin-chart-bars { gap: 6px; }
 }
 
+/* CupTV Double Fullscreen Split View, Screenshot Abuse Modal & Admin Moderation */
+.ometv-videos-grid.is-swapped .is-remote { order: 2; }
+.ometv-videos-grid.is-swapped .is-self { order: 1; }
+
+.ometv-stage-col.is-dual-fullscreen,
+.ometv-stage-col:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: #141215;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100vw;
+    height: 100dvh;
+}
+.ometv-stage-col.is-dual-fullscreen .ometv-videos-grid,
+.ometv-stage-col:fullscreen .ometv-videos-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+}
+.ometv-stage-col.is-dual-fullscreen .ometv-video-box,
+.ometv-stage-col:fullscreen .ometv-video-box {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+    position: static;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+.ometv-stage-col.is-dual-fullscreen .ometv-video-box,
+.ometv-stage-col:fullscreen .ometv-video-box {
+    position: relative;
+}
+.ometv-stage-col.is-dual-fullscreen .ometv-controls,
+.ometv-stage-col:fullscreen .ometv-controls {
+    background: rgba(36, 35, 39, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    margin-top: 0;
+}
+.ometv-stage-col.is-dual-fullscreen .safety-strip,
+.ometv-stage-col:fullscreen .safety-strip {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .ometv-stage-col.is-dual-fullscreen .ometv-videos-grid,
+    .ometv-stage-col:fullscreen .ometv-videos-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+    .ometv-stage-col.is-dual-fullscreen .ometv-video-box.is-self,
+    .ometv-stage-col:fullscreen .ometv-video-box.is-self {
+        position: relative;
+        width: 100%;
+        right: auto;
+        bottom: auto;
+        z-index: auto;
+        box-shadow: none;
+        border: 1.5px solid rgba(255, 255, 255, 0.16);
+    }
+}
+
+.btn-danger-outline {
+    background: #FFFFFF;
+    color: #9A1B32;
+    border: 1.5px solid #9A1B32;
+}
+.btn-danger-outline:hover:not(:disabled) {
+    background: #F6EAEF;
+}
+
+.video-report-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    background: rgba(20, 18, 21, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.video-report-modal[hidden] { display: none; }
+.video-report-card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--white);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 20px;
+}
+.video-report-card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.video-report-preview-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--grey-light);
+    padding: 10px;
+    text-align: center;
+}
+.video-report-preview-wrap img {
+    max-height: 200px;
+    width: auto;
+    margin: 0 auto;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
+.video-report-card select,
+.video-report-card textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+}
+.video-report-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.video-report-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.video-report-info {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    flex: 1 1 320px;
+}
+.video-report-thumb {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+    background: #141215;
+    flex-shrink: 0;
+}
+.video-report-no-thumb {
+    width: 96px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    background: var(--grey-light);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+.video-report-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.video-report-form select,
+.video-report-form input[type="text"] {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+}
+
 /* City Cafes & Embedded Google Maps Explorer */
 .city-cafes-map-section {
     border-top: 1px solid rgba(90, 58, 49, 0.08);

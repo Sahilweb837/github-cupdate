@@ -8,6 +8,7 @@ use App\Models\City;
 use App\Models\CoffeeDate;
 use App\Models\ContactMessage;
 use App\Models\InterestCategory;
+use App\Models\LiveVideoReport;
 use App\Models\Message;
 use App\Models\Moment;
 use App\Models\SiteSetting;
@@ -24,8 +25,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
@@ -224,8 +227,41 @@ class AdminController extends Controller
         $cafeReviews = Schema::hasTable('cafe_reviews')
             ? CafeReview::with('user')->latest('created_at')->take(20)->get()
             : collect();
+        $videoReports = Schema::hasTable('video_abuse_reports')
+            ? LiveVideoReport::with(['reporter', 'reportedUser', 'reviewer'])->latest()->take(30)->get()
+            : collect();
 
-        return view('admin.moderation', compact('reports', 'messages', 'tickets', 'contacts', 'moments', 'cafeReviews'));
+        return view('admin.moderation', compact('reports', 'messages', 'tickets', 'contacts', 'moments', 'cafeReviews', 'videoReports'));
+    }
+
+    public function videoReportScreenshot(LiveVideoReport $report): BinaryFileResponse
+    {
+        abort_unless($report->screenshot_path && Storage::disk('local')->exists($report->screenshot_path), 404);
+
+        return response()->file(Storage::disk('local')->path($report->screenshot_path), [
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
+    public function updateVideoReport(Request $request, LiveVideoReport $report): RedirectResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:pending,reviewing,warned,banned,dismissed'],
+            'admin_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $report->update([
+            'status' => $data['status'],
+            'admin_notes' => $data['admin_notes'] ?? $report->admin_notes,
+            'reviewed_by' => auth()->id(),
+            'reviewed_at' => now(),
+        ]);
+
+        if ($data['status'] === 'banned' && $report->reported_user_id) {
+            User::whereKey($report->reported_user_id)->update(['status' => 'suspended']);
+        }
+
+        return back()->with('success', 'Live video abuse report updated cleanly.');
     }
 
     public function moderateCafeReview(Request $request, CafeReview $review): RedirectResponse

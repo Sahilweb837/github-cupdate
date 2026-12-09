@@ -66,17 +66,34 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
+        $interests = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('interest_categories')) {
+                $interests = InterestCategory::where('is_active', true)->orderBy('name')->get();
+            }
+        } catch (\Throwable) {
+            // Keep registration page resilient
+        }
+
         return view('auth.register', [
             'cityGroups' => SeoCities::selectableGrouped(),
-            'interests' => InterestCategory::where('is_active', true)->orderBy('name')->get(),
+            'interests' => $interests,
         ]);
     }
 
     public function register(Request $request): RedirectResponse
     {
+        $dbCities = [];
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
+                $dbCities = City::where('is_active', true)->pluck('name')->all();
+            }
+        } catch (\Throwable) {
+        }
+
         $validCities = array_values(array_unique(array_merge(
             SeoCities::validCityNames(),
-            City::where('is_active', true)->pluck('name')->all()
+            $dbCities
         )));
 
         $data = $request->validate([
@@ -95,8 +112,14 @@ class AuthController extends Controller
             'city.in' => 'Please select a valid city from the list or use Auto-Detect Location.',
         ]);
 
-        $cityState = City::where('name', $data['city'])->value('state')
-            ?: SeoCities::resolveStateByCityName($data['city']);
+        $cityState = null;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
+                $cityState = City::where('name', $data['city'])->value('state');
+            }
+        } catch (\Throwable) {
+        }
+        $cityState = $cityState ?: SeoCities::resolveStateByCityName($data['city']);
 
         $user = User::create([
             'full_name' => $data['full_name'],

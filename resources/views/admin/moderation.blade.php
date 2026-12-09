@@ -10,6 +10,53 @@
     </div>
 </div>
 
+<section class="admin-panel-card mb-24">
+    <h2 class="card-title">CupTV Live Video Screenshot Reports (Nudity &amp; Abuse)</h2>
+    <div class="stack-sm mt-16">
+        @forelse ($videoReports ?? [] as $vr)
+            <div class="moderation-item video-report-row">
+                <div class="video-report-info">
+                    @if ($vr->screenshot_path)
+                        <a href="{{ route('admin.video-reports.screenshot', $vr) }}" target="_blank" rel="noopener" class="video-report-thumb-link" title="Open full-size screenshot">
+                            <img src="{{ route('admin.video-reports.screenshot', $vr) }}" alt="Reported live video screenshot #{{ $vr->id }}" class="video-report-thumb">
+                        </a>
+                    @else
+                        <div class="video-report-no-thumb">No Frame</div>
+                    @endif
+                    <div>
+                        <strong>Reported: {{ $vr->reportedUser?->full_name ?? $vr->reported_name }}</strong>
+                        <span class="badge-chip">{{ strtoupper($vr->status) }}</span>
+                        <div class="muted-small">
+                            By {{ $vr->reporter?->full_name ?? $vr->reporter_name }}
+                            · {{ $vr->reason }}
+                            @if ($vr->room_id) · Room: {{ $vr->room_id }} @endif
+                            · {{ $vr->created_at?->diffForHumans() }}
+                        </div>
+                        @if ($vr->details)
+                            <p class="muted-small">{{ $vr->details }}</p>
+                        @endif
+                        @if ($vr->admin_notes)
+                            <p class="muted-small"><strong>Admin Note:</strong> {{ $vr->admin_notes }}</p>
+                        @endif
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('admin.video-reports.update', $vr) }}" class="video-report-form">
+                    @csrf
+                    <select name="status" aria-label="Report Status">
+                        @foreach (['pending' => 'Pending', 'reviewing' => 'Reviewing', 'warned' => 'Warned', 'banned' => 'Banned / Suspended', 'dismissed' => 'Dismissed'] as $val => $label)
+                            <option value="{{ $val }}" @selected($vr->status === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <input type="text" name="admin_notes" value="{{ $vr->admin_notes }}" placeholder="Moderation notes..." maxlength="1000">
+                    <button type="submit" class="btn btn-pink btn-xs">Update</button>
+                </form>
+            </div>
+        @empty
+            <p class="muted-small">No live video screenshot reports logged yet.</p>
+        @endforelse
+    </div>
+</section>
+
 <div class="admin-two-col">
     <section class="admin-panel-card">
         <h2 class="card-title">User Reports</h2>

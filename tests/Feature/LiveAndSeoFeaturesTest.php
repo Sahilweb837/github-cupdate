@@ -56,6 +56,82 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->assertNotEmpty($join['queue_id']);
     }
 
+    public function test_cuptv_double_fullscreen_seo_and_screenshot_abuse_admin_workflow(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+
+        $this->get('/live-video')
+            ->assertStatus(200)
+            ->assertSee('Double Fullscreen')
+            ->assertSee('omeReportModal', false)
+            ->assertSee('Nudity-Free');
+
+        $this->get('/free-live-video-chat')->assertStatus(200)->assertSee('Double Full-Screen');
+        $this->get('/omegle-alternative')->assertStatus(200)->assertSee('Omegle');
+        $this->get('/ometv-alternative')->assertRedirect('/omegle-alternative');
+        $this->get('/sitemap.xml')->assertStatus(200)->assertSee('/free-live-video-chat')->assertSee('/omegle-alternative');
+
+        // 1x1 transparent PNG base64
+        $samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+        $join = $this->postJson('/live-video/join', [
+            'target_gender' => 'everyone',
+            'country' => 'India',
+        ])->assertStatus(200)->json();
+
+        $reportRes = $this->postJson('/live-video/report', [
+            'queue_id' => $join['queue_id'],
+            'reason' => 'Nudity or Sexual Content',
+            'details' => 'Explicit video stream reported by user',
+            'screenshot' => $samplePng,
+        ])->assertStatus(200)->json();
+
+        $this->assertTrue($reportRes['ok']);
+        $this->assertTrue($reportRes['screenshot_saved']);
+
+        $report = \App\Models\LiveVideoReport::first();
+        $this->assertNotNull($report);
+        $this->assertSame('pending', $report->status);
+        $this->assertNotNull($report->screenshot_path);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($report->screenshot_path);
+
+        $admin = User::create([
+            'email' => 'mod-video@cupdate.in',
+            'password_hash' => Hash::make('Secret123!'),
+            'full_name' => 'CupDate Video Moderator',
+            'dob' => '1995-05-10',
+            'gender' => 'other',
+            'preference' => 'everyone',
+            'city' => 'Shimla',
+            'state' => 'Himachal Pradesh',
+            'is_admin' => true,
+            'role' => 'moderator',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/moderation')
+            ->assertStatus(200)
+            ->assertSee('CupTV Live Video Screenshot Reports')
+            ->assertSee('Nudity or Sexual Content');
+
+        $this->actingAs($admin)
+            ->get(route('admin.video-reports.screenshot', $report))
+            ->assertStatus(200);
+
+        $this->actingAs($admin)
+            ->post(route('admin.video-reports.update', $report), [
+                'status' => 'banned',
+                'admin_notes' => 'Confirmed nudity violation from screenshot.',
+            ])
+            ->assertRedirect();
+
+        $report->refresh();
+        $this->assertSame('banned', $report->status);
+        $this->assertSame('Confirmed nudity violation from screenshot.', $report->admin_notes);
+        $this->assertSame($admin->id, $report->reviewed_by);
+    }
+
     public function test_messages_cafe_reviews_and_safety_moderation_work_end_to_end(): void
     {
         $safety = app(SafetyModerationService::class);
@@ -398,11 +474,26 @@ class LiveAndSeoFeaturesTest extends TestCase
             '/index.php/how-it-works' => '/how-it-works',
             '/index.php/city/jalandhar' => '/city/jalandhar',
             '/index.php/auth/google?popup=1' => '/login',
+            '/public/index.php/register' => '/register',
+            '/public/register' => '/register',
+            '/public/index.php/login' => '/login',
         ];
 
         foreach ($redirectExpectations as $legacy => $target) {
             $this->get($legacy)->assertRedirect($target);
         }
+
+        // Verify /public/index.php/register POST submission also registers cleanly
+        $this->post('/public/index.php/register', [
+            'full_name' => 'Karan Verma',
+            'email' => 'karan.public.reg@example.com',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+            'dob' => '1998-07-20',
+            'gender' => 'male',
+            'preference' => 'everyone',
+            'city' => 'Shimla',
+        ])->assertRedirect('/app/profile');
 
         // Direct modern hubs for GSC cities work 200 OK
         foreach (['/up', '/dating-in/up', '/dating-in/miami', '/dating-in/paris', '/dating-in/tokyo', '/dating-in/lahore', '/dating-in/islamabad'] as $cityPath) {

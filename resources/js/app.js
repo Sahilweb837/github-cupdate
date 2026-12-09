@@ -1378,14 +1378,111 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        reportBtn?.addEventListener('click', async () => {
+        const stageEl = document.getElementById('ometvVideosStage');
+        const videosGrid = document.getElementById('ometvVideosGrid');
+        const fullscreenBtn = document.getElementById('omeFullscreenBtn');
+        const swapBtn = document.getElementById('omeSwapBtn');
+        const reportModal = document.getElementById('omeReportModal');
+        const reportForm = document.getElementById('omeReportForm');
+        const reportCancel = document.getElementById('omeReportCancel');
+        const reportReason = document.getElementById('omeReportReason');
+        const reportDetails = document.getElementById('omeReportDetails');
+        const reportPreviewImg = document.getElementById('omeReportPreviewImg');
+        const reportNoFrame = document.getElementById('omeReportNoFrame');
+        let capturedScreenshot = null;
+
+        const captureRemoteFrame = () => {
+            if (!remoteVideo || remoteVideo.readyState < 2 || !remoteVideo.videoWidth || !remoteVideo.videoHeight) {
+                return null;
+            }
+            const maxW = 720;
+            const scale = Math.min(1, maxW / remoteVideo.videoWidth);
+            const w = Math.max(1, Math.round(remoteVideo.videoWidth * scale));
+            const h = Math.max(1, Math.round(remoteVideo.videoHeight * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+            ctx.drawImage(remoteVideo, 0, 0, w, h);
+            try {
+                return canvas.toDataURL('image/jpeg', 0.75);
+            } catch {
+                return null;
+            }
+        };
+
+        fullscreenBtn?.addEventListener('click', async () => {
+            if (!stageEl) return;
+            const isActive = stageEl.classList.contains('is-dual-fullscreen') || document.fullscreenElement === stageEl;
+            if (isActive) {
+                stageEl.classList.remove('is-dual-fullscreen');
+                if (document.fullscreenElement === stageEl && document.exitFullscreen) {
+                    await document.exitFullscreen().catch(() => {});
+                }
+                fullscreenBtn.textContent = 'Double Fullscreen';
+                return;
+            }
+            stageEl.classList.add('is-dual-fullscreen');
+            if (stageEl.requestFullscreen) {
+                await stageEl.requestFullscreen().catch(() => {});
+            }
+            fullscreenBtn.textContent = 'Exit Fullscreen';
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (stageEl && document.fullscreenElement !== stageEl) {
+                stageEl.classList.remove('is-dual-fullscreen');
+                if (fullscreenBtn) fullscreenBtn.textContent = 'Double Fullscreen';
+            }
+        });
+
+        swapBtn?.addEventListener('click', () => {
+            videosGrid?.classList.toggle('is-swapped');
+        });
+
+        reportBtn?.addEventListener('click', () => {
             if (!queueId) return;
-            await fetch(omeApp.dataset.reportUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-                body: JSON.stringify({ queue_id: queueId, reason: 'Inappropriate video/spam' }),
-            });
-            joinQueue();
+            capturedScreenshot = captureRemoteFrame();
+            if (capturedScreenshot && reportPreviewImg && reportNoFrame) {
+                reportPreviewImg.src = capturedScreenshot;
+                reportPreviewImg.hidden = false;
+                reportNoFrame.hidden = true;
+            } else if (reportPreviewImg && reportNoFrame) {
+                reportPreviewImg.hidden = true;
+                reportNoFrame.hidden = false;
+            }
+            if (reportModal) reportModal.hidden = false;
+        });
+
+        reportCancel?.addEventListener('click', () => {
+            if (reportModal) reportModal.hidden = true;
+            capturedScreenshot = null;
+        });
+
+        reportForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!queueId) return;
+            const submitBtn = document.getElementById('omeReportSubmit');
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                await fetch(omeApp.dataset.reportUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({
+                        queue_id: queueId,
+                        reason: reportReason?.value || 'Nudity or Sexual Content',
+                        details: reportDetails?.value?.trim() || '',
+                        screenshot: capturedScreenshot,
+                    }),
+                });
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (reportDetails) reportDetails.value = '';
+                if (reportModal) reportModal.hidden = true;
+                capturedScreenshot = null;
+                joinQueue();
+            }
         });
 
         omeChatForm?.addEventListener('submit', async (e) => {
