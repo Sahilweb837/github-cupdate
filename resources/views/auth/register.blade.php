@@ -31,16 +31,18 @@
                 <div class="alert-error">{{ $errors->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('register.submit') }}" class="cupdate-form mt-16">
+            <form method="POST" action="{{ route('register.submit', [], false) }}" class="cupdate-form mt-16">
                 @csrf
                 <div class="form-row-2">
                     <div class="form-group">
                         <label for="full_name">Full Name</label>
-                        <input id="full_name" name="full_name" type="text" value="{{ old('full_name') }}" required>
+                        <input id="full_name" name="full_name" type="text" value="{{ old('full_name') }}" placeholder="Your full name" minlength="2" maxlength="100" required>
+                        @error('full_name')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="form-group">
                         <label for="email">Email Address</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" required>
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="you@example.com" required>
+                        @error('email')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                 </div>
 
@@ -48,6 +50,7 @@
                     <div class="form-group">
                         <label for="dob">Date of Birth (18+)</label>
                         <input id="dob" name="dob" type="date" value="{{ old('dob', '1999-06-15') }}" required>
+                        @error('dob')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="form-group">
                         <div class="city-label-row">
@@ -67,6 +70,7 @@
                             @endforeach
                         </select>
                         <small class="location-status-text" data-location-status aria-live="polite"></small>
+                        @error('city')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                 </div>
 
@@ -74,19 +78,21 @@
                     <div class="form-group">
                         <label for="gender">I am</label>
                         <select id="gender" name="gender" required>
-                            <option value="female">Woman</option>
-                            <option value="male">Man</option>
-                            <option value="nonbinary">Non-binary</option>
-                            <option value="other">Other</option>
+                            <option value="female" @selected(old('gender') === 'female')>Woman</option>
+                            <option value="male" @selected(old('gender') === 'male')>Man</option>
+                            <option value="nonbinary" @selected(old('gender') === 'nonbinary')>Non-binary</option>
+                            <option value="other" @selected(old('gender') === 'other')>Other</option>
                         </select>
+                        @error('gender')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="form-group">
                         <label for="preference">Interested in</label>
                         <select id="preference" name="preference" required>
-                            <option value="everyone">Everyone</option>
-                            <option value="female">Women</option>
-                            <option value="male">Men</option>
+                            <option value="everyone" @selected(old('preference') === 'everyone')>Everyone</option>
+                            <option value="female" @selected(old('preference') === 'female')>Women</option>
+                            <option value="male" @selected(old('preference') === 'male')>Men</option>
                         </select>
+                        @error('preference')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                 </div>
 
@@ -97,12 +103,13 @@
 
                 <div class="form-row-2">
                     <div class="form-group">
-                        <label for="password">Password</label>
-                        <input id="password" name="password" type="password" required>
+                        <label for="password">Password (min 6 characters)</label>
+                        <input id="password" name="password" type="password" minlength="6" required>
+                        @error('password')<span class="form-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="form-group">
                         <label for="password_confirmation">Confirm Password</label>
-                        <input id="password_confirmation" name="password_confirmation" type="password" required>
+                        <input id="password_confirmation" name="password_confirmation" type="password" minlength="6" required>
                     </div>
                 </div>
 

@@ -165,7 +165,7 @@ class PublicController extends Controller
         $pack = SeoAstrology::localizedForecastPack($langCode);
 
         return view('pages.daily-rashifal', [
-            'todayLabel' => now()->format('l, F j, Y'),
+            'todayLabel' => now('Asia/Kolkata')->format('l, F j, Y'),
             'rashifalList' => SeoAstrology::dailyRashifal(null, $langCode),
             'signs' => SeoAstrology::signs(),
             'rashiNames' => SeoAstrology::rashiNames(),
@@ -187,7 +187,7 @@ class PublicController extends Controller
         abort_unless($rashi !== null, 404);
 
         return view('pages.rashifal-show', [
-            'todayLabel' => now()->format('l, F j, Y'),
+            'todayLabel' => now('Asia/Kolkata')->format('l, F j, Y'),
             'rashi' => $rashi,
             'signMeta' => $signs[$cleanSlug],
             'allRashis' => $allRashis,

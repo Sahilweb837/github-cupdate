@@ -8,6 +8,10 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    # Strip /index.php from external URLs with a clean 301 redirect
+    RewriteCond %{THE_REQUEST} \s/+index\.php(?:/([^\s?]*))?[\s?] [NC]
+    RewriteRule ^ /%1 [R=301,L,NE]
+
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]

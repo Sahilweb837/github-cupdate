@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Models\User;
 use App\Services\SafetyModerationService;
@@ -583,6 +584,11 @@ class LiveAndSeoFeaturesTest extends TestCase
                 ->assertSee("https://cupdate.in/rashifal/{$rSlug}", false)
                 ->assertSee('rashi-svg-icon', false);
         }
+
+        // Daily Rashifal automatically updates across dates
+        $dayOne = SeoAstrology::dailyRashifal('2026-12-08');
+        $dayTwo = SeoAstrology::dailyRashifal('2026-12-09');
+        $this->assertNotSame($dayOne, $dayTwo);
         $this->get('/old-removed-page.html')->assertRedirect('/');
         $this->get('/unknown-legacy.php')->assertRedirect('/');
         $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');

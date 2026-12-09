@@ -177,7 +177,7 @@ class SeoAstrology
      */
     public static function dailyRashifal(?string $date = null, string $lang = 'en'): array
     {
-        $dateKey = $date ?: now()->format('Y-m-d');
+        $dateKey = $date ?: now('Asia/Kolkata')->format('Y-m-d');
         $signs = self::signs();
         $rashiNames = self::rashiNames();
         $signList = array_values($signs);
