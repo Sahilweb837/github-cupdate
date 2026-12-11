@@ -29,6 +29,7 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
+        $credentials['email'] = mb_strtolower(trim($credentials['email']));
 
         $user = User::where('email', $credentials['email'])->first();
 
@@ -143,20 +144,24 @@ class AuthController extends Controller
             'last_active' => now(),
         ]);
 
-        UserNotification::create([
-            'user_id' => $user->id,
-            'type' => 'security',
-            'title' => 'Welcome to CupDate!',
-            'content' => 'Complete your profile photo and verify your email to earn a trusted badge.',
-            'is_read' => false,
-            'created_at' => now(),
-        ]);
+        try {
+            UserNotification::create([
+                'user_id' => $user->id,
+                'type' => 'security',
+                'title' => 'Welcome to CupDate!',
+                'content' => 'Complete your profile photo and verify your email to earn a trusted badge.',
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->forget('guest_mode');
 
-        return redirect()->route('app.profile')->with('success', 'Account created and saved! Add your photo or start discovering.');
+        return redirect()->route('app.profile')->with('success', 'Account created and you are now signed in. Add your photo or start discovering.');
     }
 
     public function continueAsGuest(Request $request): RedirectResponse

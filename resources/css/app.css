@@ -2640,6 +2640,22 @@ html, body { -webkit-tap-highlight-color: transparent; }
     font: inherit;
 }
 
-.site-language-select { max-width: 130px; }
+.site-language-select { width: 130px; max-width: 130px; flex: 0 0 auto; cursor: pointer; }
 .rashi-search-input { width: min(100%, 420px); }
 .rashi-daily-card[hidden] { display: none; }
+
+@media (max-width: 640px) {
+    .header-inner { height: 64px; gap: 8px; }
+    .brand-logo { gap: 6px; font-size: 1.05rem; }
+    .brand-logo-img { width: 34px; height: 32px; }
+    .header-actions { gap: 7px; margin-left: auto; }
+    .site-language-select { width: 92px; max-width: 92px; min-height: 38px; padding: 6px 8px; font-size: 0.78rem; }
+    .site-nav { top: 64px; max-height: calc(100dvh - 110px); overflow-y: auto; }
+    .top-promo-bar { position: relative; }
+    .top-promo-inner { justify-content: center; gap: 5px; padding: 2px 0; }
+    .top-promo-left { justify-content: center; gap: 4px; }
+    .top-promo-text { display: none; }
+    .top-promo-right { gap: 8px; }
+    .live-visitor-pill { font-size: 0.68rem; padding: 2px 7px; }
+    .site-header { top: 0; }
+}

@@ -16,6 +16,7 @@
                 <h2>1. Information We Collect</h2>
                 <p>CupDate (<strong>cupdate.in</strong>) collects information needed to run accounts and features. Registration details can include your name, email, date of birth, password hash, city, bio, and optional interests. Messages, reports, and uploaded content are stored when you use those features.</p>
                 <p>For site analytics, we log page paths, device category, referrer host, approximate location, a hashed session identifier, and a masked IP address. Google Analytics and Google Tag Manager code may also process usage data under their own terms. We do not ask members for a street address or publish precise device coordinates in profiles.</p>
+                <p>If you choose another site language, the visible public page text is sent to Microsoft Translator through our server so we can show a machine translation. Translation requests exclude member profiles, biographies, photos, and private messages. Translations may be cached for up to 30 days.</p>
 
                 <h2>2. How We Use Your Information</h2>
                 <ul>
