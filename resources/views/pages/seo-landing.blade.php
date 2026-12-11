@@ -2,6 +2,9 @@
 
 @section('title', $page['title'])
 @section('description', $page['description'])
+@if (isset($indexableCityPage) && ! $indexableCityPage)
+@section('robots', 'noindex, follow')
+@endif
 @if (!empty($canonicalUrl))
 @section('canonical', $canonicalUrl)
 @endif
@@ -43,12 +46,12 @@
     ]
 }
 </script>
-@if (!empty($cityCafes))
+@if (!empty($cityCafes) && empty($cityCafes[0]['is_search']))
 <script type="application/ld+json">
 {
     "@@context": "https://schema.org",
     "@@type": "ItemList",
-    "name": "Best Coffee Date Cafes in {{ addslashes($page['city'] ?? ($page['country'] ?? 'India')) }}",
+    "name": "Coffee Shop Map Searches in {{ addslashes($page['city'] ?? ($page['state'] ?? ($page['country'] ?? 'India'))) }}",
     "itemListElement": [
         @foreach ($cityCafes as $idx => $cafe)
         {
@@ -62,7 +65,7 @@
                 "address": {
                     "@@type": "PostalAddress",
                     "streetAddress": "{{ addslashes($cafe['neighborhood']) }}",
-                    "addressLocality": "{{ addslashes($page['city'] ?? ($page['country'] ?? 'India')) }}",
+                    "addressLocality": "{{ addslashes($page['city'] ?? ($page['state'] ?? ($page['country'] ?? 'India'))) }}",
                     "addressCountry": "{{ addslashes($page['country'] ?? 'India') }}"
                 }
             }
@@ -84,10 +87,10 @@
             <a href="{{ route('cities') }}">{{ $page['state'] ?? 'All Cities' }}</a><span>/</span>
             <a href="{{ route('cafes.index') }}">Cafés</a><span>/</span>
             <a href="{{ route('astrology.index') }}">Love &amp; Astrology</a><span>/</span>
-            <span>{{ $page['city'] ?? ($page['country'] ?? 'City Guide') }}</span>
+            <span>{{ $page['city'] ?? ($page['state'] ?? ($page['country'] ?? 'City Guide')) }}</span>
         </nav>
 
-        <span class="eyebrow-pill mt-12">{{ strtoupper($page['country'] ?? 'INDIA') }} · 100% FREE FOREVER</span>
+        <span class="eyebrow-pill mt-12">{{ strtoupper($page['country'] ?? 'INDIA') }} · FOR ADULTS 18+</span>
         <h1 class="page-title left mt-12">{{ $page['h1'] }}</h1>
         <p class="page-subtitle left">{{ $page['intro'] }}</p>
         <div class="hero-actions mt-24">
@@ -121,15 +124,15 @@
 
 @if (!empty($cityCafes))
 @php
-    $displayCity = $page['city'] ?? ($page['country'] ?? 'Your City');
+    $displayCity = $page['city'] ?? ($page['state'] ?? ($page['country'] ?? 'Your City'));
     $firstCafe = $cityCafes[0];
 @endphp
 <section class="section-cream city-cafes-map-section" id="city-cafes-map">
     <div class="container">
         <div class="section-heading left">
-            <span class="eyebrow-pill"><x-icon name="coffee" class="cup-icon-xs" /> CURATED DATE SPOTS &amp; GOOGLE MAP</span>
-            <h2 class="section-title mt-12">Best Coffee Date Cafés in {{ $displayCity }}</h2>
-            <p class="page-subtitle left">Explore verified, women-friendly daytime cafés in {{ $displayCity }}. Select any café below to view its exact neighborhood on Google Maps before planning your meetup.</p>
+            <span class="eyebrow-pill"><x-icon name="coffee" class="cup-icon-xs" /> COFFEE SHOP MAP SEARCH</span>
+            <h2 class="section-title mt-12">Find Coffee Shops in {{ $displayCity }}</h2>
+            <p class="page-subtitle left">These links open Google Maps searches, not CupDate ratings or endorsements. Business details can change; confirm current hours, prices, and accessibility directly with each venue. These suggestions are not member reviews.</p>
         </div>
 
         <div class="city-cafe-map-grid mt-24" data-city-cafe-explorer>
@@ -146,18 +149,7 @@
                                 <h3 class="city-cafe-title">{{ $cafe['name'] }}</h3>
                                 <p class="city-cafe-area">{{ $cafe['neighborhood'] }}</p>
                             </div>
-                            <span class="cafe-rating">★ {{ $cafe['rating'] }}</span>
                         </div>
-
-                        <p class="city-cafe-specialty"><strong>Specialty:</strong> {{ $cafe['specialty'] }}</p>
-                        <p class="city-cafe-vibe">{{ $cafe['vibe'] }}</p>
-
-                        <div class="city-cafe-meta">
-                            <span class="tag-soft">{{ $cafe['best_time'] }}</span>
-                            <span class="tag-soft">{{ $cafe['price_range'] }}</span>
-                        </div>
-
-                        <p class="city-cafe-safety"><x-icon name="shield" class="cup-icon-xs" /> {{ $cafe['safety_note'] }}</p>
 
                         <div class="city-cafe-actions">
                             <button type="button" class="btn btn-coffee btn-sm js-focus-cafe-map">Show on Map</button>
@@ -200,7 +192,7 @@
     <div class="container">
         <div class="honest-story-card" style="margin-top:0;">
             <span class="eyebrow-text">LOCAL DATING CULTURE &amp; FAMOUS COFFEE HUBS</span>
-            <h2 class="card-title mt-8">How CupDate Works in {{ $page['city'] ?? ($page['country'] ?? 'Your City') }}</h2>
+            <h2 class="card-title mt-8">How CupDate Works in {{ $page['city'] ?? ($page['state'] ?? ($page['country'] ?? 'Your City')) }}</h2>
             <p class="mt-8">{{ $page['city_culture'] ?? ('Create your free profile in under a minute, browse verified 18+ members in ' . ($page['city'] ?? 'your city') . ', start 1-to-1 encrypted conversations, or try a quick CupTV live video hello before meeting at a public daytime cafe.') }}</p>
             <div class="hero-actions">
                 <a href="{{ route('games.truth-dare') }}" class="btn btn-coffee btn-sm">Play Truth or Dare</a>
@@ -214,8 +206,8 @@
 
 <section class="section-white">
     <div class="container narrow">
-        <span class="eyebrow-text">{{ strtoupper($page['city'] ?? 'LOCAL') }} FAQ</span>
-        <h2 class="section-title">Frequently Asked Questions About Dating in {{ $page['city'] ?? ($page['country'] ?? 'Your City') }}</h2>
+        <span class="eyebrow-text">{{ strtoupper($page['city'] ?? ($page['state'] ?? 'LOCAL')) }} FAQ</span>
+        <h2 class="section-title">Frequently Asked Questions About Dating in {{ $page['city'] ?? ($page['state'] ?? ($page['country'] ?? 'Your City')) }}</h2>
         <div class="faq-list mt-16" data-faq-accordion>
             @foreach ($cityFaqs as $idx => $faq)
                 <div class="faq-item {{ $idx === 0 ? 'is-open' : '' }}">

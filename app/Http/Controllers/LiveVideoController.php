@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -53,28 +54,56 @@ class LiveVideoController extends Controller
             $this->cleanupEntry((int) $oldId);
         }
 
-        $entry = VideoQueue::create([
-            'user_id' => $me?->id,
-            'guest_name' => $me ? $me->firstName() : ('Guest_'.random_int(1000, 9999)),
-            'peer_id' => $peerId,
-            'gender' => $gender,
-            'target_gender' => $targetGender,
-            'country' => $country,
-            'status' => 'waiting',
-            'created_at' => now(),
-        ]);
+        try {
+            if (! Schema::hasTable('video_queue')) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'Video matching is not configured on this server yet. Please contact support.',
+                    'code' => 'video_queue_unavailable',
+                ], 503);
+            }
 
-        $request->session()->put('live_queue_id', $entry->id);
+            $entry = VideoQueue::create([
+                'user_id' => $me?->id,
+                'guest_name' => $me ? $me->firstName() : ('Guest_'.random_int(1000, 9999)),
+                'peer_id' => $peerId,
+                'gender' => $gender,
+                'target_gender' => $targetGender,
+                'country' => $country,
+                'status' => 'waiting',
+                'created_at' => now(),
+            ]);
 
-        $match = $this->attemptMatch($entry, $excludeUserId);
+            $request->session()->put('live_queue_id', $entry->id);
+            $match = $this->attemptMatch($entry, $excludeUserId);
 
-        return response()->json([
-            'ok' => true,
-            'queue_id' => $entry->id,
-            'peer_id' => $peerId,
-            'match' => $match,
-            'waiting_count' => VideoQueue::where('status', 'waiting')->where('created_at', '>=', now()->subMinutes(5))->count(),
-        ]);
+            return response()->json([
+                'ok' => true,
+                'queue_id' => $entry->id,
+                'peer_id' => $peerId,
+                'match' => $match,
+                'waiting_count' => VideoQueue::where('status', 'waiting')->where('created_at', '>=', now()->subMinutes(5))->count(),
+            ]);
+        } catch (\Throwable $exception) {
+            if (isset($entry)) {
+                try {
+                    VideoQueue::whereKey($entry->id)->delete();
+                } catch (\Throwable) {
+                    // Preserve the useful API response if the database is unavailable.
+                }
+                $request->session()->forget('live_queue_id');
+            }
+            Log::error('CupTV queue join failed.', [
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'ok' => false,
+                'error' => 'CupTV could not reach the matching service. Please try again shortly.',
+                'code' => 'video_queue_error',
+            ], 503);
+        }
     }
 
     public function poll(Request $request): JsonResponse

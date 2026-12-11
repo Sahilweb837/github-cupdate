@@ -98,6 +98,8 @@
         <div class="section-heading">
             <span class="eyebrow-text">UPDATED FOR {{ strtoupper($todayLabel) }}</span>
             <h2 class="section-title">Aaj Ka Rashifal: All 12 Zodiac &amp; Rashi Signs</h2>
+            <label class="sr-only" for="rashiSearch">Search zodiac and Rashi signs</label>
+            <input id="rashiSearch" type="search" class="rashi-search-input mt-12" placeholder="Search in English or Rashi name…" autocomplete="off">
         </div>
 
         <div class="skeleton-grid-wrap mt-24" data-skeleton-container>
@@ -113,7 +115,7 @@
 
             <div class="cards-grid-3" data-skeleton-content>
                 @foreach ($rashifalList as $item)
-                <article class="minimal-card rashi-daily-card">
+                <article class="minimal-card rashi-daily-card" data-rashi-card data-search="{{ strtolower($item['name'].' '.$item['rashi'].' '.$item['slug'].' '.$item['element']) }}">
                     <div class="city-cafe-card-head">
                         <div class="rashi-title-wrap">
                             <span class="rashi-icon-badge"><x-rashi-icon :slug="$item['slug']" /></span>
@@ -149,6 +151,17 @@
         </div>
     </div>
 </section>
+
+@push('scripts')
+<script>
+    document.getElementById('rashiSearch')?.addEventListener('input', (event) => {
+        const query = event.target.value.trim().toLocaleLowerCase();
+        document.querySelectorAll('[data-rashi-card]').forEach((card) => {
+            card.hidden = !card.dataset.search.includes(query);
+        });
+    });
+</script>
+@endpush
 
 <section class="section-cream" id="rashi-compatibility">
     <div class="container narrow">

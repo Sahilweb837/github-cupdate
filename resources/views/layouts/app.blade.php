@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -134,6 +134,13 @@
             </nav>
 
             <div class="header-actions">
+                @php($siteLanguages = \App\Data\SeoAstrology::supportedLanguages())
+                <label class="sr-only" for="siteLanguage">Website language</label>
+                <select id="siteLanguage" class="site-language-select" aria-label="Website language">
+                    @foreach ($siteLanguages as $languageCode => $language)
+                        <option value="{{ $languageCode }}" @selected(request()->route('lang', 'en') === $languageCode)>{{ $language['native'] }}</option>
+                    @endforeach
+                </select>
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('app.discover') }}" class="btn btn-blush btn-sm">
                         {{ auth()->user()->isAdmin() ? 'Admin Panel' : 'Open App' }}
@@ -160,6 +167,31 @@
     <main id="mainContent">
         @yield('content')
     </main>
+    <div id="google_translate_element" hidden aria-hidden="true"></div>
+    <script>
+        window.googleTranslateElementInit = function () {
+            new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: '{{ implode(',', array_keys($siteLanguages)) }}', autoDisplay: false }, 'google_translate_element');
+        };
+        (() => {
+            const selector = document.getElementById('siteLanguage');
+            if (!selector) return;
+            const saved = document.cookie.match(/(?:^|; )googtrans=\/en\/([a-z-]+)/i)?.[1];
+            if (saved && !location.pathname.startsWith('/daily-rashifal') && selector.querySelector(`option[value="${saved}"]`)) selector.value = saved;
+            selector.addEventListener('change', () => {
+                const lang = selector.value;
+                if (location.pathname.startsWith('/daily-rashifal')) {
+                    document.cookie = 'googtrans=/en/en;path=/;max-age=0;SameSite=Lax';
+                    location.href = lang === 'en' ? '{{ route('daily-rashifal') }}' : `/daily-rashifal/${lang}`;
+                    return;
+                }
+                document.cookie = `googtrans=/en/${lang};path=/;max-age=31536000;SameSite=Lax`;
+                document.cookie = `googtrans=/en/${lang};path=/;domain=${location.hostname};max-age=31536000;SameSite=Lax`;
+                location.reload();
+            });
+        })();
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+    @stack('scripts')
 
     <footer class="site-footer">
         <div class="container footer-grid">
@@ -217,6 +249,7 @@
                     <li><a href="{{ route('contact') }}">Contact &amp; Support</a></li>
                     <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
                     <li><a href="{{ route('terms') }}">Terms &amp; Conditions</a></li>
+                    <li><a href="{{ route('content-policy') }}">Content &amp; Editorial Policy</a></li>
                     <li><a href="{{ route('safety-center') }}">Safety Center</a></li>
                 </ul>
             </div>

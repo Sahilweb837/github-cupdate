@@ -55,6 +55,7 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/privacy-policy', fn () => app(PublicController::class)->legal('privacy-policy'))->name('privacy');
     Route::get('/terms-and-conditions', fn () => app(PublicController::class)->legal('terms-and-conditions'))->name('terms');
     Route::get('/community-guidelines', fn () => app(PublicController::class)->legal('community-guidelines'))->name('guidelines');
+    Route::get('/content-policy', fn () => app(PublicController::class)->legal('content-policy'))->name('content-policy');
     Route::get('/safety-center', fn () => app(PublicController::class)->legal('safety-center'))->name('safety-center');
 
     // Himachal Pradesh SEO Landing Pages

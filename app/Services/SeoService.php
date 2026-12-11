@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Data\SeoGuides;
+use App\Data\CityCafes;
 use App\Models\BlogPost;
 use App\Models\Moment;
 use Illuminate\Http\Request;
@@ -121,6 +122,7 @@ class SeoService
             ['loc' => self::canonicalForPath('/privacy-policy'), 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.4'],
             ['loc' => self::canonicalForPath('/terms-and-conditions'), 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.4'],
             ['loc' => self::canonicalForPath('/community-guidelines'), 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.4'],
+            ['loc' => self::canonicalForPath('/content-policy'), 'lastmod' => $today, 'changefreq' => 'yearly', 'priority' => '0.5'],
             ['loc' => self::canonicalForPath('/safety-center'), 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 
@@ -155,6 +157,10 @@ class SeoService
         }
 
         foreach (SeoCities::all() as $city) {
+            $countryHubs = ['india', 'united-states', 'australia', 'united-kingdom', 'canada', 'new-zealand', 'europe', 'uae'];
+            if (! in_array($city['slug'], $countryHubs, true) && ! CityCafes::hasCuratedListings($city['slug'])) {
+                continue;
+            }
             $loc = self::canonicalForPath('/dating-in/'.$city['slug']);
             if (! isset($seenLocs[$loc])) {
                 $seenLocs[$loc] = true;

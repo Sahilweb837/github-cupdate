@@ -1237,6 +1237,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const res = await fetch(omeApp.dataset.joinUrl, {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
                     body: JSON.stringify({
                         target_gender: document.getElementById('omeTargetGender')?.value || 'everyone',
@@ -1250,6 +1251,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     partnerLabel.textContent = res.status === 429
                         ? 'Too many skips — please wait a few seconds and tap Next Match.'
                         : 'Could not join video queue. Please tap Next Match to retry.';
+                    try {
+                        const errorData = await res.json();
+                        if (errorData.error || errorData.message) partnerLabel.textContent = errorData.error || errorData.message;
+                    } catch {
+                        if (res.status !== 429) partnerLabel.textContent = res.status === 419
+                            ? 'Your session expired. Refresh this page, then try again.'
+                            : `CupTV could not start (HTTP ${res.status}). Please retry shortly.`;
+                    }
                     nextBtn.disabled = false;
                     return;
                 }
