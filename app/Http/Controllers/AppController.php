@@ -80,7 +80,7 @@ class AppController extends Controller
         ]);
     }
 
-    public function swipe(Request $request): JsonResponse|RedirectResponse
+    public function swipe(Request $request, SafetyModerationService $safety): JsonResponse|RedirectResponse
     {
         $me = $request->user();
         $data = $request->validate([
@@ -106,6 +106,16 @@ class AppController extends Controller
                 : back()->withErrors(['target_id' => 'This profile is unavailable.']);
         }
 
+        $note = trim((string) ($data['note'] ?? ''));
+        $noteCheck = $safety->screenText($note);
+        if (! $noteCheck['allowed'] || $noteCheck['flagged']) {
+            $reason = $noteCheck['reason'] ?: 'Connection requests cannot include external contact details or links.';
+
+            return $request->expectsJson()
+                ? response()->json(['error' => $reason], 422)
+                : back()->withErrors(['note' => $reason]);
+        }
+
         $swipeType = $data['action'] === 'request' ? 'superlike' : $data['action'];
 
         Swipe::updateOrCreate(
@@ -121,7 +131,7 @@ class AppController extends Controller
                 [
                     'sender_name' => $me->full_name,
                     'sender_avatar' => $me->avatarUrl(),
-                    'message' => $data['note'] ?? "Hi {$target->firstName()}, would love to connect over coffee!",
+                    'message' => $note !== '' ? $note : "Hi {$target->firstName()}, would love to connect over coffee!",
                     'status' => 'pending',
                     'created_at' => now(),
                 ]
@@ -140,6 +150,14 @@ class AppController extends Controller
                     ['user1_id' => $u1, 'user2_id' => $u2],
                     ['created_at' => now()]
                 );
+
+                ChatRequest::where(function ($query) use ($me, $target) {
+                    $query->where(function ($side) use ($me, $target) {
+                        $side->where('user_id', $me->id)->where('sender_id', $target->id);
+                    })->orWhere(function ($side) use ($me, $target) {
+                        $side->where('user_id', $target->id)->where('sender_id', $me->id);
+                    });
+                })->where('status', 'pending')->update(['status' => 'accepted']);
 
                 try {
                     UserNotification::create([
@@ -200,6 +218,7 @@ class AppController extends Controller
         $partners = User::whereIn('id', $partnerIds)
             ->where('status', 'active')
             ->where('is_admin', false)
+            ->whereNotIn('role', User::ADMIN_ROLES)
             ->get();
 
         // The Discover Chat link may open a first conversation before a thread
@@ -219,8 +238,9 @@ class AppController extends Controller
             }
         }
 
-        $activePartnerId = $requestedPartnerId ?: (int) ($partners->first()?->id ?? 0);
-        $activePartner = $partners->firstWhere('id', $activePartnerId) ?? $partners->first();
+        $activePartner = $requestedPartnerId > 0
+            ? $partners->firstWhere('id', $requestedPartnerId)
+            : $partners->first();
 
         $thread = collect();
         $connectionRequest = null;
