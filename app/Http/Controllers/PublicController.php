@@ -100,11 +100,11 @@ class PublicController extends Controller
         }
 
         $faqs = [
-            ['q' => 'Is CupDate a 100% free coffee and CupTV live video dating website?', 'a' => 'Yes. CupDate (cupdate.in) is free to join and use - creating a profile, discovering members across 200+ Indian & global cities, messaging, sharing Coffee Moments, and joining CupTV live video chats cost nothing.'],
-            ['q' => 'How does CupTV Live Video work?', 'a' => 'Open CupTV Live Video, choose your preference and region, and connect face-to-face via encrypted WebRTC with real online members. Tap Next anytime or use one-click safety reporting.'],
-            ['q' => 'Can girls and members share coffee moments on social media?', 'a' => 'Yes. Members can post verified Coffee Moments and share them cleanly to WhatsApp, Instagram, X, or Facebook with built-in anti-nudity and anti-spam safety screening.'],
-            ['q' => 'How can I find people nearby across India and the world?', 'a' => 'Use the Discover filters or explore our 200+ city & country pages from Himachal Pradesh, Delhi, Mumbai, Bengaluru, and Pune to global hubs without exposing your exact street location.'],
-            ['q' => 'How does CupDate prevent nudity, spam, and fake profiles?', 'a' => 'Every message, photo upload, and Coffee Moment passes through automated anti-spam and anti-nudity screening plus human moderator review, verification badges, and instant block/report tools.'],
+            ['q' => 'What is CupDate?', 'a' => 'CupDate is an adults-only social discovery platform with profile browsing, messaging, coffee meetup ideas, and optional browser video features. Local member availability varies.'],
+            ['q' => 'Is CupDate free to use?', 'a' => 'Core profile discovery and messaging are currently free. Check the app for current feature availability.'],
+            ['q' => 'How does CupTV Live Video work?', 'a' => 'Visit CupTV, allow camera and microphone access, choose a matching preference, and join the queue. A video match depends on another eligible member being available.'],
+            ['q' => 'How can I find local profiles?', 'a' => 'Use the Discover filters to search by city or interest. A city guide does not guarantee active members in that area.'],
+            ['q' => 'How can I report a safety concern?', 'a' => 'Use the available block and report controls or contact support. Reports are reviewed by the team; review times vary.'],
         ];
 
         return view('pages.home', [
@@ -121,7 +121,7 @@ class PublicController extends Controller
             'activeInterest' => $interestFilter,
             'faqs' => $faqs,
             'headline' => SiteSetting::getValue('homepage_headline', 'Meet Local People Over Coffee and Free Live Video.'),
-            'subheadline' => SiteSetting::getValue('homepage_subheadline', 'Verified profiles across India and global cities, free 1-to-1 messaging, CupTV live video chat, and community cafe reviews without paywalls.'),
+            'subheadline' => SiteSetting::getValue('homepage_subheadline', 'Profile discovery, messaging, coffee meetup ideas, and optional browser video for adults 18 and older. Local member availability varies.'),
             'coffeeHeading' => SiteSetting::getValue('coffee_section_heading', 'Less Swiping. More Real Coffee Dates - 100% Free.'),
         ]);
     }

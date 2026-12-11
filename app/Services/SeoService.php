@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
+use App\Data\CityCafes;
 use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Data\SeoGuides;
-use App\Data\CityCafes;
 use App\Models\BlogPost;
 use App\Models\Moment;
 use Illuminate\Http\Request;
@@ -156,8 +156,8 @@ class SeoService
             }
         }
 
+        $countryHubs = ['india', 'united-states', 'australia', 'united-kingdom', 'canada', 'new-zealand', 'europe', 'uae'];
         foreach (SeoCities::all() as $city) {
-            $countryHubs = ['india', 'united-states', 'australia', 'united-kingdom', 'canada', 'new-zealand', 'europe', 'uae'];
             if (! in_array($city['slug'], $countryHubs, true) && ! CityCafes::hasCuratedListings($city['slug'])) {
                 continue;
             }
