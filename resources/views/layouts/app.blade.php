@@ -280,9 +280,15 @@
             const supported = new Set(Array.from(selector.options, option => option.value));
             const dailyPath = /^\/daily-rashifal(?:\/|$)/.test(location.pathname);
             const saved = localStorage.getItem(storageKey);
+            const dailyBasePath = location.pathname.replace(/\/$/, '') === '/daily-rashifal';
+            if (dailyPath && dailyBasePath && supported.has(saved) && saved !== 'en') {
+                location.replace(`${document.body.dataset.dailyRashifalUrl}/${saved}`);
+                return;
+            }
             const language = dailyPath ? selector.value : (supported.has(saved) ? saved : 'en');
             selector.value = language;
             document.documentElement.lang = language;
+            if (dailyPath) localStorage.setItem(storageKey, language);
 
             const excluded = 'script,style,noscript,svg,canvas,iframe,input,textarea,select,option,[translate="no"],[data-no-translate],.profile-card-public,.moment-card,.chat-messages-scroll,.ome-chat-feed,[data-live-visitors],[data-live-members]';
 
@@ -347,7 +353,14 @@
             }
 
             if (!dailyPath && language !== 'en') translatePage(language);
-            selector.addEventListener('change', () => translatePage(selector.value));
+            selector.addEventListener('change', () => {
+                if (dailyPath) {
+                    translatePage(selector.value);
+                    return;
+                }
+                localStorage.setItem(storageKey, selector.value);
+                location.reload();
+            });
         })();
     </script>
 </body>

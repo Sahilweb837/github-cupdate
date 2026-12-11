@@ -51,7 +51,6 @@ class AuthController extends Controller
         $updates = [
             'is_online' => true,
             'last_active' => now(),
-            'last_login_date' => now()->toDateString(),
         ];
         if ($rehash) {
             $updates['password_hash'] = Hash::make($credentials['password']);
@@ -124,7 +123,7 @@ class AuthController extends Controller
         }
         $cityState = $cityState ?: SeoCities::resolveStateByCityName($data['city']);
 
-        $user = User::create([
+        $attributes = [
             'full_name' => $data['full_name'],
             'email' => $data['email'],
             'password_hash' => Hash::make($data['password']),
@@ -142,7 +141,17 @@ class AuthController extends Controller
             'profile_visible' => true,
             'is_online' => true,
             'last_active' => now(),
-        ]);
+        ];
+
+        // Optional profile fields were added in later migrations. Keep signup
+        // usable during a partial deployment while preserving core account data.
+        foreach (['state', 'coffee_preference', 'bio', 'interests', 'avatar', 'role', 'status', 'profile_visible', 'is_online', 'last_active'] as $column) {
+            if (! \Illuminate\Support\Facades\Schema::hasColumn('users', $column)) {
+                unset($attributes[$column]);
+            }
+        }
+
+        $user = User::create($attributes);
 
         try {
             UserNotification::create([

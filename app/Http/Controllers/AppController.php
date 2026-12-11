@@ -302,15 +302,19 @@ class AppController extends Controller
             'created_at' => now(),
         ]);
 
-        UserNotification::create([
-            'user_id' => $partner->id,
-            'from_user_id' => $me->id,
-            'type' => 'message',
-            'title' => "New message from {$me->firstName()}",
-            'content' => $imagePath ? 'Sent a photo' : mb_strimwidth((string) $msg->message, 0, 80, '...'),
-            'is_read' => false,
-            'created_at' => now(),
-        ]);
+        try {
+            UserNotification::create([
+                'user_id' => $partner->id,
+                'from_user_id' => $me->id,
+                'type' => 'message',
+                'title' => "New message from {$me->firstName()}",
+                'content' => $imagePath ? 'Sent a photo' : mb_strimwidth((string) $msg->message, 0, 80, '...'),
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -503,10 +507,19 @@ class AppController extends Controller
 
     public function profile(Request $request): View
     {
+        $interestOptions = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('interest_categories')) {
+                $interestOptions = InterestCategory::where('is_active', true)->orderBy('name')->get();
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
         return view('app.profile', [
             'me' => $request->user(),
             'cityGroups' => SeoCities::selectableGrouped(),
-            'interestOptions' => InterestCategory::where('is_active', true)->orderBy('name')->get(),
+            'interestOptions' => $interestOptions,
         ]);
     }
 
