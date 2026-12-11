@@ -9,6 +9,7 @@ use App\Http\Controllers\LiveVideoController;
 use App\Http\Controllers\MomentController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\VideoCallController;
+use App\Http\Controllers\TranslationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::controller(PublicController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/live-stats', 'liveStats')->name('live-stats');
+    Route::post('/translate', [TranslationController::class, 'translate'])->middleware('throttle:60,1')->name('translate');
     Route::get('/discover', 'discover')->name('public.discover');
     Route::get('/cities', 'cities')->name('cities');
     Route::get('/astrology', 'astrology')->name('astrology.index');
