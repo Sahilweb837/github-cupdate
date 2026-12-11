@@ -42,8 +42,8 @@ return new class extends Migration
         // High-scale composite indexes across core tables
         $this->addIndexSafe('users', ['status', 'profile_visible', 'is_admin', 'last_active'], 'idx_users_active_feed');
         $this->addIndexSafe('users', ['city', 'status', 'profile_visible', 'is_online', 'last_active'], 'idx_users_city_discover');
-        $this->addIndexSafe('swipes', ['swiper_id', 'target_id'], 'idx_swipes_pair');
-        $this->addIndexSafe('swipes', ['target_id', 'action'], 'idx_swipes_target_action');
+        $this->addIndexSafe('swipes', ['swiper_id', 'swipee_id'], 'idx_swipes_pair');
+        $this->addIndexSafe('swipes', ['swipee_id', 'type'], 'idx_swipes_target_action');
         $this->addIndexSafe('user_notifications', ['user_id', 'is_read', 'created_at'], 'idx_notifications_unread');
         $this->addIndexSafe('coffee_dates', ['recipient_id', 'status', 'scheduled_at'], 'idx_coffee_dates_recipient');
         $this->addIndexSafe('visitor_logs', ['city', 'created_at'], 'idx_visitor_logs_city_date');

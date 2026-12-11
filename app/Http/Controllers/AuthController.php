@@ -83,6 +83,8 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+
         $dbCities = [];
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
@@ -111,8 +113,6 @@ class AuthController extends Controller
             'dob.before' => 'You must be at least 18 years old to join CupDate.',
             'city.in' => 'Please select a valid city from the list or use Auto-Detect Location.',
         ]);
-
-        $data['email'] = mb_strtolower(trim($data['email']));
 
         $cityState = null;
         try {
