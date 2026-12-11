@@ -94,7 +94,7 @@
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="cupdate-body" data-live-stats-url="{{ route('live-stats') }}" data-translate-url="{{ route('translate') }}" data-daily-rashifal-url="{{ route('daily-rashifal') }}">
+<body class="cupdate-body" data-live-stats-url="{{ route('live-stats') }}">
     <div id="cupPageProgress" class="page-progress-bar" aria-hidden="true"></div>
 
     <div class="top-promo-bar">
@@ -134,13 +134,6 @@
             </nav>
 
             <div class="header-actions">
-                @php($siteLanguages = \App\Data\SeoAstrology::supportedLanguages())
-                <label class="sr-only" for="siteLanguage">Website language</label>
-                <select id="siteLanguage" class="site-language-select" aria-label="Website language">
-                    @foreach ($siteLanguages as $languageCode => $language)
-                        <option value="{{ $languageCode }}" @selected(request()->route('lang', 'en') === $languageCode)>{{ $language['native'] }}</option>
-                    @endforeach
-                </select>
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('app.discover') }}" class="btn btn-blush btn-sm">
                         {{ auth()->user()->isAdmin() ? 'Admin Panel' : 'Open App' }}
@@ -269,99 +262,5 @@
             <span>{{ auth()->check() ? 'App' : 'Join Free' }}</span>
         </a>
     </nav>
-    <span id="siteLanguageStatus" class="sr-only" role="status" aria-live="polite"></span>
-    <script>
-        (() => {
-            const selector = document.getElementById('siteLanguage');
-            const status = document.getElementById('siteLanguageStatus');
-            if (!selector) return;
-
-            const storageKey = 'cupdate-site-language';
-            const supported = new Set(Array.from(selector.options, option => option.value));
-            const dailyPath = /^\/daily-rashifal(?:\/|$)/.test(location.pathname);
-            const saved = localStorage.getItem(storageKey);
-            const dailyBasePath = location.pathname.replace(/\/$/, '') === '/daily-rashifal';
-            if (dailyPath && dailyBasePath && supported.has(saved) && saved !== 'en') {
-                location.replace(`${document.body.dataset.dailyRashifalUrl}/${saved}`);
-                return;
-            }
-            const language = dailyPath ? selector.value : (supported.has(saved) ? saved : 'en');
-            selector.value = language;
-            document.documentElement.lang = language;
-            if (dailyPath) localStorage.setItem(storageKey, language);
-
-            const excluded = 'script,style,noscript,svg,canvas,iframe,input,textarea,select,option,[translate="no"],[data-no-translate],.profile-card-public,.moment-card,.chat-messages-scroll,.ome-chat-feed,[data-live-visitors],[data-live-members]';
-
-            async function translatePage(target) {
-                if (dailyPath) {
-                    if (target === 'en') localStorage.removeItem(storageKey);
-                    else localStorage.setItem(storageKey, target);
-                    location.href = target === 'en' ? document.body.dataset.dailyRashifalUrl : `${document.body.dataset.dailyRashifalUrl}/${target}`;
-                    return;
-                }
-                if (target === 'en') {
-                    localStorage.removeItem(storageKey);
-                    location.reload();
-                    return;
-                }
-
-                localStorage.setItem(storageKey, target);
-                selector.disabled = true;
-                status.textContent = 'Translating page…';
-                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-                    acceptNode(node) {
-                        const text = node.nodeValue?.trim();
-                        return text && !node.parentElement.closest(excluded) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-                    }
-                });
-                const nodes = [];
-                while (walker.nextNode()) nodes.push(walker.currentNode);
-                const originals = nodes.map(node => node.nodeValue);
-                const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-                try {
-                    for (let start = 0; start < nodes.length;) {
-                        const batch = [];
-                        let length = 0;
-                        while (start < nodes.length && batch.length < 75) {
-                            const text = originals[start];
-                            if (batch.length && length + text.length > 7600) break;
-                            batch.push(text);
-                            length += text.length;
-                            start++;
-                        }
-                        const response = await fetch(document.body.dataset.translateUrl, {
-                            method: 'POST', credentials: 'same-origin',
-                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
-                            body: JSON.stringify({ language: target, segments: batch })
-                        });
-                        const data = await response.json();
-                        if (!response.ok || !Array.isArray(data.translations) || data.translations.length !== batch.length) throw new Error(data.code || 'translation_failed');
-                        const offset = start - batch.length;
-                        data.translations.forEach((text, index) => { nodes[offset + index].nodeValue = text; });
-                    }
-                    status.textContent = 'Page translated.';
-                } catch (error) {
-                    localStorage.removeItem(storageKey);
-                    status.textContent = error.message === 'translation_not_configured'
-                        ? 'Translation is unavailable until the site administrator configures the translation service.'
-                        : 'Translation could not be completed. The page will return to English.';
-                    selector.value = 'en';
-                    setTimeout(() => location.reload(), 1200);
-                } finally {
-                    selector.disabled = false;
-                }
-            }
-
-            if (!dailyPath && language !== 'en') translatePage(language);
-            selector.addEventListener('change', () => {
-                if (dailyPath) {
-                    translatePage(selector.value);
-                    return;
-                }
-                localStorage.setItem(storageKey, selector.value);
-                location.reload();
-            });
-        })();
-    </script>
 </body>
 </html>

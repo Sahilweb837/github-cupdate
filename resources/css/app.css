@@ -2629,7 +2629,6 @@ html, body { -webkit-tap-highlight-color: transparent; }
     border: 0;
 }
 
-.site-language-select,
 .rashi-search-input {
     min-height: 40px;
     border: 1px solid var(--border);
@@ -2640,7 +2639,6 @@ html, body { -webkit-tap-highlight-color: transparent; }
     font: inherit;
 }
 
-.site-language-select { width: 130px; max-width: 130px; flex: 0 0 auto; cursor: pointer; }
 .rashi-search-input { width: min(100%, 420px); }
 .rashi-daily-card[hidden] { display: none; }
 
@@ -2649,7 +2647,6 @@ html, body { -webkit-tap-highlight-color: transparent; }
     .brand-logo { gap: 6px; font-size: 1.05rem; }
     .brand-logo-img { width: 34px; height: 32px; }
     .header-actions { gap: 7px; margin-left: auto; }
-    .site-language-select { width: 92px; max-width: 92px; min-height: 38px; padding: 6px 8px; font-size: 0.78rem; }
     .site-nav { top: 64px; max-height: calc(100dvh - 110px); overflow-y: auto; }
     .top-promo-bar { position: relative; }
     .top-promo-inner { justify-content: center; gap: 5px; padding: 2px 0; }
