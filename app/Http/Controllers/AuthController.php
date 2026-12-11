@@ -112,6 +112,8 @@ class AuthController extends Controller
             'city.in' => 'Please select a valid city from the list or use Auto-Detect Location.',
         ]);
 
+        $data['email'] = mb_strtolower(trim($data['email']));
+
         $cityState = null;
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
@@ -171,13 +173,14 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'email']]);
-        $user = User::where('email', $data['email'])->first();
+        $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
+        $email = mb_strtolower(trim($data['email']));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if ($user) {
             $token = Str::random(48);
             DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $user->email],
+                ['email' => $email],
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
@@ -204,16 +207,17 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        $record = DB::table('password_reset_tokens')->where('email', $data['email'])->first();
-        if (! $record || ! Hash::check($data['token'], $record->token)) {
+        $email = mb_strtolower(trim($data['email']));
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+        if (! $record || ! $record->created_at || now()->diffInMinutes($record->created_at) > 60 || ! Hash::check($data['token'], $record->token)) {
             return back()->withErrors(['email' => 'This password reset token is invalid or expired.']);
         }
 
-        User::where('email', $data['email'])->update([
+        User::whereRaw('LOWER(email) = ?', [$email])->update([
             'password_hash' => Hash::make($data['password']),
         ]);
 
-        DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
 
         return redirect()->route('login')->with('success', 'Your password has been updated. Please log in.');
     }

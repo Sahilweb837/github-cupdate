@@ -321,7 +321,19 @@ class LiveVideoController extends Controller
                 });
             }
 
-            $partner = $candidateQuery->orderBy('id')->lockForUpdate()->first();
+            $partner = $candidateQuery->where(function ($q) use ($fresh) {
+                $q->where('target_gender', 'everyone')
+                    ->orWhere('target_gender', $fresh->gender)
+                    ->orWhere('target_gender', 'female')->where('gender', 'other')
+                    ->orWhere('target_gender', 'male')->where('gender', 'other');
+            });
+            if ($fresh->target_gender !== 'everyone') {
+                $candidateQuery->where(function ($q) use ($fresh) {
+                    $q->where('gender', $fresh->target_gender)->orWhere('gender', 'other');
+                });
+            }
+
+            $partner = $candidateQuery->inRandomOrder()->lockForUpdate()->first();
 
             // If no exact region match after 6 seconds in queue, widen to global waiting peers
             if (! $partner && $fresh->country !== 'all' && $fresh->created_at && $fresh->created_at->lte(now()->subSeconds(6))) {
@@ -338,7 +350,18 @@ class LiveVideoController extends Controller
                         $q->whereNull('user_id')->orWhere('user_id', '!=', $excludeUserId);
                     });
                 }
-                $partner = $fallbackQuery->orderBy('id')->lockForUpdate()->first();
+                $fallbackQuery->where(function ($q) use ($fresh) {
+                    $q->where('target_gender', 'everyone')
+                        ->orWhere('target_gender', $fresh->gender)
+                        ->orWhere(function ($q) { $q->where('target_gender', 'female')->where('gender', 'other'); })
+                        ->orWhere(function ($q) { $q->where('target_gender', 'male')->where('gender', 'other'); });
+                });
+                if ($fresh->target_gender !== 'everyone') {
+                    $fallbackQuery->where(function ($q) use ($fresh) {
+                        $q->where('gender', $fresh->target_gender)->orWhere('gender', 'other');
+                    });
+                }
+                $partner = $fallbackQuery->inRandomOrder()->lockForUpdate()->first();
             }
             if (! $partner) {
                 return null;
