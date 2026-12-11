@@ -144,7 +144,21 @@
                         </span>
                     </div>
                 @empty
-                    <div class="chat-empty-note" id="chatEmptyNote">Say hello to {{ $activePartner->firstName() }} and suggest a coffee chat!</div>
+                    @if ($connectionRequest)
+                        <div class="chat-empty-note" id="chatEmptyNote">
+                            @if ($connectionRequest->sender_id === $me->id)
+                                You sent a connection request to {{ $activePartner->firstName() }}.
+                                <p>{{ $connectionRequest->message ?: 'Would you like to connect over coffee?' }}</p>
+                                <small>They can reply here to start the conversation.</small>
+                            @else
+                                {{ $activePartner->firstName() }} sent you a connection request.
+                                <p>{{ $connectionRequest->message ?: 'Would you like to connect over coffee?' }}</p>
+                                <small>Reply here to accept and start the conversation.</small>
+                            @endif
+                        </div>
+                    @else
+                        <div class="chat-empty-note" id="chatEmptyNote">Say hello to {{ $activePartner->firstName() }} and suggest a coffee chat!</div>
+                    @endif
                 @endforelse
             </div>
 

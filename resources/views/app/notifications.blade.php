@@ -21,6 +21,9 @@
             <div class="notif-body">
                 <strong>{{ $note->title }}</strong>
                 <p>{{ $note->content }}</p>
+                @if ($note->from_user_id && in_array($note->type, ['friend_request', 'match', 'message'], true))
+                    <a href="{{ route('app.messages', ['with' => $note->from_user_id]) }}" class="text-link">Open conversation</a>
+                @endif
             </div>
             <span class="muted-small">{{ $note->created_at?->diffForHumans() }}</span>
         </div>

@@ -223,7 +223,16 @@ class AppController extends Controller
         $activePartner = $partners->firstWhere('id', $activePartnerId) ?? $partners->first();
 
         $thread = collect();
+        $connectionRequest = null;
         if ($activePartner) {
+            $connectionRequest = ChatRequest::where(function ($query) use ($me, $activePartner) {
+                $query->where(function ($side) use ($me, $activePartner) {
+                    $side->where('user_id', $me->id)->where('sender_id', $activePartner->id);
+                })->orWhere(function ($side) use ($me, $activePartner) {
+                    $side->where('user_id', $activePartner->id)->where('sender_id', $me->id);
+                });
+            })->where('status', 'pending')->latest('created_at')->first();
+
             Message::where('sender_id', $activePartner->id)
                 ->where('receiver_id', $me->id)
                 ->where('is_read', false)
@@ -268,6 +277,7 @@ class AppController extends Controller
             'me' => $me,
             'partners' => $partners,
             'activePartner' => $activePartner,
+            'connectionRequest' => $connectionRequest,
             'thread' => $thread,
             'recentCalls' => $recentCalls,
             'lastMessages' => $lastMessages,
@@ -337,6 +347,14 @@ class AppController extends Controller
             'is_read' => false,
             'created_at' => now(),
         ]);
+
+        ChatRequest::where(function ($query) use ($me, $partner) {
+            $query->where(function ($side) use ($me, $partner) {
+                $side->where('user_id', $me->id)->where('sender_id', $partner->id);
+            })->orWhere(function ($side) use ($me, $partner) {
+                $side->where('user_id', $partner->id)->where('sender_id', $me->id);
+            });
+        })->where('status', 'pending')->update(['status' => 'accepted']);
 
         try {
             UserNotification::create([
