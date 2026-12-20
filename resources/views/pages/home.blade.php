@@ -88,6 +88,104 @@
     </div>
 </div>
 
+<section class="section-cream wm-bento02-section" aria-label="Real-Time CupDate Activity Bento">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow-text">LIVE ON CUPDATE · REAL-TIME ACTIVITY</span>
+            <h2 class="section-title">Real-Time Users, Safe Video &amp; Local Coffee Meetups</h2>
+        </div>
+
+        <div class="wm-bento02-grid">
+            <article class="wm-bento-card wm-span-2 wm-bento-metrics">
+                <div class="wm-metrics-head">
+                    <div>
+                        <span class="wm-label">Live Community Activity</span>
+                        <div class="wm-big-metric">
+                            <span data-live-visitors>{{ $liveStats['active_visitors'] }}</span>
+                            <small>active visitors right now</small>
+                        </div>
+                    </div>
+                    <div class="wm-live-pills">
+                        <span><strong data-live-members>{{ $liveStats['online_members'] }}</strong> Members Online</span>
+                        <span><strong data-live-video-active>{{ $liveStats['live_video_active'] }}</strong> In CupTV</span>
+                    </div>
+                </div>
+
+                <div class="wm-bar-chart" aria-hidden="true">
+                    @foreach ([38, 62, 48, 84, 58, 76, 44, 68, 54, 88, 60, 74] as $idx => $h)
+                        <div class="wm-bar" style="--h: {{ $h }}%; --d: {{ $idx * 0.08 }}s;"></div>
+                    @endforeach
+                </div>
+
+                <div class="wm-card-copy">
+                    <h3>Real-Time Discovery &amp; Free Chat</h3>
+                    <p>Live counts update directly from CupDate's session tracker with zero fake bots or paywalled matches.</p>
+                </div>
+            </article>
+
+            <article class="wm-bento-card wm-bento-safety">
+                <div class="wm-card-copy">
+                    <h3>Safety &amp; Moderation</h3>
+                    <p>Built for respectful, nudity-free daytime meetups and encrypted video calls.</p>
+                </div>
+
+                <div class="wm-status-panel">
+                    <div class="wm-status-head">
+                        <span>SAFETY GUARD</span>
+                        <span class="wm-status-live"><i class="wm-dot"></i> Active</span>
+                    </div>
+                    @foreach (['Anti-Nudity Filter', 'Encrypted WebRTC', '18+ Age Verification'] as $check)
+                        <div class="wm-status-row">
+                            <div class="wm-status-meta">
+                                <strong>{{ $check }}</strong>
+                                <span>On</span>
+                            </div>
+                            <div class="wm-seg-bar" aria-hidden="true">
+                                @for ($s = 0; $s < 10; $s++)
+                                    <i style="--d: {{ $s * 0.06 }}s;"></i>
+                                @endfor
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </article>
+
+            <article class="wm-bento-card wm-bento-photo">
+                <img src="{{ asset('images/garden-terrace-couple.jpg') }}" alt="Couple walking with coffee and pastries across a sunlit garden restaurant terrace" loading="lazy" decoding="async" class="wm-card-photo">
+                <div class="wm-photo-scrim"></div>
+                <div class="wm-card-copy is-light">
+                    <span class="wm-label-light">Daytime Restaurants &amp; Cafés</span>
+                    <h3>Sunlit Meetup Spots</h3>
+                    <p>Discover women-friendly coffeehouses, garden restaurants, and honest reviews.</p>
+                    <a href="{{ route('cafes.index') }}" class="wm-inline-link">Browse Café Reviews →</a>
+                </div>
+            </article>
+
+            <article class="wm-bento-card wm-span-2 wm-bento-cities">
+                <div class="wm-city-clusters" aria-label="Featured India and USA Dating Cities">
+                    <a href="{{ route('seo.city', 'dharamshala') }}" class="wm-city-chip">Dharamshala</a>
+                    <a href="{{ route('seo.city', 'kangra') }}" class="wm-city-chip">Kangra</a>
+                    <a href="{{ route('seo.himachal') }}" class="wm-city-chip">Himachal Pradesh</a>
+                    <a href="{{ route('seo.city', 'new-delhi') }}" class="wm-city-chip">New Delhi</a>
+                    <a href="{{ route('seo.city', 'kolkata') }}" class="wm-city-chip">West Bengal · Kolkata</a>
+                    <a href="{{ route('seo.city', 'mumbai') }}" class="wm-city-chip">Mumbai</a>
+                    <a href="{{ route('seo.city', 'bengaluru') }}" class="wm-city-chip">Bengaluru</a>
+                    <a href="{{ url('/usa/new-york.html') }}" class="wm-city-chip is-usa">New York · USA</a>
+                    <a href="{{ url('/usa/los-angeles.html') }}" class="wm-city-chip is-usa">Los Angeles · USA</a>
+                    <a href="{{ url('/usa/austin.html') }}" class="wm-city-chip is-usa">Austin · USA</a>
+                    <a href="{{ url('/usa/chicago.html') }}" class="wm-city-chip is-usa">Chicago · USA</a>
+                    <a href="{{ url('/usa/friend-tv.html') }}" class="wm-city-chip is-usa">Friend TV · USA</a>
+                </div>
+
+                <div class="wm-card-copy">
+                    <h3>India &amp; USA City Hubs + Online Free TV</h3>
+                    <p>{{ $totalSeoCities }}+ Indian &amp; global cities plus 56 dedicated USA `.html` guides covering coffee dates, CupTV / Friend TV, and free dating alternatives.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
 <section class="section-white">
     <div class="container">
         <div class="section-heading">
@@ -466,24 +564,24 @@
 
         <div class="nature-gallery-grid mt-24" aria-label="Sunlit Garden &amp; Nature Coffee Date Photography">
             <figure class="nature-gallery-card">
+                <img src="{{ asset('images/garden-terrace-couple.jpg') }}" alt="Couple walking with coffee and pastries at a sunlit garden restaurant terrace" loading="lazy" decoding="async">
+                <figcaption>
+                    <strong>Sunlit Garden Restaurants</strong>
+                    <span>Outdoor linen tables, warm pastries, and relaxed daytime dining together</span>
+                </figcaption>
+            </figure>
+            <figure class="nature-gallery-card">
+                <img src="{{ asset('images/cafe-table-meetups.jpg') }}" alt="Friends and couples gathered around a sunlit wooden cafe table with espresso cups and plants" loading="lazy" decoding="async">
+                <figcaption>
+                    <strong>Group Coffee Meetups</strong>
+                    <span>Real conversations around wooden café tables in Dharamshala, Delhi, Kolkata &amp; New York</span>
+                </figcaption>
+            </figure>
+            <figure class="nature-gallery-card">
                 <img src="{{ asset('images/hero-garden-couple.jpg') }}" alt="Couple strolling through a sunlit botanical garden cafe terrace with morning coffee" loading="lazy" decoding="async">
                 <figcaption>
                     <strong>Botanical Garden Coffee Walks</strong>
-                    <span>Quiet morning sunlight, green foliage, and unhurried conversation</span>
-                </figcaption>
-            </figure>
-            <figure class="nature-gallery-card">
-                <img src="{{ asset('images/hero-couple-walk.jpg') }}" alt="Couple smiling past fresh flowers at a sunny outdoor market" loading="lazy" decoding="async">
-                <figcaption>
-                    <strong>Outdoor Flower Market Strolls</strong>
-                    <span>Bright, public daytime venues across Dharamshala, Delhi, Kolkata &amp; New York</span>
-                </figcaption>
-            </figure>
-            <figure class="nature-gallery-card">
-                <img src="{{ asset('images/real-couple-delhi.jpg') }}" alt="Couple laughing over afternoon coffee at a sunlit outdoor garden table" loading="lazy" decoding="async">
-                <figcaption>
-                    <strong>Afternoon Garden Cafés</strong>
-                    <span>Share real moments and explore curated local restaurants, hotels &amp; roasteries</span>
+                    <span>Quiet morning sunlight, green foliage, and unhurried nature walks</span>
                 </figcaption>
             </figure>
         </div>
