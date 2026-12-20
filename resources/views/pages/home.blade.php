@@ -25,66 +25,53 @@
 @endpush
 
 @section('content')
-<section class="hero-section">
-    <div class="container hero-grid">
-        <div class="hero-copy">
-            <div class="eyebrow-pill">
+<section class="hero43-wrap" aria-label="CupDate Sunlit Coffee &amp; Garden Dating Hero">
+    <div class="hero43-bg" aria-hidden="true">
+        <img src="{{ asset('images/hero-garden-couple.jpg') }}" alt="Smiling couple walking with morning coffee through a sunlit botanical garden cafe terrace" fetchpriority="high" decoding="async">
+    </div>
+    <div class="hero43-scrim" aria-hidden="true"></div>
+
+    <div class="container hero43-inner">
+        <div class="hero43-upper">
+            <span class="hero43-eyebrow">
                 <x-icon name="coffee" class="cup-icon-xs" />
-                <span>100% FREE COFFEE DATES &amp; CUPTV LIVE VIDEO</span>
-            </div>
+                Free Forever Access ($0) · Coffee &amp; Garden Meetups · <strong data-live-visitors>{{ $liveStats['active_visitors'] }}</strong> Live Now
+            </span>
 
-            <h1 class="hero-title">{{ $headline }}</h1>
-            <p class="hero-subtitle">{{ $subheadline }}</p>
+            <h1 class="hero43-title">
+                <span class="hero43-line hero43-delay-1">{{ $headline }}</span>
+                <span class="hero43-line hero43-delay-2">Sunlit cafés, honest conversations &amp; CupTV video.</span>
+            </h1>
 
-            <div class="free-offer-banner">
-                <div>
-                    <strong>Free Forever Access ($0)</strong>
-                    <span>Free Chat, CupTV Live Video &amp; Moments - no paid paywall</span>
-                </div>
-                <a href="{{ auth()->check() ? route('app.discover') : route('register') }}" class="btn btn-pink btn-sm">
-                    {{ auth()->check() ? 'Open Free App' : 'Claim Free Access' }}
-                </a>
-            </div>
+            <p class="hero43-subtitle">{{ $subheadline }}</p>
 
-            <div class="hero-actions mt-16">
-                <a href="{{ auth()->check() ? route('app.discover') : route('register') }}" class="btn btn-pink">
-                    Join Now - 100% Free
+            <div class="hero43-actions">
+                <a href="{{ auth()->check() ? route('app.discover') : route('register') }}" class="hero43-cta">
+                    <span>{{ auth()->check() ? 'Open Free App' : 'Join Free ($0)' }}</span>
+                    <span aria-hidden="true">→</span>
                 </a>
-                <a href="{{ route('live-video.index') }}" class="btn btn-coffee">
-                    <x-icon name="video" class="cup-icon-xs" /> Start CupTV Live Video
+                <a href="{{ route('live-video.index') }}" class="hero43-secondary">
+                    <x-icon name="video" class="cup-icon-xs" />
+                    <span>Start CupTV Live Video</span>
                 </a>
-                <a href="{{ route('moments.index') }}" class="btn btn-outline">
-                    Share Moments
+                <a href="{{ route('cities') }}" class="hero43-secondary">
+                    <span>Explore Cities</span>
                 </a>
-            </div>
-
-            <div class="trust-pills" aria-label="Platform Trust Highlights">
-                <span><x-icon name="shield" class="cup-icon-xs" /> Anti-Nudity &amp; Anti-Spam</span>
-                <span><x-icon name="message" class="cup-icon-xs" /> Free Chat</span>
-                <span><x-icon name="video" class="cup-icon-xs" /> CupTV Free Video</span>
-                <span><x-icon name="heart" class="cup-icon-xs" /> <strong data-live-visitors>{{ $liveStats['active_visitors'] }}</strong> Live Now</span>
             </div>
         </div>
 
-        <div class="hero-visual">
-            <div class="hero-couple-showcase">
-                <div class="hero-couple-main">
-                    <img src="{{ asset('images/hero-couple-walk.jpg') }}" alt="Smiling couple walking arm in arm past fresh outdoor flowers on a weekend date" class="hero-couple-img" fetchpriority="high" decoding="async">
-                    <div class="hero-couple-caption">
-                        <strong>Real Connections, Not Endless Swipes</strong>
-                        <span>Free Coffee Dates · {{ $totalSeoCities }}+ Cities · Love &amp; Astrology</span>
-                    </div>
-                </div>
-                <div class="hero-couple-pair">
-                    <figure class="hero-couple-thumb">
-                        <img src="{{ asset('images/real-couple-shimla.jpg') }}" alt="Couple smiling beside a sunlit Himalayan wooden cafe window over warm coffee" loading="eager" decoding="async">
-                        <figcaption>Shimla &amp; Himachal Cafes</figcaption>
-                    </figure>
-                    <figure class="hero-couple-thumb">
-                        <img src="{{ asset('images/real-couple-delhi.jpg') }}" alt="Indian couple laughing over afternoon coffee at an outdoor garden cafe in New Delhi" loading="eager" decoding="async">
-                        <figcaption>Delhi, Mumbai &amp; Global</figcaption>
-                    </figure>
-                </div>
+        <div class="hero43-features" aria-label="CupDate Highlights">
+            <div class="hero43-feature-item">
+                <div class="hero43-icon-box"><x-icon name="coffee" class="cup-icon-xs" /></div>
+                <p>Free messaging, local café maps, and real daytime coffee dates across India &amp; USA.</p>
+            </div>
+            <div class="hero43-feature-item">
+                <div class="hero43-icon-box"><x-icon name="video" class="cup-icon-xs" /></div>
+                <p>CupTV double full-screen live video with zero coins and 1-tap screenshot abuse reporting.</p>
+            </div>
+            <div class="hero43-feature-item">
+                <div class="hero43-icon-box"><x-icon name="shield" class="cup-icon-xs" /></div>
+                <p>Mandatory 18+ age check, anti-nudity moderation, and private encrypted profiles.</p>
             </div>
         </div>
     </div>
@@ -472,9 +459,48 @@
             </article>
         </div>
         <div class="honest-story-card mt-24">
-            <span class="eyebrow-text">WHY CUPDATE IS THE BEST FREE ONLINE DATING WEBSITE</span>
+            <span class="eyebrow-text">SUNLIT GARDEN &amp; NATURE DATE INSPIRATION</span>
             <h2 class="card-title mt-8">Beyond Swipe-Only Apps Like Tinder: Real Coffee Dates &amp; Free Online Talk</h2>
             <p class="mt-8">Unlike paywalled swipe apps such as Tinder or Bumble that hide matches behind expensive subscriptions, <strong>CupDate (cupdate.in)</strong> is a 100% free online dating website built around real-world chemistry. Enjoy unlimited <strong>free online talk</strong>, instant <strong>CupTV online video calls</strong>, verified 18+ local profiles, and curated women-friendly café guides with embedded Google Maps across 200+ Indian and global cities.</p>
+        </div>
+
+        <div class="nature-gallery-grid mt-24" aria-label="Sunlit Garden &amp; Nature Coffee Date Photography">
+            <figure class="nature-gallery-card">
+                <img src="{{ asset('images/hero-garden-couple.jpg') }}" alt="Couple strolling through a sunlit botanical garden cafe terrace with morning coffee" loading="lazy" decoding="async">
+                <figcaption>
+                    <strong>Botanical Garden Coffee Walks</strong>
+                    <span>Quiet morning sunlight, green foliage, and unhurried conversation</span>
+                </figcaption>
+            </figure>
+            <figure class="nature-gallery-card">
+                <img src="{{ asset('images/hero-couple-walk.jpg') }}" alt="Couple smiling past fresh flowers at a sunny outdoor market" loading="lazy" decoding="async">
+                <figcaption>
+                    <strong>Outdoor Flower Market Strolls</strong>
+                    <span>Bright, public daytime venues across Dharamshala, Delhi, Kolkata &amp; New York</span>
+                </figcaption>
+            </figure>
+            <figure class="nature-gallery-card">
+                <img src="{{ asset('images/real-couple-delhi.jpg') }}" alt="Couple laughing over afternoon coffee at a sunlit outdoor garden table" loading="lazy" decoding="async">
+                <figcaption>
+                    <strong>Afternoon Garden Cafés</strong>
+                    <span>Share real moments and explore curated local restaurants, hotels &amp; roasteries</span>
+                </figcaption>
+            </figure>
+        </div>
+
+        <div class="cards-grid-3 mt-24">
+            <article class="minimal-card">
+                <h3 class="card-title">Best Dating Website in India</h3>
+                <p class="muted-small mt-8">Dedicated guides for <a href="{{ route('seo.city', 'dharamshala') }}" class="text-link">Dharamshala</a>, <a href="{{ route('seo.city', 'kangra') }}" class="text-link">Kangra</a>, <a href="{{ route('seo.himachal') }}" class="text-link">Himachal Pradesh</a>, <a href="{{ route('seo.city', 'new-delhi') }}" class="text-link">Delhi</a>, and <a href="{{ route('seo.city', 'kolkata') }}" class="text-link">West Bengal (Kolkata)</a> plus hundreds more Indian cities.</p>
+            </article>
+            <article class="minimal-card">
+                <h3 class="card-title">USA Coffee Dating &amp; Online Free TV</h3>
+                <p class="muted-small mt-8">Explore 56 dedicated USA pages including <a href="{{ url('/usa/best-coffee-dating-website.html') }}" class="text-link">USA Best Coffee Dating Website</a>, <a href="{{ url('/usa/usa-and-online-free-tv.html') }}" class="text-link">USA and Online Free TV</a>, <a href="{{ url('/usa/friend-tv.html') }}" class="text-link">Friend TV</a>, and <a href="{{ url('/usa/dating-websites-alternatives.html') }}" class="text-link">All Dating Alternatives</a>.</p>
+            </article>
+            <article class="minimal-card">
+                <h3 class="card-title">Dated Love Horoscope &amp; Local Venues</h3>
+                <p class="muted-small mt-8">Read today's date-stamped couple forecast with optional phone alerts on <a href="{{ route('daily-rashifal') }}" class="text-link">Daily Rashifal</a>, or browse couple-friendly restaurants and hotels on <a href="{{ route('cafes.index') }}" class="text-link">Café Reviews</a>.</p>
+            </article>
         </div>
     </div>
 </section>
