@@ -246,6 +246,8 @@
 </section>
 @endif
 
+<x-city-business-listings :cityName="$page['city'] ?? null" :stateName="$page['state'] ?? null" />
+
 @if (!empty($relatedCities))
 <section class="section-white">
     <div class="container">

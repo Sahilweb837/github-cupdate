@@ -6,6 +6,7 @@ use App\Data\CityCafes;
 use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Data\SeoGuides;
+use App\Data\SeoUsaPages;
 use App\Models\BlogPost;
 use App\Models\City;
 use App\Models\ContactMessage;
@@ -15,9 +16,11 @@ use App\Models\Moment;
 use App\Models\SiteSetting;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Services\HoroscopeApiService;
 use App\Services\LiveStatsService;
 use App\Services\SafetyModerationService;
 use App\Services\SeoService;
+use App\Support\LocaleHelper;
 use App\Support\SqlSafe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -186,12 +189,57 @@ class PublicController extends Controller
         $rashi = collect($allRashis)->firstWhere('slug', $cleanSlug);
         abort_unless($rashi !== null, 404);
 
+        $liveHoroscope = HoroscopeApiService::forSignToday($cleanSlug);
+
         return view('pages.rashifal-show', [
             'todayLabel' => now('Asia/Kolkata')->format('l, F j, Y'),
             'rashi' => $rashi,
+            'liveHoroscope' => $liveHoroscope,
             'signMeta' => $signs[$cleanSlug],
             'allRashis' => $allRashis,
         ]);
+    }
+
+    public function horoscopeApi(string $sign): JsonResponse
+    {
+        $cleanSign = strtolower(trim($sign));
+        $signs = SeoAstrology::signs();
+        abort_unless(isset($signs[$cleanSign]), 404);
+
+        return response()->json([
+            'ok' => true,
+            'horoscope' => HoroscopeApiService::forSignToday($cleanSign),
+        ]);
+    }
+
+    public function usaLanding(string $slug): View
+    {
+        $page = SeoUsaPages::findBySlug($slug);
+        abort_unless($page !== null, 404);
+
+        $relatedUsa = collect(SeoUsaPages::all())
+            ->reject(fn (array $item) => $item['slug'] === $page['slug'])
+            ->take(14)
+            ->values()
+            ->all();
+
+        return view('pages.usa-landing', [
+            'page' => $page,
+            'canonicalUrl' => SeoService::canonicalForPath('/usa/'.$page['slug'].'.html'),
+            'alternatives' => SeoUsaPages::alternativesMatrix(),
+            'relatedUsa' => $relatedUsa,
+        ]);
+    }
+
+    public function setLocale(Request $request, string $lang): RedirectResponse
+    {
+        $clean = strtolower(trim($lang));
+        $supported = array_keys(LocaleHelper::languages());
+        abort_unless(in_array($clean, $supported, true), 404);
+
+        $request->session()->put('cupdate_lang', $clean);
+
+        return back()->withCookie(cookie('cupdate_lang', $clean, 60 * 24 * 365));
     }
 
     public function astrologyShow(string $slug): View

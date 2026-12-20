@@ -6,6 +6,7 @@ use App\Data\CityCafes;
 use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Data\SeoGuides;
+use App\Data\SeoUsaPages;
 use App\Models\BlogPost;
 use App\Models\Moment;
 use Illuminate\Http\Request;
@@ -158,9 +159,6 @@ class SeoService
 
         $countryHubs = ['india', 'united-states', 'australia', 'united-kingdom', 'canada', 'new-zealand', 'europe', 'uae'];
         foreach (SeoCities::all() as $city) {
-            if (! in_array($city['slug'], $countryHubs, true) && ! CityCafes::hasCuratedListings($city['slug'])) {
-                continue;
-            }
             $loc = self::canonicalForPath('/dating-in/'.$city['slug']);
             if (! isset($seenLocs[$loc])) {
                 $seenLocs[$loc] = true;
@@ -168,7 +166,27 @@ class SeoService
                     'loc' => $loc,
                     'lastmod' => $today,
                     'changefreq' => 'weekly',
-                    'priority' => '0.85',
+                    'priority' => in_array($city['slug'], $countryHubs, true) ? '0.9' : '0.8',
+                ];
+            }
+        }
+
+        // Shops & Business Directory + 56 USA .html SEO pages
+        $shopLoc = self::canonicalForPath('/shops');
+        if (! isset($seenLocs[$shopLoc])) {
+            $seenLocs[$shopLoc] = true;
+            $entries[] = ['loc' => $shopLoc, 'lastmod' => $today, 'changefreq' => 'daily', 'priority' => '0.85'];
+        }
+
+        foreach (SeoUsaPages::all() as $usaPage) {
+            $loc = self::canonicalForPath('/usa/'.$usaPage['slug'].'.html');
+            if (! isset($seenLocs[$loc])) {
+                $seenLocs[$loc] = true;
+                $entries[] = [
+                    'loc' => $loc,
+                    'lastmod' => $today,
+                    'changefreq' => 'weekly',
+                    'priority' => $usaPage['kind'] === 'topic' ? '0.9' : '0.85',
                 ];
             }
         }

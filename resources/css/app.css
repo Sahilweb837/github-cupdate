@@ -2656,3 +2656,72 @@ html, body { -webkit-tap-highlight-color: transparent; }
     .live-visitor-pill { font-size: 0.68rem; padding: 2px 7px; }
     .site-header { top: 0; }
 }
+
+/* Shops Directory, USA Alternatives Table & Multi-Language Modal */
+.shop-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.shop-perk { font-size: 0.88rem; color: var(--pink-dark); background: var(--blush); padding: 6px 10px; border-radius: 6px; }
+.shop-review-item { padding: 8px 10px; background: var(--grey-light); border-radius: 6px; }
+.usa-matrix-wrap { overflow-x: auto; }
+.usa-alt-table { width: 100%; border-collapse: collapse; background: var(--white); border: 1.5px solid var(--ink); }
+.usa-alt-table th, .usa-alt-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+.usa-alt-table th { background: var(--pink-dark); color: #FFFFFF; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.usa-link-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.lang-float-btn {
+    position: fixed;
+    left: 14px;
+    bottom: 76px;
+    z-index: 950;
+    background: var(--ink);
+    color: #FFFFFF;
+    border: 1.5px solid var(--pink-dark);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--pink-dark);
+}
+@media (min-width: 769px) {
+    .lang-float-btn { bottom: 18px; }
+}
+.lang-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: rgba(20, 18, 21, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.lang-modal[hidden] { display: none; }
+.lang-modal-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--white);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-md);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 20px;
+}
+.lang-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+.lang-option-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--white);
+}
+.lang-option-card.is-active, .lang-option-card:hover {
+    border-color: var(--pink-dark);
+    background: var(--blush);
+}

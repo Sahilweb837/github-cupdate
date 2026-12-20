@@ -1890,4 +1890,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Multi-Language Selector Modal (First-visit popup + floating toggle)
+    const langModal = document.getElementById('cupdateLangModal');
+    const openLangBtn = document.getElementById('openLangModalBtn');
+    const closeLangBtn = document.getElementById('closeLangModalBtn');
+    if (langModal) {
+        const dismissLangModal = () => {
+            langModal.hidden = true;
+            try { localStorage.setItem('cupdate_lang_picked', '1'); } catch {}
+        };
+        openLangBtn?.addEventListener('click', () => {
+            langModal.hidden = false;
+        });
+        closeLangBtn?.addEventListener('click', dismissLangModal);
+        langModal.addEventListener('click', (e) => {
+            if (e.target === langModal) dismissLangModal();
+        });
+        langModal.querySelectorAll('[data-pick-lang]').forEach((el) => {
+            el.addEventListener('click', () => {
+                try { localStorage.setItem('cupdate_lang_picked', '1'); } catch {}
+            });
+        });
+        try {
+            if (!localStorage.getItem('cupdate_lang_picked')) {
+                setTimeout(() => {
+                    if (langModal.hidden) langModal.hidden = false;
+                }, 1400);
+            }
+        } catch {}
+    }
 });

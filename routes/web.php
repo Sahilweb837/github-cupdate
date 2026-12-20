@@ -8,6 +8,7 @@ use App\Http\Controllers\CafeReviewController;
 use App\Http\Controllers\LiveVideoController;
 use App\Http\Controllers\MomentController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\VideoCallController;
 use App\Http\Controllers\TranslationController;
 use Illuminate\Http\Request;
@@ -192,7 +193,21 @@ Route::controller(PublicController::class)->group(function () {
     Route::get('/tag/{any}', fn () => redirect()->to('/blog', 301))->where('any', '.*');
     Route::get('/category/{any}', fn () => redirect()->to('/blog', 301))->where('any', '.*');
     Route::get('/author/{any}', fn () => redirect()->to('/blog', 301))->where('any', '.*');
+
+    // USA 56 .html SEO Pages, Horoscope API & Multi-Language Switcher
+    Route::get('/usa/{slug}.html', 'usaLanding')->where('slug', '[A-Za-z0-9\-]+')->name('usa.html');
+    Route::get('/api/horoscope/{sign}', 'horoscopeApi')->where('sign', '[a-z]+')->name('api.horoscope');
+    Route::get('/locale/{lang}', 'setLocale')->where('lang', '[a-z]{2}')->name('locale.switch');
 });
+
+// Local Partner Business Model (/shops — Restaurants, Hotels & Cafes; No Header/Footer Links)
+Route::controller(ShopController::class)->prefix('shops')->name('shops.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->middleware('throttle:15,1')->name('store');
+    Route::post('/update', 'updateListing')->middleware('throttle:15,1')->name('update');
+    Route::post('/{listing}/reviews', 'storeReview')->middleware('throttle:20,1')->name('reviews.store');
+});
+Route::permanentRedirect('/list-your-business', '/shops#list-business');
 
 // OmeTV-Style Live Random Video Chat
 Route::controller(LiveVideoController::class)->prefix('live-video')->name('live-video.')->group(function () {
