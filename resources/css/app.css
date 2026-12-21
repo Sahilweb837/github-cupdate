@@ -30,7 +30,7 @@ body.cupdate-body {
     overflow-x: clip;
     font-family: var(--font-sans);
     color: var(--ink);
-    background: var(--cream);
+    background: var(--white);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
 }

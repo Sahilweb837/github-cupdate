@@ -34,14 +34,18 @@ class PublicController extends Controller
     public function home(Request $request, LiveStatsService $liveStats): View|RedirectResponse
     {
         $rawUri = (string) ($request->server('REQUEST_URI') ?: $request->getRequestUri());
-        if (str_starts_with($rawUri, '/index.php') && ($legacyCity = ($request->query('city') ?: $request->query('name')))) {
-            $rawSlug = Str::slug((string) $legacyCity);
-            $resolved = SeoCities::canonicalSlug($rawSlug);
-            if ($resolved) {
-                return redirect()->route('seo.city', ['slug' => $resolved], 301);
+        if (str_starts_with($rawUri, '/index.php')) {
+            if ($legacyCity = ($request->query('city') ?: $request->query('name'))) {
+                $rawSlug = Str::slug((string) $legacyCity);
+                $resolved = SeoCities::canonicalSlug($rawSlug);
+                if ($resolved) {
+                    return redirect()->route('seo.city', ['slug' => $resolved], 301);
+                }
+
+                return redirect()->route('cities', [], 301);
             }
 
-            return redirect()->route('cities', [], 301);
+            return redirect()->route('home', [], 301);
         }
 
         $filter = $request->query('filter', 'nearby');

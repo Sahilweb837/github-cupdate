@@ -91,7 +91,7 @@ Route::controller(PublicController::class)->group(function () {
 
         return redirect()->to($target.($qs ? '?'.$qs : ''), 301);
     })->where('any', '.*');
-    Route::any('/index.php/{any?}', function (Request $request, string $any = '') {
+    Route::match(['GET', 'HEAD'], '/index.php/{any?}', function (Request $request, string $any = '') {
         $target = '/'.ltrim($any, '/');
         if ($target === '/auth/google') {
             return redirect()->route('login', [], 301);
