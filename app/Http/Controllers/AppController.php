@@ -80,7 +80,7 @@ class AppController extends Controller
         ]);
     }
 
-    public function swipe(Request $request): JsonResponse|RedirectResponse
+    public function swipe(Request $request, SafetyModerationService $safety): JsonResponse|RedirectResponse
     {
         $me = $request->user();
         $data = $request->validate([
@@ -90,6 +90,32 @@ class AppController extends Controller
         ]);
 
         $target = User::findOrFail($data['target_id']);
+        $unavailable = $target->id === $me->id
+            || $target->status !== 'active'
+            || ! $target->profile_visible
+            || $target->isAdmin()
+            || UserBlock::where(function ($q) use ($me, $target) {
+                $q->where('blocker_id', $me->id)->where('blocked_id', $target->id);
+            })->orWhere(function ($q) use ($me, $target) {
+                $q->where('blocker_id', $target->id)->where('blocked_id', $me->id);
+            })->exists();
+
+        if ($unavailable) {
+            return $request->expectsJson()
+                ? response()->json(['error' => 'This profile is unavailable.'], 404)
+                : back()->withErrors(['target_id' => 'This profile is unavailable.']);
+        }
+
+        $note = trim((string) ($data['note'] ?? ''));
+        $noteCheck = $safety->screenText($note);
+        if (! $noteCheck['allowed'] || $noteCheck['flagged']) {
+            $reason = $noteCheck['reason'] ?: 'Connection requests cannot include external contact details or links.';
+
+            return $request->expectsJson()
+                ? response()->json(['error' => $reason], 422)
+                : back()->withErrors(['note' => $reason]);
+        }
+
         $swipeType = $data['action'] === 'request' ? 'superlike' : $data['action'];
 
         Swipe::updateOrCreate(
@@ -105,7 +131,7 @@ class AppController extends Controller
                 [
                     'sender_name' => $me->full_name,
                     'sender_avatar' => $me->avatarUrl(),
-                    'message' => $data['note'] ?? "Hi {$target->firstName()}, would love to connect over coffee!",
+                    'message' => $note !== '' ? $note : "Hi {$target->firstName()}, would love to connect over coffee!",
                     'status' => 'pending',
                     'created_at' => now(),
                 ]
@@ -125,25 +151,41 @@ class AppController extends Controller
                     ['created_at' => now()]
                 );
 
-                UserNotification::create([
-                    'user_id' => $target->id,
-                    'from_user_id' => $me->id,
-                    'type' => 'match',
-                    'title' => 'New CupDate Match!',
-                    'content' => "You and {$me->firstName()} both liked each other.",
-                    'is_read' => false,
-                    'created_at' => now(),
-                ]);
+                ChatRequest::where(function ($query) use ($me, $target) {
+                    $query->where(function ($side) use ($me, $target) {
+                        $side->where('user_id', $me->id)->where('sender_id', $target->id);
+                    })->orWhere(function ($side) use ($me, $target) {
+                        $side->where('user_id', $target->id)->where('sender_id', $me->id);
+                    });
+                })->where('status', 'pending')->update(['status' => 'accepted']);
+
+                try {
+                    UserNotification::create([
+                        'user_id' => $target->id,
+                        'from_user_id' => $me->id,
+                        'type' => 'match',
+                        'title' => 'New CupDate Match!',
+                        'content' => "You and {$me->firstName()} both liked each other.",
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
             } else {
-                UserNotification::create([
-                    'user_id' => $target->id,
-                    'from_user_id' => $me->id,
-                    'type' => 'friend_request',
-                    'title' => 'New Connection Request',
-                    'content' => "{$me->firstName()} from {$me->city} sent you a connection request.",
-                    'is_read' => false,
-                    'created_at' => now(),
-                ]);
+                try {
+                    UserNotification::create([
+                        'user_id' => $target->id,
+                        'from_user_id' => $me->id,
+                        'type' => 'friend_request',
+                        'title' => 'New Connection Request',
+                        'content' => "{$me->firstName()} from {$me->city} sent you a connection request.",
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
             }
         }
 
@@ -173,21 +215,44 @@ class AppController extends Controller
             ->unique()
             ->reject(fn ($id) => $blockedIds->contains($id));
 
-        if ($partnerIds->isEmpty()) {
-            $partners = User::whereNotIn('id', $blockedIds)
+        $partners = User::whereIn('id', $partnerIds)
+            ->where('status', 'active')
+            ->where('is_admin', false)
+            ->whereNotIn('role', User::ADMIN_ROLES)
+            ->get();
+
+        // The Discover Chat link may open a first conversation before a thread
+        // exists. Load that exact visible member instead of picking a random inbox contact.
+        $requestedPartnerId = (int) $request->query('with', 0);
+        if ($requestedPartnerId > 0 && ! $blockedIds->contains($requestedPartnerId) && ! $partners->contains('id', $requestedPartnerId)) {
+            $requestedPartner = User::query()
+                ->whereKey($requestedPartnerId)
                 ->where('status', 'active')
+                ->where('profile_visible', true)
                 ->where('is_admin', false)
-                ->take(8)
-                ->get();
-        } else {
-            $partners = User::whereIn('id', $partnerIds)->where('status', 'active')->get();
+                ->whereNotIn('role', User::ADMIN_ROLES)
+                ->first();
+
+            if ($requestedPartner) {
+                $partners->push($requestedPartner);
+            }
         }
 
-        $activePartnerId = (int) $request->query('with', $partners->first()?->id ?? 0);
-        $activePartner = $partners->firstWhere('id', $activePartnerId) ?? $partners->first();
+        $activePartner = $requestedPartnerId > 0
+            ? $partners->firstWhere('id', $requestedPartnerId)
+            : $partners->first();
 
         $thread = collect();
+        $connectionRequest = null;
         if ($activePartner) {
+            $connectionRequest = ChatRequest::where(function ($query) use ($me, $activePartner) {
+                $query->where(function ($side) use ($me, $activePartner) {
+                    $side->where('user_id', $me->id)->where('sender_id', $activePartner->id);
+                })->orWhere(function ($side) use ($me, $activePartner) {
+                    $side->where('user_id', $activePartner->id)->where('sender_id', $me->id);
+                });
+            })->where('status', 'pending')->latest('created_at')->first();
+
             Message::where('sender_id', $activePartner->id)
                 ->where('receiver_id', $me->id)
                 ->where('is_read', false)
@@ -232,6 +297,7 @@ class AppController extends Controller
             'me' => $me,
             'partners' => $partners,
             'activePartner' => $activePartner,
+            'connectionRequest' => $connectionRequest,
             'thread' => $thread,
             'recentCalls' => $recentCalls,
             'lastMessages' => $lastMessages,
@@ -248,10 +314,10 @@ class AppController extends Controller
             $q->where('blocker_id', $partner->id)->where('blocked_id', $me->id);
         })->exists();
 
-        if ($isBlocked) {
+        if ($isBlocked || $partner->id === $me->id || $partner->status !== 'active' || $partner->isAdmin()) {
             return $request->expectsJson()
-                ? response()->json(['error' => 'Cannot message blocked user.'], 403)
-                : back()->withErrors(['message' => 'Cannot message this user.']);
+                ? response()->json(['error' => 'This member is unavailable for messaging.'], 403)
+                : back()->withErrors(['message' => 'This member is unavailable for messaging.']);
         }
 
         $data = $request->validate([
@@ -302,15 +368,27 @@ class AppController extends Controller
             'created_at' => now(),
         ]);
 
-        UserNotification::create([
-            'user_id' => $partner->id,
-            'from_user_id' => $me->id,
-            'type' => 'message',
-            'title' => "New message from {$me->firstName()}",
-            'content' => $imagePath ? 'Sent a photo' : mb_strimwidth((string) $msg->message, 0, 80, '...'),
-            'is_read' => false,
-            'created_at' => now(),
-        ]);
+        ChatRequest::where(function ($query) use ($me, $partner) {
+            $query->where(function ($side) use ($me, $partner) {
+                $side->where('user_id', $me->id)->where('sender_id', $partner->id);
+            })->orWhere(function ($side) use ($me, $partner) {
+                $side->where('user_id', $partner->id)->where('sender_id', $me->id);
+            });
+        })->where('status', 'pending')->update(['status' => 'accepted']);
+
+        try {
+            UserNotification::create([
+                'user_id' => $partner->id,
+                'from_user_id' => $me->id,
+                'type' => 'message',
+                'title' => "New message from {$me->firstName()}",
+                'content' => $imagePath ? 'Sent a photo' : mb_strimwidth((string) $msg->message, 0, 80, '...'),
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -503,19 +581,36 @@ class AppController extends Controller
 
     public function profile(Request $request): View
     {
+        $interestOptions = collect();
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('interest_categories')) {
+                $interestOptions = InterestCategory::where('is_active', true)->orderBy('name')->get();
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
         return view('app.profile', [
             'me' => $request->user(),
             'cityGroups' => SeoCities::selectableGrouped(),
-            'interestOptions' => InterestCategory::where('is_active', true)->orderBy('name')->get(),
+            'interestOptions' => $interestOptions,
         ]);
     }
 
     public function updateProfile(Request $request): RedirectResponse
     {
         $me = $request->user();
+        $dbCities = [];
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
+                $dbCities = City::where('is_active', true)->pluck('name')->all();
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
         $validCities = array_values(array_unique(array_merge(
             SeoCities::validCityNames(),
-            City::where('is_active', true)->pluck('name')->all()
+            $dbCities
         )));
 
         $data = $request->validate([
@@ -544,11 +639,21 @@ class AppController extends Controller
             $avatarPath = 'uploads/avatars/'.$filename;
         }
 
+        $cityState = SeoCities::resolveStateByCityName($data['city']);
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
+                $cityState = City::where('name', $data['city'])->value('state') ?: $cityState;
+            }
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
         $hobbiesArr = array_values(array_filter(array_map('trim', explode(',', (string) ($data['hobbies'] ?? '')))));
 
-        $me->update([
+        $attributes = [
             'full_name' => $data['full_name'],
             'city' => $data['city'],
+            'state' => $cityState,
             'dob' => $data['dob'] ?? $me->dob,
             'gender' => $data['gender'],
             'preference' => $data['preference'],
@@ -558,7 +663,15 @@ class AppController extends Controller
             'hobbies' => json_encode($hobbiesArr),
             'profile_visible' => $request->boolean('profile_visible'),
             'avatar' => $avatarPath,
-        ]);
+        ];
+
+        foreach (['state', 'coffee_preference', 'interests', 'hobbies', 'profile_visible', 'avatar'] as $column) {
+            if (! \Illuminate\Support\Facades\Schema::hasColumn('users', $column)) {
+                unset($attributes[$column]);
+            }
+        }
+
+        $me->update($attributes);
 
         return back()->with('success', 'Your CupDate profile has been updated.');
     }

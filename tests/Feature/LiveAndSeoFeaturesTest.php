@@ -544,7 +544,7 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->get('/dating-in/patiala')
             ->assertStatus(200)
             ->assertSee('<link rel="canonical" href="https://cupdate.in/dating-in/patiala">', false)
-            ->assertSee('Best Coffee Date Cafés in Patiala')
+            ->assertSee('Find Coffee Shops in Patiala')
             ->assertSee('https://maps.google.com/maps?q=', false);
 
         // Sitemap XML has valid entries and no duplicate <loc>
@@ -634,7 +634,7 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertSee('CupTV: Free Online Talk &amp; Live Video Call', false)
             ->assertSee('FAQPage', false);
 
-        $this->assertStringContainsString('CupTV Free Online Talk', (string) file_get_contents(public_path('llms.txt')));
+        $this->assertStringContainsString('adults-only social discovery and coffee meetup platform', (string) file_get_contents(public_path('llms.txt')));
 
         // New USA, Europe, China & Australia city pages + global SEO blog guides
         foreach (['/dating-in/houston', '/dating-in/berlin', '/dating-in/shanghai', '/dating-in/beijing', '/dating-in/singapore', '/dating-in/gold-coast'] as $globalCity) {
@@ -684,5 +684,91 @@ class LiveAndSeoFeaturesTest extends TestCase
         $this->get('/unknown-legacy.php')->assertRedirect('/');
         $this->get('/wp-content/uploads/test.jpg')->assertRedirect('/');
         $this->get('/tag/dating')->assertRedirect('/blog');
+    }
+
+    public function test_shops_business_model_usa_html_pages_adsense_and_multilang_work(): void
+    {
+        // AdSense meta + Multi-language popup on homepage without adding /shops to header/footer
+        $home = $this->get('/');
+        $home->assertStatus(200)
+            ->assertSee('ca-pub-8277380491109901', false)
+            ->assertSee('cupdateLangModal', false)
+            ->assertDontSee(route('shops.index'), false);
+
+        // Create a Restaurant listing in Dharamshala
+        $this->post('/shops', [
+            'business_name' => 'Kangra Valley Bistro & Hotel',
+            'category' => 'Restaurant',
+            'city' => 'Dharamshala',
+            'address' => 'Jogibara Road, McLeod Ganj',
+            'description' => 'Sunlit terrace cafe and boutique couple-friendly stay overlooking the Dhauladhar range.',
+            'date_perk' => '15% off daytime coffee meetups',
+            'owner_email' => 'owner@kangravalley.in',
+        ])->assertRedirect();
+
+        $listing = \App\Models\BusinessListing::where('city', 'Dharamshala')->first();
+        $this->assertNotNull($listing);
+
+        // Update existing listing via manage token / owner email
+        $this->post('/shops/update', [
+            'listing_id' => $listing->id,
+            'owner_email' => 'owner@kangravalley.in',
+            'manage_token' => $listing->manage_token,
+            'category' => 'Hotel',
+            'city' => 'Dharamshala',
+            'address' => 'Upper Bhagsu Road, Dharamshala',
+            'description' => 'Updated boutique hotel and sunlit rooftop restaurant for daytime coffee dates.',
+            'date_perk' => '20% off first meetup coffee',
+        ])->assertRedirect();
+
+        $listing->refresh();
+        $this->assertSame('Hotel', $listing->category);
+
+        // Post a user review on the shop
+        $this->post(route('shops.reviews.store', $listing), [
+            'reviewer_name' => 'Ananya',
+            'rating' => 5,
+            'review_text' => 'Warm staff, peaceful mountain seating, and great espresso.',
+        ])->assertRedirect();
+
+        $this->assertSame(1, $listing->fresh()->review_count);
+
+        // Dharamshala city page shows contextual listing + List Your Business Online
+        $this->get('/dating-in/dharamshala')
+            ->assertStatus(200)
+            ->assertSee('Kangra Valley Bistro & Hotel')
+            ->assertSee('List Your Business Online');
+
+        // 50-60 USA .html SEO pages & Alternatives Matrix
+        $usaPages = \App\Data\SeoUsaPages::all();
+        $this->assertGreaterThanOrEqual(50, count($usaPages));
+        $this->assertLessThanOrEqual(60, count($usaPages));
+
+        foreach ([
+            '/usa/best-coffee-dating-website.html',
+            '/usa/usa-and-online-free-tv.html',
+            '/usa/friend-tv.html',
+            '/usa/dating-websites-alternatives.html',
+            '/usa/new-york.html',
+        ] as $usaUrl) {
+            $this->get($usaUrl)->assertStatus(200)->assertSee('CupDate');
+        }
+
+        // Sitemap contains USA .html pages, /shops, and key Indian city SEO hubs
+        $this->get('/sitemap.xml')
+            ->assertStatus(200)
+            ->assertSee('/usa/best-coffee-dating-website.html')
+            ->assertSee('/usa/friend-tv.html')
+            ->assertSee('/shops')
+            ->assertSee('/dating-in/dharamshala')
+            ->assertSee('/dating-in/kangra')
+            ->assertSee('/dating-in/kolkata');
+
+        // Language switcher + Dated Horoscope API
+        $this->get('/locale/hi')->assertRedirect()->assertCookie('cupdate_lang', 'hi');
+        $this->getJson('/api/horoscope/aries')
+            ->assertStatus(200)
+            ->assertJsonPath('ok', true)
+            ->assertJsonStructure(['horoscope' => ['date', 'sign', 'prediction']]);
     }
 }

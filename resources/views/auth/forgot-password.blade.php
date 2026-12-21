@@ -13,6 +13,9 @@
             @if (session('success'))
                 <div class="alert-success mt-16">{{ session('success') }}</div>
             @endif
+            @if ($errors->any())
+                <div class="alert-error mt-16">{{ $errors->first() }}</div>
+            @endif
             @if (session('reset_link'))
                 <div class="alert-info mt-16">
                     <strong>Reset Link:</strong> <a href="{{ session('reset_link') }}" class="text-link">Click here to reset password</a>
@@ -23,7 +26,7 @@
                 @csrf
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input id="email" name="email" type="email" required>
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required>
                 </div>
                 <button type="submit" class="btn btn-pink btn-full">Send Reset Link</button>
             </form>

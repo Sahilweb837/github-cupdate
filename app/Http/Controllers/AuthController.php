@@ -29,6 +29,7 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
+        $credentials['email'] = mb_strtolower(trim($credentials['email']));
 
         $user = User::where('email', $credentials['email'])->first();
 
@@ -50,7 +51,6 @@ class AuthController extends Controller
         $updates = [
             'is_online' => true,
             'last_active' => now(),
-            'last_login_date' => now()->toDateString(),
         ];
         if ($rehash) {
             $updates['password_hash'] = Hash::make($credentials['password']);
@@ -83,6 +83,8 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+
         $dbCities = [];
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('cities')) {
@@ -121,7 +123,7 @@ class AuthController extends Controller
         }
         $cityState = $cityState ?: SeoCities::resolveStateByCityName($data['city']);
 
-        $user = User::create([
+        $attributes = [
             'full_name' => $data['full_name'],
             'email' => $data['email'],
             'password_hash' => Hash::make($data['password']),
@@ -139,22 +141,36 @@ class AuthController extends Controller
             'profile_visible' => true,
             'is_online' => true,
             'last_active' => now(),
-        ]);
+        ];
 
-        UserNotification::create([
-            'user_id' => $user->id,
-            'type' => 'security',
-            'title' => 'Welcome to CupDate!',
-            'content' => 'Complete your profile photo and verify your email to earn a trusted badge.',
-            'is_read' => false,
-            'created_at' => now(),
-        ]);
+        // Optional profile fields were added in later migrations. Keep signup
+        // usable during a partial deployment while preserving core account data.
+        foreach (['state', 'coffee_preference', 'bio', 'interests', 'avatar', 'role', 'status', 'profile_visible', 'is_online', 'last_active'] as $column) {
+            if (! \Illuminate\Support\Facades\Schema::hasColumn('users', $column)) {
+                unset($attributes[$column]);
+            }
+        }
 
-        Auth::login($user);
+        $user = User::create($attributes);
+
+        try {
+            UserNotification::create([
+                'user_id' => $user->id,
+                'type' => 'security',
+                'title' => 'Welcome to CupDate!',
+                'content' => 'Complete your profile photo and verify your email to earn a trusted badge.',
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->forget('guest_mode');
 
-        return redirect()->route('app.profile')->with('success', 'Account created and saved! Add your photo or start discovering.');
+        return redirect()->route('app.profile')->with('success', 'Account created and you are now signed in. Add your photo or start discovering.');
     }
 
     public function continueAsGuest(Request $request): RedirectResponse
@@ -171,13 +187,14 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'email']]);
-        $user = User::where('email', $data['email'])->first();
+        $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
+        $email = mb_strtolower(trim($data['email']));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if ($user) {
             $token = Str::random(48);
             DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $user->email],
+                ['email' => $email],
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
@@ -204,16 +221,17 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        $record = DB::table('password_reset_tokens')->where('email', $data['email'])->first();
-        if (! $record || ! Hash::check($data['token'], $record->token)) {
+        $email = mb_strtolower(trim($data['email']));
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+        if (! $record || ! $record->created_at || now()->diffInMinutes($record->created_at) > 60 || ! Hash::check($data['token'], $record->token)) {
             return back()->withErrors(['email' => 'This password reset token is invalid or expired.']);
         }
 
-        User::where('email', $data['email'])->update([
+        User::whereRaw('LOWER(email) = ?', [$email])->update([
             'password_hash' => Hash::make($data['password']),
         ]);
 
-        DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
 
         return redirect()->route('login')->with('success', 'Your password has been updated. Please log in.');
     }

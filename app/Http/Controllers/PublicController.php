@@ -6,6 +6,7 @@ use App\Data\CityCafes;
 use App\Data\SeoAstrology;
 use App\Data\SeoCities;
 use App\Data\SeoGuides;
+use App\Data\SeoUsaPages;
 use App\Models\BlogPost;
 use App\Models\City;
 use App\Models\ContactMessage;
@@ -15,9 +16,11 @@ use App\Models\Moment;
 use App\Models\SiteSetting;
 use App\Models\SupportTicket;
 use App\Models\User;
+use App\Services\HoroscopeApiService;
 use App\Services\LiveStatsService;
 use App\Services\SafetyModerationService;
 use App\Services\SeoService;
+use App\Support\LocaleHelper;
 use App\Support\SqlSafe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -104,11 +107,11 @@ class PublicController extends Controller
         }
 
         $faqs = [
-            ['q' => 'Is CupDate a 100% free coffee and CupTV live video dating website?', 'a' => 'Yes. CupDate (cupdate.in) is free to join and use - creating a profile, discovering members across 200+ Indian & global cities, messaging, sharing Coffee Moments, and joining CupTV live video chats cost nothing.'],
-            ['q' => 'How does CupTV Live Video work?', 'a' => 'Open CupTV Live Video, choose your preference and region, and connect face-to-face via encrypted WebRTC with real online members. Tap Next anytime or use one-click safety reporting.'],
-            ['q' => 'Can girls and members share coffee moments on social media?', 'a' => 'Yes. Members can post verified Coffee Moments and share them cleanly to WhatsApp, Instagram, X, or Facebook with built-in anti-nudity and anti-spam safety screening.'],
-            ['q' => 'How can I find people nearby across India and the world?', 'a' => 'Use the Discover filters or explore our 200+ city & country pages from Himachal Pradesh, Delhi, Mumbai, Bengaluru, and Pune to global hubs without exposing your exact street location.'],
-            ['q' => 'How does CupDate prevent nudity, spam, and fake profiles?', 'a' => 'Every message, photo upload, and Coffee Moment passes through automated anti-spam and anti-nudity screening plus human moderator review, verification badges, and instant block/report tools.'],
+            ['q' => 'What is CupDate?', 'a' => 'CupDate is an adults-only social discovery platform with profile browsing, messaging, coffee meetup ideas, and optional browser video features. Local member availability varies.'],
+            ['q' => 'Is CupDate free to use?', 'a' => 'Core profile discovery and messaging are currently free. Check the app for current feature availability.'],
+            ['q' => 'How does CupTV Live Video work?', 'a' => 'Visit CupTV, allow camera and microphone access, choose a matching preference, and join the queue. A video match depends on another eligible member being available.'],
+            ['q' => 'How can I find local profiles?', 'a' => 'Use the Discover filters to search by city or interest. A city guide does not guarantee active members in that area.'],
+            ['q' => 'How can I report a safety concern?', 'a' => 'Use the available block and report controls or contact support. Reports are reviewed by the team; review times vary.'],
         ];
 
         return view('pages.home', [
@@ -125,7 +128,7 @@ class PublicController extends Controller
             'activeInterest' => $interestFilter,
             'faqs' => $faqs,
             'headline' => SiteSetting::getValue('homepage_headline', 'Meet Local People Over Coffee and Free Live Video.'),
-            'subheadline' => SiteSetting::getValue('homepage_subheadline', 'Verified profiles across India and global cities, free 1-to-1 messaging, CupTV live video chat, and community cafe reviews without paywalls.'),
+            'subheadline' => SiteSetting::getValue('homepage_subheadline', 'Profile discovery, messaging, coffee meetup ideas, and optional browser video for adults 18 and older. Local member availability varies.'),
             'coffeeHeading' => SiteSetting::getValue('coffee_section_heading', 'Less Swiping. More Real Coffee Dates - 100% Free.'),
         ]);
     }
@@ -190,12 +193,57 @@ class PublicController extends Controller
         $rashi = collect($allRashis)->firstWhere('slug', $cleanSlug);
         abort_unless($rashi !== null, 404);
 
+        $liveHoroscope = HoroscopeApiService::forSignToday($cleanSlug);
+
         return view('pages.rashifal-show', [
             'todayLabel' => now('Asia/Kolkata')->format('l, F j, Y'),
             'rashi' => $rashi,
+            'liveHoroscope' => $liveHoroscope,
             'signMeta' => $signs[$cleanSlug],
             'allRashis' => $allRashis,
         ]);
+    }
+
+    public function horoscopeApi(string $sign): JsonResponse
+    {
+        $cleanSign = strtolower(trim($sign));
+        $signs = SeoAstrology::signs();
+        abort_unless(isset($signs[$cleanSign]), 404);
+
+        return response()->json([
+            'ok' => true,
+            'horoscope' => HoroscopeApiService::forSignToday($cleanSign),
+        ]);
+    }
+
+    public function usaLanding(string $slug): View
+    {
+        $page = SeoUsaPages::findBySlug($slug);
+        abort_unless($page !== null, 404);
+
+        $relatedUsa = collect(SeoUsaPages::all())
+            ->reject(fn (array $item) => $item['slug'] === $page['slug'])
+            ->take(14)
+            ->values()
+            ->all();
+
+        return view('pages.usa-landing', [
+            'page' => $page,
+            'canonicalUrl' => SeoService::canonicalForPath('/usa/'.$page['slug'].'.html'),
+            'alternatives' => SeoUsaPages::alternativesMatrix(),
+            'relatedUsa' => $relatedUsa,
+        ]);
+    }
+
+    public function setLocale(Request $request, string $lang): RedirectResponse
+    {
+        $clean = strtolower(trim($lang));
+        $supported = array_keys(LocaleHelper::languages());
+        abort_unless(in_array($clean, $supported, true), 404);
+
+        $request->session()->put('cupdate_lang', $clean);
+
+        return back()->withCookie(cookie('cupdate_lang', $clean, 60 * 24 * 365));
     }
 
     public function astrologyShow(string $slug): View
@@ -247,6 +295,20 @@ class PublicController extends Controller
                         $q->where('city', $cityName)
                             ->orWhere('state', $stateName);
                     });
+                } elseif ($canonicalSlug !== 'india' && ! in_array($canonicalSlug, ['united-states', 'australia', 'united-kingdom', 'canada', 'new-zealand', 'europe'], true)) {
+                    $membersQuery->where('city', $cityName);
+                } else {
+                    $countryCode = match ($canonicalSlug) {
+                        'united-states' => 'US',
+                        'australia' => 'AU',
+                        'united-kingdom' => 'GB',
+                        'canada' => 'CA',
+                        'new-zealand' => 'NZ',
+                        default => null,
+                    };
+                    $countryCode
+                        ? $membersQuery->where('country', $countryCode)
+                        : $membersQuery->whereRaw('1 = 0');
                 }
                 $localMembers = $membersQuery
                     ->orderByDesc('is_online')
@@ -270,36 +332,64 @@ class PublicController extends Controller
             ->all();
 
         $page = [
-            'title' => "Free Coffee Dating, CupTV Live Video & Singles in {$cityName}, {$countryName} | CupDate",
-            'h1' => "Free Coffee Dating & CupTV Video in {$cityName}",
-            'description' => "Meet verified singles in {$cityName} ({$stateName}, {$countryName}) for free coffee dates, respectful chat, and CupTV live video on CupDate.",
+            'title' => "Meet People in {$cityName} | Coffee Dating & Social Discovery | CupDate",
+            'h1' => "Meet People in {$cityName}",
+            'description' => "Explore CupDate profile discovery, messaging, coffee meetup ideas, and browser video features for adults in {$cityName}, {$countryName}. Availability depends on active members and service access.",
             'city' => $city['slug'] === 'india' ? null : $cityName,
             'state' => $stateName,
             'country' => $countryName,
-            'intro' => "{$city['vibe']} across {$city['spot']}. CupDate connects genuine people in {$cityName} with 100% free messaging, free CupTV live video chat, and strict anti-nudity & anti-spam moderation.",
+            'intro' => "{$city['vibe']} across {$city['spot']}. CupDate is an adults-only platform for profile discovery, messaging, and optional browser video conversations. Local profiles and calls depend on active members, device support, and service availability.",
             'highlights' => [
-                "100% free dating & social discovery in {$cityName} - no paid subscription required",
-                'Real-time CupTV live video & 1-to-1 encrypted calls',
-                'Share Coffee Moments on WhatsApp, Instagram, and X with safety screening',
-                'Strict anti-nudity, anti-spam & profile verification protection',
+                "Browse profiles by city or interest in {$cityName}",
+                'Use messaging and browser video when those features are available',
+                'Block and report controls are available in the member app',
+                'Community rules prohibit nudity, harassment, scams, and spam',
             ],
             'ideas' => [
                 "Daytime coffee meetup around {$city['spot']}",
                 "Start with a 5-minute CupTV Live Video hello in {$cityName}",
                 'Share your favorite local café moment to spark real conversations',
             ],
-            'city_culture' => "Across {$cityName} ({$stateName}, {$countryName}), daytime coffeehouses around {$city['spot']} have become the natural way for verified 18+ singles, students, and remote professionals to meet respectfully. CupDate highlights genuine local profiles, community-reviewed women-friendly cafés, Love & Astrology compatibility guides, and free 1-to-1 encrypted video calls.",
+            'city_culture' => "This page combines CupDate feature information with general coffee meetup ideas around {$city['spot']}. Venue suggestions and map results are not guarantees or member reviews; confirm current details directly with each business. CupDate is intended for adults aged 18 and older.",
             'city_faqs' => [
-                ['q' => "Is dating in {$cityName} on CupDate really 100% free?", 'a' => "Yes. Creating your profile, browsing verified members in {$cityName}, messaging, joining CupTV live video, and reading {$cityName} café notes are all 100% free with zero paywalls."],
-                ['q' => "What are popular coffee date spots in {$cityName}?", 'a' => "Members frequently meet in bright daytime public spaces around {$city['spot']}."],
-                ['q' => "How does CupDate protect member safety and privacy in {$cityName}?", 'a' => 'CupDate enforces mandatory 18+ age verification, cryptographic password hashing, automated anti-spam/anti-nudity screening, and never discloses exact street coordinates.'],
-                ['q' => "Can I video chat or check compatibility before meeting in {$cityName}?", 'a' => "Yes. Use free CupTV or 1-to-1 browser video calls, play Truth or Dare icebreakers, or explore CupDate's Love & Astrology compatibility guides before planning a daytime meetup."],
+                ['q' => "What does CupDate cost in {$cityName}?", 'a' => "Core profile discovery and messaging are currently free. Local profiles and video matches depend on active members and service availability."],
+                ['q' => "What are popular coffee date spots in {$cityName}?", 'a' => "These are general area suggestions, not reports of where CupDate members meet. Confirm venue details before visiting."],
+                ['q' => "How does CupDate protect member safety and privacy in {$cityName}?", 'a' => 'CupDate is intended for adults 18 and older and provides block/report controls. Do not share your home address or private contact details with people you have just met.' ],
+                ['q' => "Can I video chat or check compatibility before meeting in {$cityName}?", 'a' => 'Browser video and compatibility features may be available; access depends on the service, device, and active members.'],
             ],
         ];
+
+        if ($canonicalSlug === 'united-states') {
+            $page['title'] = 'Coffee Dating & Social Discovery in the United States | CupDate';
+            $page['h1'] = 'Meet People Across the United States';
+            $page['description'] = 'Explore adult social discovery, messaging, coffee meetup ideas, and map searches for New York, Austin, Seattle, and other US cities on CupDate.';
+            $page['intro'] = 'CupDate offers profile discovery and messaging for adults, with optional browser video where available. Explore local coffee shop searches around major US city hubs; member availability varies by location.';
+            $page['city_culture'] = 'This US guide is a starting point for finding public coffee venues and learning about CupDate features. Map results are supplied by Google Maps and are not endorsements, member reviews, or confirmation that a business is open. Check current details with each venue.';
+            $page['city_faqs'] = [
+                ['q' => 'Can I use CupDate in the United States?', 'a' => 'You can create a profile and explore the service from the US. Local matches and video calls depend on active members, device support, and service availability.'],
+                ['q' => 'How do I find coffee shops for a first meetup?', 'a' => 'Use the map searches on this page to open current Google Maps results, then confirm hours and accessibility directly with the venue.'],
+                ['q' => 'Does CupDate charge for profile discovery?', 'a' => 'Core profile discovery and messaging are currently free. Feature availability can change; check the app for current details.'],
+            ];
+        } elseif ($canonicalSlug === 'australia') {
+            $page['title'] = 'Coffee Dating & Social Discovery in Australia | CupDate';
+            $page['h1'] = 'Meet People Across Australia';
+            $page['description'] = 'Explore adult social discovery, messaging, coffee meetup ideas, and map searches for Sydney, Melbourne, Brisbane, and other Australian cities on CupDate.';
+            $page['intro'] = 'CupDate offers profile discovery and messaging for adults, with optional browser video where available. Explore local coffee shop searches around Australian city hubs; member availability varies by location.';
+            $page['city_culture'] = 'This Australia guide is a starting point for finding public coffee venues and learning about CupDate features. Map results are supplied by Google Maps and are not endorsements, member reviews, or confirmation that a business is open. Check current details with each venue.';
+            $page['city_faqs'] = [
+                ['q' => 'Can I use CupDate in Australia?', 'a' => 'You can create a profile and explore the service from Australia. Local matches and video calls depend on active members, device support, and service availability.'],
+                ['q' => 'How do I find a local coffee shop?', 'a' => 'Use the map searches on this page to open current Google Maps results, then confirm hours and accessibility directly with the venue.'],
+                ['q' => 'Does CupDate charge for profile discovery?', 'a' => 'Core profile discovery and messaging are currently free. Feature availability can change; check the app for current details.'],
+            ];
+        }
+
+        $indexableCityPage = in_array($canonicalSlug, ['india', 'united-states', 'australia', 'united-kingdom', 'canada', 'new-zealand', 'europe', 'uae'], true)
+            || CityCafes::hasCuratedListings($canonicalSlug);
 
         return view('pages.seo-landing', [
             'slug' => $canonicalSlug,
             'page' => $page,
+            'indexableCityPage' => $indexableCityPage,
             'canonicalUrl' => SeoService::canonicalForPath('/dating-in/'.$canonicalSlug),
             'localMembers' => $localMembers,
             'datePlaces' => $datePlaces,
@@ -727,6 +817,7 @@ class PublicController extends Controller
             'privacy-policy' => 'Privacy Policy',
             'terms-and-conditions' => 'Terms & Conditions',
             'community-guidelines' => 'Community Guidelines',
+            'content-policy' => 'Content & Editorial Policy',
             'safety-center' => 'Safety Center',
         ];
 
@@ -747,37 +838,37 @@ class PublicController extends Controller
             'dating-in-himachal-pradesh' => [
                 'title' => 'Dating in Himachal Pradesh | Genuine Connections & Coffee Dates | CupDate',
                 'h1' => 'Dating in Himachal Pradesh Built on Real Conversations',
-                'description' => 'Meet verified singles and make genuine friends across Shimla, Dharamshala, Kangra, Mandi, Palampur, and Manali on CupDate.',
+                'description' => 'Explore adult social discovery, messaging, and coffee meetup ideas for Himachal Pradesh, including Shimla, Dharamshala, Kangra, Mandi, Palampur, and Manali.',
                 'city' => null,
                 'intro' => 'From quiet mountain cafés in McLeod Ganj to riverside evenings in Mandi and heritage walks in Shimla, CupDate brings thoughtful people across Himachal Pradesh together without endless random swiping.',
-                'highlights' => ['Verified profiles across 10+ Himachal towns', 'Free messaging and encrypted WebRTC video calls', 'Daytime coffee-date planning in public cafés'],
+                'highlights' => ['Browse profiles by city or interest where members are active', 'Message members and use browser video where available', 'Use block and report controls and follow public-meetup safety guidance'],
                 'ideas' => ['Afternoon pour-over along Mall Road, Shimla', 'Bookshop coffee in McLeod Ganj, Dharamshala', 'Tea-garden bakery meetup in Palampur'],
             ],
             'meet-singles-in-kangra' => [
                 'title' => 'Meet Singles in Kangra | Safe Friendship & Coffee Dates | CupDate',
                 'h1' => 'Meet Genuine Singles in Kangra Valley',
-                'description' => 'Connect with respectful, verified people in Kangra, Baijnath, and Palampur for friendship, meaningful relationships, and coffee dates.',
+                'description' => 'Explore social discovery and coffee meetup ideas for adults in Kangra, Baijnath, and Palampur.',
                 'city' => 'Kangra',
                 'intro' => 'Kangra blends peaceful valley mornings, Dhauladhar views, and close-knit communities. CupDate helps you meet people nearby who value sincerity, conversation, and unhurried coffee meetups.',
-                'highlights' => ['Local Kangra & Baijnath discovery filters', 'Strict zero-fake-profile community standards', 'Block, report, and privacy visibility controls'],
+                'highlights' => ['Browse profiles by city or interest where members are active', 'Community rules prohibit impersonation and scams', 'Block, report, and profile visibility controls'],
                 'ideas' => ['Sunset tea or espresso near Bir Billing landing site', 'Weekend café meetup overlooking Kangra Fort', 'Quiet bookstore conversation in nearby Palampur'],
             ],
             'meet-singles-in-dharamshala' => [
                 'title' => 'Meet Singles in Dharamshala & McLeod Ganj | CupDate',
                 'h1' => 'Meet Singles in Dharamshala Over Great Coffee',
-                'description' => 'Discover genuine people in Dharamshala and McLeod Ganj for coffee dates, mountain walks, and lasting connections on CupDate.',
+                'description' => 'Explore social discovery and coffee meetup ideas for adults in Dharamshala and McLeod Ganj.',
                 'city' => 'Dharamshala',
                 'intro' => 'With its vibrant café culture, mountain trails, and creative community, Dharamshala is made for meaningful conversation. Meet locals and long-term residents who prefer real connection over superficial swiping.',
-                'highlights' => ['Curated Dharamshala & McLeod Ganj café suggestions', 'Video call before meeting in person', 'Interest matching for trekking, books, and coffee'],
+                'highlights' => ['Browse profiles by city or interest where members are active', 'Use browser video where the service and devices support it', 'Explore map searches and general meetup ideas'],
                 'ideas' => ['Open-air balcony coffee at Illiterati Books & Cafe', 'Morning cappuccino in Naddi with Dhauladhar views', 'Midday bakery catch-up in Dharamshala town'],
             ],
             'meet-singles-in-mandi' => [
                 'title' => 'Meet Singles in Mandi | Genuine Local Connections | CupDate',
                 'h1' => 'Meet Genuine People in Mandi',
-                'description' => 'Find verified local singles and friends in Mandi, Himachal Pradesh for respectful chat, video calls, and coffee dates.',
+                'description' => 'Explore social discovery and coffee meetup ideas for adults in Mandi, Himachal Pradesh.',
                 'city' => 'Mandi',
                 'intro' => 'Known for its Beas riverside charm, historic temples, and growing campus community, Mandi has plenty of warm places for a relaxed first coffee. CupDate keeps discovery local, safe, and authentic.',
-                'highlights' => ['Mandi city & nearby valley filters', 'Free 1-to-1 chat and browser video calling', 'Safe daytime meetup guidance'],
+                'highlights' => ['Browse profiles by city or interest where members are active', 'Message members and use browser video where available', 'Use block and report controls and choose public meetup places'],
                 'ideas' => ['Evening coffee along Mandi Riverfront Road', 'Quiet café meetup near Seri Manch', 'Weekend coffee & photography walk by the Beas'],
             ],
             'coffee-date-ideas-in-himachal-pradesh' => [
@@ -793,6 +884,8 @@ class PublicController extends Controller
 
         abort_unless(isset($pages[$slug]), 404);
         $pageData = $pages[$slug];
+        $pageData['state'] = 'Himachal Pradesh';
+        $pageData['country'] = 'India';
 
         $localMembers = collect();
         $datePlaces = collect();
@@ -823,6 +916,7 @@ class PublicController extends Controller
         return view('pages.seo-landing', [
             'slug' => $slug,
             'page' => $pageData,
+            'indexableCityPage' => true,
             'canonicalUrl' => SeoService::canonicalForPath('/'.$slug),
             'localMembers' => $localMembers,
             'datePlaces' => $datePlaces,

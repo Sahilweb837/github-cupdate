@@ -56,10 +56,10 @@
             <span class="rashi-icon-badge"><x-rashi-icon :slug="$rashi['slug']" /></span>
             <div>
                 <span class="eyebrow-pill">{{ strtoupper($todayLabel) }} · {{ strtoupper($rashi['element']) }} ELEMENT</span>
-                <h1 class="page-title left mt-8">{{ $rashi['name'] }} ({{ $rashi['rashi'] }}) Today’s Rashifal</h1>
+                <h1 class="page-title left mt-8">{{ $rashi['name'] }} ({{ $rashi['rashi'] }}) Love &amp; Match Forecast for {{ $liveHoroscope['date'] ?? $todayLabel }}</h1>
             </div>
         </div>
-        <p class="page-subtitle left mt-12">{{ $rashi['love_forecast'] }}</p>
+        <p class="page-subtitle left mt-12">{{ $liveHoroscope['prediction'] ?? $rashi['love_forecast'] }}</p>
 
         <div class="hero-actions mt-20">
             <a href="{{ route('astrology.show', $rashi['pair_slug']) }}" class="btn btn-pink">Best Match Today: {{ $rashi['best_match_name'] }} →</a>

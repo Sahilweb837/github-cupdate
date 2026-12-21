@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -89,6 +89,7 @@
       gtag('js', new Date());
       gtag('config', 'G-L6T9PP7DW0');
     </script>
+    <meta name="google-adsense-account" content="ca-pub-8277380491109901">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
          crossorigin="anonymous"></script>
     @stack('head')
@@ -160,6 +161,7 @@
     <main id="mainContent">
         @yield('content')
     </main>
+    @stack('scripts')
 
     <footer class="site-footer">
         <div class="container footer-grid">
@@ -217,6 +219,7 @@
                     <li><a href="{{ route('contact') }}">Contact &amp; Support</a></li>
                     <li><a href="{{ route('privacy') }}">Privacy Policy</a></li>
                     <li><a href="{{ route('terms') }}">Terms &amp; Conditions</a></li>
+                    <li><a href="{{ route('content-policy') }}">Content &amp; Editorial Policy</a></li>
                     <li><a href="{{ route('safety-center') }}">Safety Center</a></li>
                 </ul>
             </div>
@@ -260,5 +263,34 @@
             <span>{{ auth()->check() ? 'App' : 'Join Free' }}</span>
         </a>
     </nav>
+
+    @php
+        $langOptions = \App\Support\LocaleHelper::languages();
+        $langUi = \App\Support\LocaleHelper::ui();
+        $currentLang = app()->getLocale();
+    @endphp
+    <button type="button" id="openLangModalBtn" class="lang-float-btn" aria-label="{{ $langUi['lang_btn'] }}">
+        {{ $langUi['lang_btn'] }}
+    </button>
+
+    <div id="cupdateLangModal" class="lang-modal" hidden role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+        <div class="lang-modal-card">
+            <div class="city-cafe-card-head">
+                <h2 id="langModalTitle">{{ $langUi['lang_title'] }}</h2>
+                <button type="button" id="closeLangModalBtn" class="btn btn-outline btn-xs" aria-label="Close">×</button>
+            </div>
+            <p class="muted-small mt-8">{{ $langUi['lang_sub'] }}</p>
+            <div class="lang-grid mt-16">
+                @foreach ($langOptions as $code => $opt)
+                    <a href="{{ route('locale.switch', ['lang' => $code]) }}"
+                       class="lang-option-card {{ $currentLang === $code ? 'is-active' : '' }}"
+                       data-pick-lang="{{ $code }}">
+                        <strong>{{ $opt['native'] }}</strong>
+                        <span class="muted-small">{{ $opt['name'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
 </body>
 </html>

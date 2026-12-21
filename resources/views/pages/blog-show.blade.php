@@ -38,4 +38,15 @@
         </div>
     </div>
 </article>
+
+@php
+    $blogCity = null;
+    foreach (['Dharamshala', 'Kangra', 'Shimla', 'Manali', 'Delhi', 'New Delhi', 'Kolkata', 'Mumbai', 'Bengaluru', 'Chandigarh', 'Pune', 'Jaipur', 'New York', 'Los Angeles', 'Chicago', 'Austin'] as $candidateCity) {
+        if (str_contains(strtolower($post->title.' '.$post->slug), strtolower($candidateCity))) {
+            $blogCity = $candidateCity;
+            break;
+        }
+    }
+@endphp
+<x-city-business-listings :cityName="$blogCity" />
 @endsection

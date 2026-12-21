@@ -4,6 +4,11 @@ namespace App\Data;
 
 class CityCafes
 {
+    public static function hasCuratedListings(string $slug): bool
+    {
+        return array_key_exists($slug, self::curatedCatalog());
+    }
+
     /**
      * Return curated coffee-date cafes with Google Maps queries for any city.
      *
@@ -76,50 +81,27 @@ class CityCafes
         string $spotHint
     ): array {
         $areas = self::extractAreas($spotHint, $cityName);
-        $currency = $countryName === 'India' ? '₹400–₹750 for two' : 'Mid-range · $$';
+        $suggestions = [];
 
-        $templates = [
-            [
-                'name' => "{$areas[0]} Roastery & Bakehouse",
-                'neighborhood' => "{$areas[0]}, {$cityName}",
-                'specialty' => 'Single-origin pour-over, hazelnut cappuccino & warm sourdough croissants',
-                'vibe' => 'Sunlit window tables, acoustic playlist & relaxed first-date seating',
-                'best_time' => '11:00 AM – 2:00 PM or 4:30 PM – 6:30 PM',
-                'price_range' => $currency,
-                'safety_note' => 'Bright daytime street-facing café with attentive staff and easy transit access.',
-                'rating' => '4.8',
-                'map_query' => "specialty coffee cafe near {$areas[0]}, {$cityName}, {$stateName}, {$countryName}",
-            ],
-            [
-                'name' => "The Courtyard Coffee House · {$cityName}",
-                'neighborhood' => ($areas[1] ?? $areas[0]).", {$cityName}",
-                'specialty' => 'Iced Vietnamese latte, masala chai & artisanal cheesecake',
-                'vibe' => 'Open-air garden corners with comfortable two-top tables for easy conversation',
-                'best_time' => '3:00 PM – 6:00 PM (Golden Hour)',
-                'price_range' => $currency,
-                'safety_note' => 'Popular public meetup hub, well-lit, women-friendly & unhurried atmosphere.',
-                'rating' => '4.7',
-                'map_query' => "best cafe in {$cityName}, {$stateName}, {$countryName}",
-            ],
-            [
-                'name' => 'Chapter & Cup Book Café',
-                'neighborhood' => ($areas[2] ?? "Central {$cityName}").", {$cityName}",
-                'specialty' => 'Cold brew tonic, flat white & light brunch bowls',
-                'vibe' => 'Quiet indie bookstore shelves, warm wooden booths & zero loud music',
-                'best_time' => '10:30 AM – 1:30 PM (Weekend Brunch)',
-                'price_range' => $currency,
-                'safety_note' => 'Calm daytime crowd ideal for first-time coffee dates and meaningful conversation.',
-                'rating' => '4.8',
-                'map_query' => "book cafe coffee shop {$cityName}, {$countryName}",
-            ],
-        ];
+        foreach (array_slice($areas, 0, 3) as $area) {
+            $suggestions[] = self::withMapUrls([
+                'name' => "Coffee shops near {$area}",
+                'neighborhood' => "{$area}, {$cityName}",
+                'specialty' => 'Use Google Maps to check current venues, menus, and opening hours.',
+                'vibe' => 'This is a location search, not a review of an individual business.',
+                'best_time' => 'Check current opening hours with the venue',
+                'price_range' => 'Prices vary by venue',
+                'safety_note' => 'For a first meetup, choose a busy public place and arrange your own transport.',
+                'rating' => '',
+                'is_search' => 'true',
+                'map_query' => $cityName === $countryName
+                    ? "coffee shops near {$area}, {$countryName}"
+                    : "coffee shops near {$area}, {$cityName}, {$stateName}, {$countryName}",
+            ], $cityName, $countryName);
+        }
 
-        return array_map(
-            fn (array $cafe): array => self::withMapUrls($cafe, $cityName, $countryName),
-            $templates
-        );
+        return $suggestions;
     }
-
     /**
      * @return list<string>
      */
@@ -143,7 +125,12 @@ class CityCafes
      */
     private static function curatedCatalog(): array
     {
-        return [
+        static $catalog = null;
+        if ($catalog !== null) {
+            return $catalog;
+        }
+
+        $catalog = [
             'shimla' => [
                 [
                     'name' => 'The Wake & Bake Café',
@@ -425,5 +412,7 @@ class CityCafes
                 ],
             ],
         ];
+
+        return $catalog;
     }
 }

@@ -1237,6 +1237,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const res = await fetch(omeApp.dataset.joinUrl, {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
                     body: JSON.stringify({
                         target_gender: document.getElementById('omeTargetGender')?.value || 'everyone',
@@ -1250,6 +1251,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     partnerLabel.textContent = res.status === 429
                         ? 'Too many skips — please wait a few seconds and tap Next Match.'
                         : 'Could not join video queue. Please tap Next Match to retry.';
+                    try {
+                        const errorData = await res.json();
+                        if (errorData.error || errorData.message) partnerLabel.textContent = errorData.error || errorData.message;
+                    } catch {
+                        if (res.status !== 429) partnerLabel.textContent = res.status === 419
+                            ? 'Your session expired. Refresh this page, then try again.'
+                            : `CupTV could not start (HTTP ${res.status}). Please retry shortly.`;
+                    }
                     nextBtn.disabled = false;
                     return;
                 }
@@ -1881,4 +1890,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // Multi-Language Selector Modal (First-visit popup + floating toggle)
+    const langModal = document.getElementById('cupdateLangModal');
+    const openLangBtn = document.getElementById('openLangModalBtn');
+    const closeLangBtn = document.getElementById('closeLangModalBtn');
+    if (langModal) {
+        const dismissLangModal = () => {
+            langModal.hidden = true;
+            try { localStorage.setItem('cupdate_lang_picked', '1'); } catch {}
+        };
+        openLangBtn?.addEventListener('click', () => {
+            langModal.hidden = false;
+        });
+        closeLangBtn?.addEventListener('click', dismissLangModal);
+        langModal.addEventListener('click', (e) => {
+            if (e.target === langModal) dismissLangModal();
+        });
+        langModal.querySelectorAll('[data-pick-lang]').forEach((el) => {
+            el.addEventListener('click', () => {
+                try { localStorage.setItem('cupdate_lang_picked', '1'); } catch {}
+            });
+        });
+        try {
+            if (!localStorage.getItem('cupdate_lang_picked')) {
+                setTimeout(() => {
+                    if (langModal.hidden) langModal.hidden = false;
+                }, 1400);
+            }
+        } catch {}
+    }
 });
