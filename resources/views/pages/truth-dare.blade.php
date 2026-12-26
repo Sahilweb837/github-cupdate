@@ -62,8 +62,21 @@
 </section>
 
 <section class="section-white">
-    <div class="container" data-truth-dare-app>
-        <div class="td-wheel-layout">
+    <div class="container" data-truth-dare-app data-auth="{{ auth()->check() ? '1' : '0' }}">
+        @guest
+            <div class="minimal-card mb-20" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:var(--blush-light);border-color:var(--border);">
+                <div>
+                    <strong style="color:var(--coffee-dark);">Log in to play Truth &amp; Dare online with friends</strong>
+                    <p class="muted-small" style="margin-top:4px;">Sign in or create a free CupDate account to spin the 4-player wheel, draw cards, and send custom prompts to friends.</p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <a href="{{ route('login') }}" class="btn btn-pink btn-sm">Log In to Play</a>
+                    <a href="{{ route('register') }}" class="btn btn-outline btn-sm">Join Free</a>
+                </div>
+            </div>
+        @endguest
+
+        <div class="td-wheel-layout @guest is-locked @endguest">
             <div class="td-wheel-panel">
                 <div class="panel-head-row">
                     <h2 class="card-title">1. Friend Group Wheel</h2>
@@ -85,9 +98,14 @@
                 </div>
 
                 <div class="td-action-row mt-12">
-                    <button type="button" class="btn btn-pink" id="tdSpinWheelBtn">Spin Wheel</button>
-                    <button type="button" class="btn btn-outline btn-sm" id="tdAddPlayerBtn">+ Add Name</button>
-                    <button type="button" class="btn btn-blush btn-sm" id="tdResetPlayersBtn">Reset 4 Names</button>
+                    @auth
+                        <button type="button" class="btn btn-pink" id="tdSpinWheelBtn">Spin Wheel</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="tdAddPlayerBtn">+ Add Name</button>
+                        <button type="button" class="btn btn-blush btn-sm" id="tdResetPlayersBtn">Reset 4 Names</button>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-pink">Log In to Spin Wheel</a>
+                        <a href="{{ route('register') }}" class="btn btn-outline btn-sm">Create Free Account</a>
+                    @endauth
                 </div>
             </div>
 
@@ -108,12 +126,18 @@
                 </article>
 
                 <div class="td-action-row">
-                    <button type="button" class="btn btn-pink" id="tdTruthBtn">Draw Truth</button>
-                    <button type="button" class="btn btn-coffee" id="tdDareBtn">Draw Dare</button>
-                    <button type="button" class="btn btn-outline" id="tdRandomBtn">Random Card</button>
-                    <button type="button" class="btn btn-blush" id="tdCopyBtn">Copy Prompt</button>
+                    @auth
+                        <button type="button" class="btn btn-pink" id="tdTruthBtn">Draw Truth</button>
+                        <button type="button" class="btn btn-coffee" id="tdDareBtn">Draw Dare</button>
+                        <button type="button" class="btn btn-outline" id="tdRandomBtn">Random Card</button>
+                        <button type="button" class="btn btn-blush" id="tdCopyBtn">Copy Prompt</button>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-pink">Log In to Draw Cards</a>
+                        <a href="{{ route('register') }}" class="btn btn-outline">Join Free</a>
+                    @endauth
                 </div>
 
+                @auth
                 <form id="tdCustomForm" class="td-custom-box mt-20">
                     <label for="tdCustomInput" class="card-title" style="font-size:1rem;">Write Your Own Custom Truth or Dare Message</label>
                     <p class="muted-small mt-8">Ask the chosen friend directly during your coffee meetup, road trip, or CupTV video call.</p>
@@ -126,13 +150,27 @@
                         <button type="submit" class="btn btn-pink btn-sm">Ask Now</button>
                     </div>
                 </form>
+                @else
+                <form id="tdCustomForm" action="{{ route('login') }}" method="GET" class="td-custom-box mt-20">
+                    <label for="tdCustomInput" class="card-title" style="font-size:1rem;">Write Your Own Custom Truth or Dare Message</label>
+                    <p class="muted-small mt-8">Log in to send custom Truth or Dare prompts to friends during your coffee meetup, road trip, or CupTV video call.</p>
+                    <div class="td-custom-controls mt-12">
+                        <select id="tdCustomType" aria-label="Custom prompt type" disabled>
+                            <option value="TRUTH">Custom Truth</option>
+                            <option value="DARE">Custom Dare</option>
+                        </select>
+                        <input type="text" id="tdCustomInput" placeholder="Log in to type a custom question or challenge..." maxlength="220" readonly>
+                        <button type="submit" class="btn btn-pink btn-sm">Log In to Ask</button>
+                    </div>
+                </form>
+                @endauth
             </div>
         </div>
 
         <div class="seo-columns-grid mt-24">
             <article class="minimal-card">
                 <h3 class="card-title">Play on CupTV Live Video</h3>
-                <p class="card-desc">Copy your spun prompt straight into CupTV Live Video or 1-to-1 chat to keep conversations lively.</p>
+                <p class="card-desc">Copy your spun prompt straight into CupTV Live Video or Messages to keep conversations lively.</p>
                 <a href="{{ route('live-video.index') }}" class="text-link mt-8">Try CupTV Random Video</a>
             </article>
             <article class="minimal-card">

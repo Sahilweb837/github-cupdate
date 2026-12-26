@@ -60,9 +60,6 @@
                     <a href="{{ route('live-video.index') }}" class="sidebar-link {{ request()->routeIs('live-video.*') ? 'is-active' : '' }}">
                         <x-icon name="video" class="cup-icon-sm" /> CupTV Live Video
                     </a>
-                    <a href="{{ route('app.video.index') }}" class="sidebar-link {{ request()->routeIs('app.video.*') ? 'is-active' : '' }}">
-                        <x-icon name="video" class="cup-icon-sm" /> 1-to-1 Video Call
-                    </a>
                     <a href="{{ route('moments.index') }}" class="sidebar-link {{ request()->routeIs('moments.*') ? 'is-active' : '' }}">
                         <x-icon name="heart" class="cup-icon-sm" /> Coffee Moments
                     </a>
@@ -104,18 +101,7 @@
                 <div class="alert-error" role="alert">{{ $errors->first() }}</div>
             @endif
 
-            <div id="incomingCallToast" class="incoming-call-banner" hidden>
-                <div class="incoming-call-info">
-                    <span class="pulse-dot"></span>
-                    <div>
-                        <strong id="incomingCallerName">Incoming video call</strong>
-                        <p id="incomingCallerSub">Tap to join on CupDate Video</p>
-                    </div>
-                </div>
-                <div class="incoming-call-actions">
-                    <a id="incomingJoinLink" href="{{ route('app.video.index') }}" class="btn btn-pink btn-xs">Answer</a>
-                </div>
-            </div>
+
 
             @yield('content')
         </main>

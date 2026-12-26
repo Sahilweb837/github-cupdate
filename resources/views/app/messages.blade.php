@@ -98,9 +98,6 @@
                 </div>
 
                 <div class="chat-header-tools">
-                    <a href="{{ route('app.video.index', ['with' => $activePartner->id]) }}" class="btn btn-pink btn-xs">
-                        <x-icon name="video" class="cup-icon-xs" /> Video Call
-                    </a>
                     <a href="{{ route('app.coffee-dates', ['partner' => $activePartner->id]) }}" class="btn btn-outline btn-xs">
                         <x-icon name="coffee" class="cup-icon-xs" /> Coffee Date
                     </a>
@@ -113,11 +110,6 @@
                         <button type="submit" class="btn btn-outline btn-xs" onclick="return confirm('Block this user?')">Block</button>
                     </form>
                 </div>
-            </div>
-
-            <div class="chat-safety-notice">
-                <x-icon name="shield" class="cup-icon-xs" />
-                <span>Anti-spam &amp; no-nudity protection active. Keep chats respectful.</span>
             </div>
 
             <div id="chatErrorBanner" class="chat-toast" hidden></div>
@@ -164,7 +156,7 @@
 
             <div class="chat-icebreakers">
                 <button type="button" class="icebreaker-chip js-icebreaker" data-msg="Hey {{ $activePartner->firstName() }}! Coffee sometime this week?">Coffee this week?</button>
-                <button type="button" class="icebreaker-chip js-icebreaker" data-msg="Hi! Want to do a quick 5-minute video hello?">5-min video hello?</button>
+                <button type="button" class="icebreaker-chip js-icebreaker" data-msg="Hi {{ $activePartner->firstName() }}! Want to grab coffee this weekend?">Coffee this weekend?</button>
                 <button type="button" class="icebreaker-chip js-icebreaker" data-msg="What is your favorite café in {{ $activePartner->city }}?">Favorite café?</button>
             </div>
 
@@ -176,7 +168,7 @@
 
             <form method="POST" action="{{ route('app.messages.send', $activePartner) }}" enctype="multipart/form-data" class="chat-composer" id="liveChatForm">
                 @csrf
-                <label class="attach-btn" title="Attach moderated image">
+                <label class="attach-btn" title="Attach photo">
                     <input type="file" name="image" id="chatImageInput" accept="image/jpeg,image/png,image/webp" hidden>
                     <span>+ Photo</span>
                 </label>

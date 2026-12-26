@@ -691,11 +691,12 @@ class LiveAndSeoFeaturesTest extends TestCase
 
     public function test_shops_business_model_usa_html_pages_adsense_and_multilang_work(): void
     {
-        // AdSense meta + Multi-language popup on homepage without adding /shops to header/footer
+        // AdSense meta on homepage without adding /shops to header/footer or language toggle popup
         $home = $this->get('/');
         $home->assertStatus(200)
             ->assertSee('ca-pub-8277380491109901', false)
-            ->assertSee('cupdateLangModal', false)
+            ->assertDontSee('cupdateLangModal', false)
+            ->assertDontSee('Choose Your Preferred Language', false)
             ->assertDontSee(route('shops.index'), false);
 
         // Create a Restaurant listing in Dharamshala

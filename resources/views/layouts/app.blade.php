@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,6 +22,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/cupdate-logo.svg') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/cupdate-logo.jpg') }}">
     <meta property="og:site_name" content="CupDate">
+    <meta property="og:locale" content="en_US">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="@yield('title', 'CupDate | Free CupTV Video and Coffee Dating')">
     <meta property="og:description" content="@yield('description', 'Meet verified people across India and global cities, chat free, use CupTV live video, and read cafe reviews.')">
@@ -271,34 +272,5 @@
             <span>{{ auth()->check() ? 'App' : 'Join Free' }}</span>
         </a>
     </nav>
-
-    @php
-        $langOptions = \App\Support\LocaleHelper::languages();
-        $langUi = \App\Support\LocaleHelper::ui();
-        $currentLang = app()->getLocale();
-    @endphp
-    <button type="button" id="openLangModalBtn" class="lang-float-btn" aria-label="{{ $langUi['lang_btn'] }}">
-        {{ $langUi['lang_btn'] }}
-    </button>
-
-    <div id="cupdateLangModal" class="lang-modal" hidden role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
-        <div class="lang-modal-card">
-            <div class="city-cafe-card-head">
-                <h2 id="langModalTitle">{{ $langUi['lang_title'] }}</h2>
-                <button type="button" id="closeLangModalBtn" class="btn btn-outline btn-xs" aria-label="Close">×</button>
-            </div>
-            <p class="muted-small mt-8">{{ $langUi['lang_sub'] }}</p>
-            <div class="lang-grid mt-16">
-                @foreach ($langOptions as $code => $opt)
-                    <a href="{{ route('locale.switch', ['lang' => $code]) }}"
-                       class="lang-option-card {{ $currentLang === $code ? 'is-active' : '' }}"
-                       data-pick-lang="{{ $code }}">
-                        <strong>{{ $opt['native'] }}</strong>
-                        <span class="muted-small">{{ $opt['name'] }}</span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </div>
 </body>
 </html>
