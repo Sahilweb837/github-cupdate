@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Coffee Date Table Scene">
+  <rect width="640" height="400" rx="24" fill="#FFFDFB"/>
+  <rect x="24" y="24" width="592" height="352" rx="18" fill="#FDF4F6" stroke="#EADFD7" stroke-width="2"/>
+  <!-- Sunlit window arch -->
+  <path d="M220 260 V130 A100 100 0 0 1 420 130 V260 Z" fill="#FFFFFF" stroke="#EADFD7" stroke-width="2"/>
+  <line x1="320" y1="30" x2="320" y2="260" stroke="#EADFD7" stroke-width="2"/>
+  <line x1="220" y1="150" x2="420" y2="150" stroke="#EADFD7" stroke-width="2"/>
+  <!-- Wooden cafe table -->
+  <rect x="110" y="260" width="420" height="22" rx="11" fill="#54372D"/>
+  <rect x="305" y="282" width="30" height="72" rx="6" fill="#3B241C"/>
+  <rect x="245" y="346" width="150" height="12" rx="6" fill="#54372D"/>
+  <!-- Left coffee cup -->
+  <path d="M185 224 h58 v18 a18 18 0 0 1 -18 18 h-22 a18 18 0 0 1 -18 -18 z" fill="#8C2543"/>
+  <path d="M243 230 c10 0 12 14 0 18" fill="none" stroke="#8C2543" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="214" cy="224" rx="29" ry="5" fill="#FFFFFF" stroke="#8C2543" stroke-width="2.5"/>
+  <!-- Right coffee cup -->
+  <path d="M397 224 h58 v18 a18 18 0 0 1 -18 18 h-22 a18 18 0 0 1 -18 -18 z" fill="#54372D"/>
+  <path d="M397 230 c-10 0 -12 14 0 18" fill="none" stroke="#54372D" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="426" cy="224" rx="29" ry="5" fill="#FFFFFF" stroke="#54372D" stroke-width="2.5"/>
+  <!-- Floating heart steam between cups -->
+  <path d="M320 218 C320 206 300 198 300 184 C300 175 308 170 315 174 C318 176 320 179 320 182 C320 179 322 176 325 174 C332 170 340 175 340 184 C340 198 320 206 320 218 Z" fill="#8C2543"/>
+</svg>

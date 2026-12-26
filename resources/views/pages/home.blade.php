@@ -33,29 +33,27 @@
 
     <div class="container hero43-inner">
         <div class="hero43-upper">
-            <span class="hero43-eyebrow">
+            <p class="hero43-eyebrow">
                 <x-icon name="coffee" class="cup-icon-xs" />
-                Free Forever Access ($0) · Coffee &amp; Garden Meetups · <strong data-live-visitors>{{ $liveStats['active_visitors'] }}</strong> Live Now
-            </span>
+                Free forever, no subscriptions, <strong data-live-visitors>{{ $liveStats['active_visitors'] }}</strong> online now
+            </p>
 
             <h1 class="hero43-title">
-                <span class="hero43-line hero43-delay-1">{{ $headline }}</span>
-                <span class="hero43-line hero43-delay-2">Sunlit cafés, honest conversations &amp; CupTV video.</span>
+                {{ $headline }} Sunlit cafés, honest conversations &amp; CupTV video.
             </h1>
 
             <p class="hero43-subtitle">{{ $subheadline }}</p>
 
             <div class="hero43-actions">
                 <a href="{{ auth()->check() ? route('app.discover') : route('register') }}" class="hero43-cta">
-                    <span>{{ auth()->check() ? 'Open Free App' : 'Join Free ($0)' }}</span>
-                    <span aria-hidden="true">→</span>
+                    <span>{{ auth()->check() ? 'Open free app' : 'Join free' }}</span>
                 </a>
                 <a href="{{ route('live-video.index') }}" class="hero43-secondary">
                     <x-icon name="video" class="cup-icon-xs" />
-                    <span>Start CupTV Live Video</span>
+                    <span>Start video chat</span>
                 </a>
                 <a href="{{ route('cities') }}" class="hero43-secondary">
-                    <span>Explore Cities</span>
+                    <span>Browse cities</span>
                 </a>
             </div>
         </div>

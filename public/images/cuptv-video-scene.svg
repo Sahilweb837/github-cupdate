@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="CupTV Live Video Coffee Chat Scene">
+  <rect width="640" height="400" rx="24" fill="#FFFDFB"/>
+  <rect x="24" y="24" width="592" height="352" rx="18" fill="#FDF4F6" stroke="#EADFD7" stroke-width="2"/>
+  <!-- Video frame -->
+  <rect x="130" y="64" width="380" height="236" rx="18" fill="#FFFFFF" stroke="#8C2543" stroke-width="3"/>
+  <rect x="148" y="82" width="344" height="170" rx="12" fill="#FFFDFB" stroke="#EADFD7" stroke-width="1.5"/>
+  <!-- Friendly portrait silhouette -->
+  <circle cx="320" cy="146" r="32" fill="#8C2543"/>
+  <path d="M266 232 c0 -28 24 -46 54 -46 s54 18 54 46" fill="#54372D"/>
+  <!-- Live badge -->
+  <rect x="164" y="96" width="76" height="26" rx="13" fill="#8C2543"/>
+  <circle cx="180" cy="109" r="4.5" fill="#FFFFFF"/>
+  <!-- Call control pills -->
+  <circle cx="280" cy="276" r="14" fill="#FDF4F6" stroke="#8C2543" stroke-width="2"/>
+  <circle cx="320" cy="276" r="16" fill="#8C2543"/>
+  <circle cx="360" cy="276" r="14" fill="#FDF4F6" stroke="#54372D" stroke-width="2"/>
+</svg>
