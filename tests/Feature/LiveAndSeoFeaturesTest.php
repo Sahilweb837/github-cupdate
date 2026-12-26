@@ -775,4 +775,71 @@ class LiveAndSeoFeaturesTest extends TestCase
             ->assertJsonPath('ok', true)
             ->assertJsonStructure(['horoscope' => ['date', 'sign', 'prediction']]);
     }
+
+    public function test_password_reset_email_template_and_message_send_poll_work(): void
+    {
+        $user = User::create([
+            'email' => 'resetme@cupdate.in',
+            'password_hash' => Hash::make('oldpass123'),
+            'full_name' => 'Rohan Verma',
+            'dob' => '1998-06-15',
+            'gender' => 'male',
+            'preference' => 'female',
+            'city' => 'Shimla',
+            'status' => 'active',
+        ]);
+
+        $this->get('/forgot-password')
+            ->assertStatus(200)
+            ->assertSee('forgotPasswordForm', false)
+            ->assertSee('sendPasswordResetEmail', false);
+
+        $res = $this->post('/forgot-password', ['email' => 'resetme@cupdate.in']);
+        $res->assertRedirect();
+        $resetLink = session('reset_link');
+        $this->assertNotEmpty($resetLink);
+
+        $parsedQuery = [];
+        parse_str((string) parse_url($resetLink, PHP_URL_QUERY), $parsedQuery);
+        $pathParts = explode('/', trim((string) parse_url($resetLink, PHP_URL_PATH), '/'));
+        $token = end($pathParts);
+
+        $this->get($resetLink)
+            ->assertStatus(200)
+            ->assertSee('resetPasswordForm', false);
+
+        $this->post('/reset-password', [
+            'token' => $token,
+            'email' => $parsedQuery['email'] ?? 'resetme@cupdate.in',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ])->assertRedirect('/login');
+
+        $user->refresh();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('newpass123', (string) $user->password_hash));
+
+        // Messaging send & poll JSON flow
+        $partner = User::create([
+            'email' => 'partner@cupdate.in',
+            'password_hash' => Hash::make('partner123'),
+            'full_name' => 'Ananya Kapoor',
+            'dob' => '1999-09-20',
+            'gender' => 'female',
+            'preference' => 'male',
+            'city' => 'Shimla',
+            'status' => 'active',
+        ]);
+
+        $sendRes = $this->actingAs($user)->postJson(route('app.messages.send', $partner), [
+            'message' => 'Hey! Coffee at 5 PM?',
+        ]);
+        $sendRes->assertStatus(200)
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('message.body', 'Hey! Coffee at 5 PM?');
+
+        $pollRes = $this->actingAs($partner)->getJson(route('app.messages.poll', $user).'?after=0');
+        $pollRes->assertStatus(200)
+            ->assertJsonCount(1, 'messages')
+            ->assertJsonPath('messages.0.body', 'Hey! Coffee at 5 PM?');
+    }
 }

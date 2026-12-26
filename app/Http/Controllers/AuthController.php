@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -198,11 +199,35 @@ class AuthController extends Controller
                 ['token' => Hash::make($token), 'created_at' => now()]
             );
 
-            return back()->with('reset_link', route('password.reset', ['token' => $token, 'email' => $user->email]))
-                ->with('success', 'Password reset link generated! Use the verification link below to set a new password.');
+            $resetUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
+            $mailSent = false;
+
+            try {
+                Mail::send('emails.password-reset', [
+                    'user' => $user,
+                    'resetUrl' => $resetUrl,
+                ], function ($message) use ($user) {
+                    $message->to($user->email, $user->full_name)
+                        ->subject('Reset Your CupDate Password');
+                });
+                $mailSent = true;
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+
+            $mailer = (string) config('mail.default', 'log');
+            $flash = back()->with('success', $mailSent
+                ? 'We sent a password reset email to '.$user->email.'. Please check your inbox and spam folder.'
+                : 'Password reset link generated! Use the verification link below to set a new password.');
+
+            if (! $mailSent || in_array($mailer, ['log', 'array'], true) || app()->environment(['local', 'testing'])) {
+                $flash->with('reset_link', $resetUrl);
+            }
+
+            return $flash;
         }
 
-        return back()->with('success', 'If that email exists in CupDate, a password reset link has been prepared.');
+        return back()->with('success', 'If that email exists in CupDate, a password reset email has been sent.');
     }
 
     public function showResetPassword(Request $request, string $token): View

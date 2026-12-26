@@ -660,6 +660,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (previewBar) previewBar.hidden = true;
         });
 
+        const updateActiveThreadPreview = (previewText) => {
+            const activeThread = document.querySelector('.thread-item.is-active');
+            if (!activeThread) return;
+            const previewEl = activeThread.querySelector('.thread-preview');
+            if (previewEl && previewText) {
+                previewEl.textContent = previewText.length > 34 ? `${previewText.slice(0, 34)}...` : previewText;
+            }
+            activeThread.querySelector('.unread-badge')?.remove();
+        };
+
         chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const text = (chatInput?.value || '').trim();
@@ -692,19 +702,33 @@ document.addEventListener('DOMContentLoaded', () => {
                         body: JSON.stringify({ message: text }),
                     });
                 }
-                const data = await res.json();
+
+                if (res.status === 419) {
+                    showChatError('Session expired. Please refresh the page to continue chatting.');
+                    return;
+                }
+
+                const isJson = (res.headers.get('content-type') || '').includes('application/json');
+                const data = isJson ? await res.json() : {};
+
                 if (res.ok && data.ok) {
-                    if (chatInput) chatInput.value = '';
+                    if (chatInput) {
+                        chatInput.value = '';
+                        chatInput.focus();
+                    }
                     if (chatImageInput) chatImageInput.value = '';
                     if (previewBar) previewBar.hidden = true;
                     lastId = Math.max(lastId, Number(data.message.id));
                     chatFeed.setAttribute('data-last-id', String(lastId));
                     appendMessage({ ...data.message, is_me: true });
+                    updateActiveThreadPreview(data.message.body || 'Photo');
                 } else if (data.error) {
                     showChatError(data.error);
                 } else if (data.errors) {
                     const firstErr = Object.values(data.errors).flat()[0];
                     if (firstErr) showChatError(String(firstErr));
+                } else {
+                    showChatError('Unable to send message right now. Please try again.');
                 }
             } catch {
                 showChatError('Could not send message. Please check your connection.');
@@ -739,7 +763,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (statusEl && data.partner_status) statusEl.textContent = data.partner_status;
                 (data.messages || []).forEach((m) => {
                     lastId = Math.max(lastId, Number(m.id));
-                    if (!m.is_me) appendMessage(m);
+                    chatFeed.setAttribute('data-last-id', String(lastId));
+                    if (!m.is_me) {
+                        appendMessage(m);
+                        updateActiveThreadPreview(m.body || 'Photo');
+                    }
                 });
             } catch {
                 // ignore network hiccup

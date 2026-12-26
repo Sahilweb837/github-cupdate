@@ -101,6 +101,26 @@
     <meta name="google-adsense-account" content="ca-pub-8277380491109901">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
          crossorigin="anonymous"></script>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyANseXnR-JENWjiG7lLGVrnOZ6yWkLg294",
+        authDomain: "test-41138.firebaseapp.com",
+        projectId: "test-41138",
+        storageBucket: "test-41138.firebasestorage.app",
+        messagingSenderId: "262263158531",
+        appId: "1:262263158531:web:1a0bbaa7efdfbdf65e1b36",
+        measurementId: "G-LY6NHTE2KV"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      window.cupFirebaseApp = app;
+      try {
+        getAnalytics(app);
+      } catch (e) {}
+    </script>
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
