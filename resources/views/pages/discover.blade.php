@@ -1,36 +1,35 @@
 @extends('layouts.app')
 
 @section('title', 'Discover Genuine People | CupDate')
-@section('description', 'Explore verified profiles across Shimla, Dharamshala, Kangra, Mandi, and Himachal Pradesh on CupDate.')
+@section('description', 'Explore verified 18+ singles for free coffee dates and CupTV live video across India, Singapore, USA, Europe, and global cities on CupDate.')
 
 @section('content')
 <section class="page-hero section-cream">
     <div class="container">
-        <span class="eyebrow-text">DISCOVER</span>
-        <h1 class="page-title left">Meet genuine people across Himachal Pradesh</h1>
-        <p class="page-subtitle left">Filter by city, shared interests, or activity. Create a free account to send requests, chat, or video call.</p>
+        <h1 class="page-title left">Discover people for a coffee date</h1>
+        <p class="page-subtitle left">Filter by city or shared interests. Create a free account to message, send a coffee date request, or start CupTV live video.</p>
 
-        <form method="GET" action="{{ route('public.discover') }}" class="discover-filter-form">
+        <form method="GET" action="{{ route('public.discover') }}" class="discover-filter-form mt-20">
             <input type="search" name="q" value="{{ request('q') }}" placeholder="Search by name, city, or bio...">
-            <select name="city">
+            <select name="city" aria-label="Filter by city">
                 <option value="">All Cities</option>
                 @foreach ($cities as $city)
                     <option value="{{ $city->name }}" @selected(request('city') === $city->name)>{{ $city->name }}</option>
                 @endforeach
             </select>
-            <select name="interest">
+            <select name="interest" aria-label="Filter by interest">
                 <option value="">All Interests</option>
                 @foreach ($interests as $interest)
                     <option value="{{ $interest->name }}" @selected(request('interest') === $interest->name)>{{ $interest->name }}</option>
                 @endforeach
             </select>
-            <select name="sort">
+            <select name="sort" aria-label="Sort profiles">
                 <option value="nearby" @selected(request('sort', 'nearby') === 'nearby')>Nearby</option>
                 <option value="new" @selected(request('sort') === 'new')>New Members</option>
                 <option value="popular" @selected(request('sort') === 'popular')>Popular</option>
-                <option value="random" @selected(request('sort') === 'random')>Random Discovery</option>
+                <option value="random" @selected(request('sort') === 'random')>Random</option>
             </select>
-            <button type="submit" class="btn btn-pink btn-sm">Apply Filters</button>
+            <button type="submit" class="btn btn-pink btn-sm">Search</button>
         </form>
     </div>
 </section>
