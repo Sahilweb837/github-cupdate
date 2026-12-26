@@ -425,9 +425,9 @@ class PublicController extends Controller
         $sort = $request->query('sort', 'nearby');
         match ($sort) {
             'new' => $query->latest('created_at'),
-            'popular' => $query->orderByDesc('is_verified')->orderByDesc('is_online'),
+            'popular' => $query->orderByRaw("CASE WHEN avatar IS NOT NULL AND avatar != '' THEN 0 ELSE 1 END")->orderByDesc('is_verified')->orderByDesc('is_online'),
             'random' => $query->inRandomOrder(),
-            default => $query->orderByDesc('is_online')->latest('last_active'),
+            default => $query->orderByRaw("CASE WHEN avatar IS NOT NULL AND avatar != '' THEN 0 ELSE 1 END")->orderByDesc('is_verified')->orderByDesc('is_online')->latest('last_active'),
         };
 
         $profiles = new LengthAwarePaginator([], 0, 12);

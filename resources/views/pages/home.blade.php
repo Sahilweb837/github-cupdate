@@ -105,6 +105,40 @@
     </div>
 </section>
 
+<section class="section-cream">
+    <div class="container">
+        <h2 class="section-title">Everything on CupDate, free forever</h2>
+        <p class="section-lead">Simple tools to spark real conversations before you meet over coffee.</p>
+
+        <div class="cards-grid-3 mt-24">
+            <article class="minimal-card">
+                <img src="{{ asset('images/cuptv-video-scene.svg') }}" alt="CupTV free 1-to-1 live video chat illustration" loading="lazy" class="editorial-photo mb-12">
+                <h3 class="card-title">CupTV Live Video</h3>
+                <p class="muted-small mt-8">Encrypted 1-to-1 random video talk with region filters and zero coins.</p>
+                <a href="{{ route('live-video.index') }}" class="btn btn-pink btn-sm mt-12">Open CupTV Video</a>
+            </article>
+            <article class="minimal-card">
+                <img src="{{ asset('images/cafe-date-scene.svg') }}" alt="Coffee date table illustration for Truth or Dare and Cafes" loading="lazy" class="editorial-photo mb-12">
+                <h3 class="card-title">Truth &amp; Dare + Travel</h3>
+                <p class="muted-small mt-8">Break the ice with the 4-player wheel or join verified group coffee trips.</p>
+                <div class="hero-actions mt-12">
+                    <a href="{{ route('games.truth-dare') }}" class="btn btn-coffee btn-sm">Truth &amp; Dare</a>
+                    <a href="{{ route('travel.groups') }}" class="btn btn-outline btn-sm">Travel</a>
+                </div>
+            </article>
+            <article class="minimal-card">
+                <img src="{{ asset('images/cupdate-scene.svg') }}" alt="Astrology compatibility and city coffee date guides illustration" loading="lazy" class="editorial-photo mb-12">
+                <h3 class="card-title">Astrology &amp; 900+ Cities</h3>
+                <p class="muted-small mt-8">Daily Rashifal updates, 156+ zodiac guides, and city café Google Maps.</p>
+                <div class="hero-actions mt-12">
+                    <a href="{{ route('astrology.index') }}" class="btn btn-coffee btn-sm">Astrology</a>
+                    <a href="{{ route('cities') }}" class="btn btn-outline btn-sm">Cities</a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
 <section class="section-white">
     <div class="container">
         <div class="discover-header-row">
