@@ -1920,4 +1920,141 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch {}
     }
+
+    // Homepage Interactive Demo Phone (Discover / Matches / Chat)
+    document.querySelectorAll('[data-wine-demo]').forEach((demo) => {
+        const view = demo.querySelector('[data-demo-view]');
+        const tabs = Array.from(demo.querySelectorAll('[data-demo-tab]'));
+        if (!view || !tabs.length) return;
+
+        const profiles = [
+            { n: 'Aanya', a: 26, j: 'Product designer', b: 'Filter coffee, long walks and terrible puns.', t: ['Design', 'Music'], c: '#D92D55', y: true },
+            { n: 'Rohan', a: 29, j: 'Chef', b: 'I will cook if you choose the music.', t: ['Food', 'Travel'], c: '#1F5C56', y: true },
+            { n: 'Meera', a: 27, j: 'Doctor', b: 'Weekend trekker and dog person.', t: ['Trekking', 'Dogs'], c: '#8A4B12', y: false },
+            { n: 'Kabir', a: 31, j: 'Architect', b: 'Always looking for the best chai in town.', t: ['Cities', 'Film'], c: '#3D0C1F', y: true },
+        ];
+        let idx = 0;
+        let tab = 'Discover';
+        let who = null;
+        let note = '';
+        const matches = {};
+
+        const mk = (tag, cls, text) => {
+            const el = document.createElement(tag);
+            if (cls) el.className = cls;
+            if (text) el.textContent = text;
+            return el;
+        };
+
+        const render = () => {
+            view.textContent = '';
+            tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.demoTab === tab)));
+
+            if (tab === 'Discover') {
+                const p = profiles[idx];
+                if (p) {
+                    const ph = mk('div', 'wine-demo-photo', `${p.n}, ${p.a}`);
+                    ph.style.background = p.c;
+                    const tags = mk('div', 'wine-demo-tags');
+                    p.t.forEach((tag) => tags.append(mk('span', '', tag)));
+                    const actions = mk('div', 'city-cafe-actions');
+                    const passBtn = mk('button', 'btn btn-outline btn-sm', 'Pass');
+                    const likeBtn = mk('button', 'btn btn-pink btn-sm', 'Like');
+                    passBtn.type = 'button';
+                    likeBtn.type = 'button';
+                    passBtn.onclick = () => swipe(false);
+                    likeBtn.onclick = () => swipe(true);
+                    actions.append(passBtn, likeBtn);
+                    view.append(ph, mk('strong', '', p.j), mk('p', 'muted-small', p.b), tags, actions);
+                } else {
+                    const resetBtn = mk('button', 'btn btn-pink btn-sm', 'Start again');
+                    resetBtn.type = 'button';
+                    resetBtn.onclick = () => {
+                        idx = 0;
+                        note = '';
+                        render();
+                    };
+                    view.append(mk('p', '', 'You have seen every sample profile.'), resetBtn);
+                }
+                if (note) {
+                    const n = mk('p', 'muted-small', note);
+                    n.setAttribute('aria-live', 'polite');
+                    view.append(n);
+                }
+            } else if (tab === 'Matches') {
+                const names = Object.keys(matches);
+                if (!names.length) {
+                    view.append(mk('p', 'muted-small', 'No matches yet. Like someone in Discover to open chat.'));
+                } else {
+                    names.forEach((name) => {
+                        const b = mk('button', 'btn btn-outline btn-sm', `Chat with ${name}`);
+                        b.type = 'button';
+                        b.onclick = () => {
+                            who = name;
+                            tab = 'Chat';
+                            render();
+                        };
+                        view.append(b);
+                    });
+                }
+            } else {
+                if (!who) {
+                    view.append(mk('p', 'muted-small', 'Choose a match in Matches, then say hello.'));
+                    return;
+                }
+                const target = who;
+                view.append(mk('strong', '', target));
+                matches[target].forEach((m) => {
+                    view.append(mk('div', 'wine-demo-msg' + (m[0] ? ' is-me' : ''), m[1]));
+                });
+                const input = mk('input');
+                input.type = 'text';
+                input.placeholder = 'Write a message...';
+                input.setAttribute('aria-label', 'Demo message');
+                const sendBtn = mk('button', 'btn btn-pink btn-sm', 'Send');
+                sendBtn.type = 'button';
+                const send = () => {
+                    const val = input.value.trim();
+                    if (!val) return;
+                    input.value = '';
+                    matches[target].push([1, val]);
+                    render();
+                    setTimeout(() => {
+                        matches[target].push([0, 'Sounds lovely. Coffee on Saturday?']);
+                        if (tab === 'Chat' && who === target) render();
+                    }, 600);
+                };
+                input.onkeydown = (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        send();
+                    }
+                };
+                sendBtn.onclick = send;
+                view.append(input, sendBtn);
+            }
+        };
+
+        const swipe = (like) => {
+            const p = profiles[idx];
+            if (!p) return;
+            if (like && p.y) {
+                matches[p.n] = [[0, 'Hi! Are you a coffee or a chai person?']];
+                note = `It is a match with ${p.n}! Open Matches to say hello.`;
+            } else {
+                note = like ? `Like sent to ${p.n}.` : `You passed on ${p.n}.`;
+            }
+            idx++;
+            render();
+        };
+
+        tabs.forEach((b) => {
+            b.addEventListener('click', () => {
+                tab = b.dataset.demoTab;
+                render();
+            });
+        });
+
+        render();
+    });
 });
