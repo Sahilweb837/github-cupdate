@@ -97,6 +97,16 @@
         </div>
 
         <div class="pagination-wrap">{{ $profiles->links() }}</div>
+
+        <div class="mt-24">
+            <h2 class="section-title">Real Coffee Meetups Across Cities</h2>
+            <div class="cards-grid-4 mt-16">
+                <figure class="hero-couple-thumb"><img src="{{ asset('images/hero-couple-walk.jpg') }}" alt="Couple enjoying an afternoon walk" loading="lazy"><figcaption>Afternoon walks</figcaption></figure>
+                <figure class="hero-couple-thumb"><img src="{{ asset('images/real-couple-shimla.jpg') }}" alt="Couple smiling over coffee in Shimla" loading="lazy"><figcaption>Shimla &amp; hills</figcaption></figure>
+                <figure class="hero-couple-thumb"><img src="{{ asset('images/real-couple-delhi.jpg') }}" alt="Couple laughing at an outdoor cafe in Delhi" loading="lazy"><figcaption>Delhi &amp; metros</figcaption></figure>
+                <figure class="hero-couple-thumb"><img src="{{ asset('images/couple-cafe-1.jpg') }}" alt="Couple sharing coffee at a bright cafe" loading="lazy"><figcaption>Daytime cafés</figcaption></figure>
+            </div>
+        </div>
     </div>
 </section>
 @endsection

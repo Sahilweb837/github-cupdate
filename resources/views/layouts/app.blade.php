@@ -76,7 +76,15 @@
                     "addressRegion": "Himachal Pradesh",
                     "addressCountry": "IN"
                 },
-                "areaServed": ["India", "United States", "United Kingdom", "Canada", "UAE"]
+                "areaServed": ["Singapore", "India", "United States", "United Arab Emirates", "Sweden", "United Kingdom", "Canada", "Australia", "Germany", "France", "China", "Japan"]
+            },
+            {
+                "@@type": "WebPage",
+                "url": "{{ $canonicalUrl }}",
+                "speakable": {
+                    "@@type": "SpeakableSpecification",
+                    "cssSelector": ["h1", "h2", ".wine-hero-lede", ".page-subtitle"]
+                }
             }
         ]
     }

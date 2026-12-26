@@ -9,8 +9,8 @@ use App\Http\Controllers\LiveVideoController;
 use App\Http\Controllers\MomentController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ShopController;
-use App\Http\Controllers\VideoCallController;
 use App\Http\Controllers\TranslationController;
+use App\Http\Controllers\VideoCallController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -324,3 +324,5 @@ Route::get('/{slug}', [PublicController::class, 'resolveBareLegacy'])
 
 Route::get('/{legacyHtml}.html', fn () => redirect()->to('/', 301))->where('legacyHtml', '.*');
 Route::get('/{legacyPhp}.php', fn () => redirect()->to('/', 301))->where('legacyPhp', '.*');
+
+Route::fallback(fn () => redirect()->route('home', [], 301));

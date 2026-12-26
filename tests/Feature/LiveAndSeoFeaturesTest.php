@@ -357,12 +357,15 @@ class LiveAndSeoFeaturesTest extends TestCase
                 ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
             if ($path === '/') {
+                $resp->assertSee('Mandatory 18+ Age Check')
+                    ->assertDontSee('hero-couple-walk.jpg')
+                    ->assertDontSee('Kismet');
+            }
+            if ($path === '/discover') {
                 $resp->assertSee('hero-couple-walk.jpg')
                     ->assertSee('real-couple-shimla.jpg')
                     ->assertSee('real-couple-delhi.jpg')
-                    ->assertSee('couple-cafe-1.jpg')
-                    ->assertSee('Mandatory 18+ Age Check')
-                    ->assertDontSee('Kismet');
+                    ->assertSee('couple-cafe-1.jpg');
             }
 
             $html = $resp->getContent();

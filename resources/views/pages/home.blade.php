@@ -102,12 +102,6 @@
             <div><h3>You control the chat</h3><p>Anti-nudity and anti-spam protection plus one-tap block and report tools.</p></div>
             <div><h3>Safer first dates</h3><p>Meet in busy daytime cafés listed with Google Maps and never share private financial details.</p></div>
         </div>
-        <div class="cards-grid-4 mt-24">
-            <figure class="hero-couple-thumb"><img src="{{ asset('images/hero-couple-walk.jpg') }}" alt="Couple enjoying an afternoon walk" loading="lazy"><figcaption>Afternoon walks</figcaption></figure>
-            <figure class="hero-couple-thumb"><img src="{{ asset('images/real-couple-shimla.jpg') }}" alt="Couple smiling over coffee in Shimla" loading="lazy"><figcaption>Shimla &amp; hills</figcaption></figure>
-            <figure class="hero-couple-thumb"><img src="{{ asset('images/real-couple-delhi.jpg') }}" alt="Couple laughing at an outdoor cafe in Delhi" loading="lazy"><figcaption>Delhi &amp; metros</figcaption></figure>
-            <figure class="hero-couple-thumb"><img src="{{ asset('images/couple-cafe-1.jpg') }}" alt="Couple sharing coffee at a bright cafe" loading="lazy"><figcaption>Daytime cafés</figcaption></figure>
-        </div>
     </div>
 </section>
 

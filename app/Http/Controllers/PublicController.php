@@ -352,9 +352,9 @@ class PublicController extends Controller
             ],
             'city_culture' => "This page combines CupDate feature information with general coffee meetup ideas around {$city['spot']}. Venue suggestions and map results are not guarantees or member reviews; confirm current details directly with each business. CupDate is intended for adults aged 18 and older.",
             'city_faqs' => [
-                ['q' => "What does CupDate cost in {$cityName}?", 'a' => "Core profile discovery and messaging are currently free. Local profiles and video matches depend on active members and service availability."],
-                ['q' => "What are popular coffee date spots in {$cityName}?", 'a' => "These are general area suggestions, not reports of where CupDate members meet. Confirm venue details before visiting."],
-                ['q' => "How does CupDate protect member safety and privacy in {$cityName}?", 'a' => 'CupDate is intended for adults 18 and older and provides block/report controls. Do not share your home address or private contact details with people you have just met.' ],
+                ['q' => "What does CupDate cost in {$cityName}?", 'a' => 'Core profile discovery and messaging are currently free. Local profiles and video matches depend on active members and service availability.'],
+                ['q' => "What are popular coffee date spots in {$cityName}?", 'a' => 'These are general area suggestions, not reports of where CupDate members meet. Confirm venue details before visiting.'],
+                ['q' => "How does CupDate protect member safety and privacy in {$cityName}?", 'a' => 'CupDate is intended for adults 18 and older and provides block/report controls. Do not share your home address or private contact details with people you have just met.'],
                 ['q' => "Can I video chat or check compatibility before meeting in {$cityName}?", 'a' => 'Browser video and compatibility features may be available; access depends on the service, device, and active members.'],
             ],
         ];
@@ -804,11 +804,7 @@ class PublicController extends Controller
             return redirect()->to($target, 301);
         }
 
-        if (str_ends_with(strtolower($slug), '.php')) {
-            return redirect()->route('home', [], 301);
-        }
-
-        abort(404);
+        return redirect()->route('home', [], 301);
     }
 
     public function legal(string $page): View
